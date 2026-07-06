@@ -197,10 +197,15 @@ def sweep_stuck_analysis():
     harmless to run manually.
 
     Query params:
-        older_than_minutes: only sweep rows untouched for at least this long
-            (default 30 — comfortably above the 900s job deadline).
+        older_than_minutes: only sweep rows untouched for at least this long.
+            Default 30 (comfortably above the 900s Cloud Tasks deadline) —
+            but 60 under ANALYSIS_DISPATCH_MODE=jobs, where a legitimate
+            execution can run ~40 min (1200s task timeout x maxRetries=1
+            plus scheduling). A sweep is also not final in jobs mode: a late
+            success callback is allowed to flip failed -> completed.
     """
-    raw_threshold = request.args.get('older_than_minutes', '30')
+    default_threshold = '60' if os.environ.get('ANALYSIS_DISPATCH_MODE') == 'jobs' else '30'
+    raw_threshold = request.args.get('older_than_minutes', default_threshold)
     try:
         older_than_minutes = int(raw_threshold)
     except ValueError:

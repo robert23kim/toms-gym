@@ -113,6 +113,32 @@ def test_swept_rows_carry_an_error_message(client, db):
     assert msg and "stuck" in msg
 
 
+def test_default_threshold_is_60_under_jobs_mode(client, db, monkeypatch):
+    """Jobs-mode analyses may legitimately run ~40 min (1200s task timeout x
+    maxRetries=1 + scheduling), so the default sweep threshold rises to 60."""
+    monkeypatch.setenv("ANALYSIS_DISPATCH_MODE", "jobs")
+    legit = _insert(db, "LiftingResult", "processing", 45)
+    data = client.post("/admin/sweep-stuck-analysis").get_json()
+    assert data["older_than_minutes"] == 60
+    assert data["swept"]["lifting"] == []
+    assert _status(db, "LiftingResult", legit) == "processing"
+
+
+def test_jobs_mode_default_still_sweeps_older_than_60(client, db, monkeypatch):
+    monkeypatch.setenv("ANALYSIS_DISPATCH_MODE", "jobs")
+    stuck = _insert(db, "LiftingResult", "processing", 75)
+    data = client.post("/admin/sweep-stuck-analysis").get_json()
+    assert stuck in data["swept"]["lifting"]
+
+
+def test_explicit_threshold_overrides_jobs_mode_default(client, db, monkeypatch):
+    monkeypatch.setenv("ANALYSIS_DISPATCH_MODE", "jobs")
+    row = _insert(db, "LiftingResult", "processing", 10)
+    data = client.post("/admin/sweep-stuck-analysis?older_than_minutes=5").get_json()
+    assert data["older_than_minutes"] == 5
+    assert row in data["swept"]["lifting"]
+
+
 def test_invalid_threshold_rejected(client, db):
     resp = client.post("/admin/sweep-stuck-analysis?older_than_minutes=0")
     assert resp.status_code == 400
