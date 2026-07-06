@@ -47,15 +47,13 @@ Local A/B (engine venv, contract ffmpeg command) on the plank fixture + `videos/
 
 Not the feared fps bug — `plank_analyzer.py` reads container fps and its stride math is correct for 15fps input (stride=1, sample_fps=15). The drift is genuine CV sensitivity to the 1080×1920 → 406×720 downscale and 30→15fps trajectory sampling: borderline pose/detection frames classify differently, and the bowling trajectory fit lands on a different board with half the samples. Note the A/B has no ground truth — the normalized plank numbers might even be *more* accurate — but "results unchanged" is the gate and it fails decisively. Enabling normalization requires an engine-side accuracy investigation (fixture set with ground truth, then either tune the normalize recipe — e.g. keep native fps, cap only resolution — or recalibrate the analyzers).
 
-## Applying the lifecycle rule (Task 2.5 — run by Tom)
+## Lifecycle rule (Task 2.5 — APPLIED 2026-07-06)
 
-Staged at `backend/tools/gcs_lifecycle_normalized.json` (Delete, age 30, `matchesPrefix: ["normalized/"]` — prefix-scoped, cannot touch originals). Verified 2026-07-06: the bucket currently has **no** lifecycle config, so this sets rather than merges.
+Live on the bucket and verified: Delete, age 30, `matchesPrefix: ["normalized/"]` — prefix-scoped, cannot touch originals. Source of truth staged at `backend/tools/gcs_lifecycle_normalized.json`; re-apply with:
 
 ```bash
 gcloud storage buckets update gs://jtr-lift-u-4ever-cool-bucket \
   --lifecycle-file=backend/tools/gcs_lifecycle_normalized.json --project=toms-gym
-# verify:
-gcloud storage buckets describe gs://jtr-lift-u-4ever-cool-bucket --format="json(lifecycle_config)" --project=toms-gym
 ```
 
 ## Engine-owner ack
