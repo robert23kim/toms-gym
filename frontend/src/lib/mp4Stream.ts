@@ -65,6 +65,22 @@ export interface Mp4Sample {
   number: number;
 }
 
+/** A `DataStream`-like writer, used to serialize the avcC box for the decoder description. */
+export interface Mp4DataStream {
+  buffer: ArrayBuffer;
+}
+
+export interface Mp4StsdEntry {
+  /** Present on avc1/avc2/avc3 entries; serializes the AVC decoder config. */
+  avcC?: { write(stream: Mp4DataStream): void };
+  /** Present on hvc1/hev1 entries (HEVC). */
+  hvcC?: { write(stream: Mp4DataStream): void };
+}
+
+export interface Mp4Trak {
+  mdia: { minf: { stbl: { stsd: { entries: Mp4StsdEntry[] } } } };
+}
+
 export interface Mp4File {
   onReady: ((info: Mp4FileInfo) => void) | null;
   onError: ((module: string, msg: string) => void) | null;
@@ -75,7 +91,7 @@ export interface Mp4File {
   stop(): void;
   flush(): void;
   setExtractionOptions(trackId: number, user: unknown, options: { nbSamples: number }): void;
-  getTrackById(id: number): unknown;
+  getTrackById(id: number): Mp4Trak | undefined;
   /** Frees mp4box's internal retained copies of samples up to and including sampleNumber. */
   releaseUsedSamples(trackId: number, sampleNumber: number): void;
 }
@@ -166,10 +182,11 @@ export class AsyncSampleQueue {
   private closed = false;
   private failure: Error | null = null;
   private tripped = false;
-  private pendingPull: {
+  /** FIFO of callers awaiting a sample, so overlapping pull() calls are each served in order. */
+  private pendingPulls: Array<{
     resolve: (sample: Mp4Sample | null) => void;
     reject: (err: Error) => void;
-  } | null = null;
+  }> = [];
 
   private releasedThrough = -1;
   private pendingReleases = new Set<number>();
@@ -181,13 +198,15 @@ export class AsyncSampleQueue {
     this.onLowWater = options.onLowWater;
   }
 
-  /** Enqueue a batch of samples from mp4box's `onSamples` callback. */
+  /** Enqueue a batch of samples from mp4box's `onSamples` callback. No-op once closed/failed. */
   push(samples: Mp4Sample[]): void {
+    if (this.closed) {
+      return;
+    }
     for (const sample of samples) {
-      if (this.pendingPull) {
-        const pending = this.pendingPull;
-        this.pendingPull = null;
-        pending.resolve(sample);
+      const waiter = this.pendingPulls.shift();
+      if (waiter) {
+        waiter.resolve(sample);
       } else {
         this.queue.push(sample);
       }
@@ -209,7 +228,7 @@ export class AsyncSampleQueue {
       return null;
     }
     return new Promise<Mp4Sample | null>((resolve, reject) => {
-      this.pendingPull = { resolve, reject };
+      this.pendingPulls.push({ resolve, reject });
     });
   }
 
@@ -228,13 +247,11 @@ export class AsyncSampleQueue {
     return this.releasedThrough > before ? this.releasedThrough : null;
   }
 
-  /** Signal normal end of demux: any pending pull resolves null. */
+  /** Signal normal end of demux: any pending pulls resolve null. */
   close(): void {
     this.closed = true;
-    if (this.pendingPull) {
-      const pending = this.pendingPull;
-      this.pendingPull = null;
-      pending.resolve(null);
+    while (this.pendingPulls.length > 0) {
+      this.pendingPulls.shift()?.resolve(null);
     }
   }
 
@@ -242,10 +259,8 @@ export class AsyncSampleQueue {
   fail(err: Error): void {
     this.failure = err;
     this.closed = true;
-    if (this.pendingPull) {
-      const pending = this.pendingPull;
-      this.pendingPull = null;
-      pending.reject(err);
+    while (this.pendingPulls.length > 0) {
+      this.pendingPulls.shift()?.reject(err);
     }
   }
 

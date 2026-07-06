@@ -25,6 +25,16 @@
  * deliberately mute it there too for parity.)
  */
 
+import type {
+  Mp4BoxBufferCtor,
+  Mp4DataStream,
+  Mp4File,
+  Mp4FileInfo,
+  Mp4Sample,
+  Mp4Trak,
+  Mp4VideoTrackInfo,
+} from "./mp4Stream";
+
 export interface CompressOptions {
   /** Target output height in pixels; width is derived to preserve aspect. Default 720. */
   maxHeight?: number;
@@ -177,71 +187,12 @@ function targetDimensions(
 //
 // The published `mp4box` types (v2.x) are heavily alias-minified and not usable
 // against the documented runtime surface, so we declare the narrow slice we use
-// ourselves. These mirror the long-stable mp4box.js JS API.
+// ourselves. These mirror the long-stable mp4box.js JS API. The structural
+// types (Mp4File, Mp4Sample, track-info, MP4BoxBuffer, avcC/hvcC plumbing,
+// imported above) live in mp4Stream.ts, which the streaming demux primitives
+// also depend on; only the dynamic-import module shape below is specific to
+// this file's (still whole-file) WebCodecs pipeline.
 // ---------------------------------------------------------------------------
-
-interface Mp4BoxBufferCtor {
-  /** ArrayBuffer subclass tagged with a `fileStart` offset for `appendBuffer`. */
-  fromArrayBuffer(buffer: ArrayBuffer, fileStart: number): ArrayBuffer & { fileStart: number };
-}
-
-interface Mp4VideoTrackInfo {
-  id: number;
-  /** Codec string, e.g. "avc1.42E01E". */
-  codec: string;
-  video?: { width: number; height: number };
-  track_width?: number;
-  track_height?: number;
-  nb_samples: number;
-  timescale: number;
-}
-
-interface Mp4FileInfo {
-  videoTracks: Mp4VideoTrackInfo[];
-}
-
-interface Mp4Sample {
-  /** Raw encoded sample bytes (one frame). */
-  data: Uint8Array;
-  /** Composition (presentation) timestamp in track timescale units. */
-  cts: number;
-  /** Decode timestamp in track timescale units. */
-  dts: number;
-  /** Sample duration in track timescale units. */
-  duration: number;
-  /** Track timescale (units per second). */
-  timescale: number;
-  /** Keyframe flag. */
-  is_sync: boolean;
-}
-
-/** A `DataStream`-like writer, used to serialize the avcC box for the decoder description. */
-interface Mp4DataStream {
-  buffer: ArrayBuffer;
-}
-
-interface Mp4StsdEntry {
-  /** Present on avc1/avc2/avc3 entries; serializes the AVC decoder config. */
-  avcC?: { write(stream: Mp4DataStream): void };
-  /** Present on hvc1/hev1 entries (HEVC). */
-  hvcC?: { write(stream: Mp4DataStream): void };
-}
-
-interface Mp4Trak {
-  mdia: { minf: { stbl: { stsd: { entries: Mp4StsdEntry[] } } } };
-}
-
-interface Mp4File {
-  onReady: ((info: Mp4FileInfo) => void) | null;
-  onError: ((module: string, msg: string) => void) | null;
-  onSamples: ((trackId: number, user: unknown, samples: Mp4Sample[]) => void) | null;
-  appendBuffer(buffer: ArrayBuffer & { fileStart: number }): number;
-  start(): void;
-  stop(): void;
-  flush(): void;
-  setExtractionOptions(trackId: number, user: unknown, options: { nbSamples: number }): void;
-  getTrackById(id: number): Mp4Trak | undefined;
-}
 
 /** mp4box's DataStream constructor flag for big-endian writes (avcC is big-endian). */
 const MP4BOX_BIG_ENDIAN = 1;

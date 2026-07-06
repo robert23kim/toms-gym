@@ -190,4 +190,28 @@ describe("AsyncSampleQueue", () => {
     await expect(queue.pull()).resolves.toEqual(makeSample(0));
     await expect(queue.pull()).rejects.toThrow("demux failed");
   });
+
+  test("overlapping pull() calls are each served in FIFO order, not dropped", async () => {
+    const queue = new AsyncSampleQueue();
+    const first = queue.pull();
+    const second = queue.pull();
+    queue.push([makeSample(0)]);
+    queue.push([makeSample(1)]);
+    await expect(first).resolves.toEqual(makeSample(0));
+    await expect(second).resolves.toEqual(makeSample(1));
+  });
+
+  test("push() after close() is a no-op — no phantom sample", async () => {
+    const queue = new AsyncSampleQueue();
+    queue.close();
+    queue.push([makeSample(0)]);
+    await expect(queue.pull()).resolves.toBeNull();
+  });
+
+  test("push() after fail() is a no-op — no phantom sample", async () => {
+    const queue = new AsyncSampleQueue();
+    queue.fail(new Error("demux failed"));
+    queue.push([makeSample(0)]);
+    await expect(queue.pull()).rejects.toThrow("demux failed");
+  });
 });

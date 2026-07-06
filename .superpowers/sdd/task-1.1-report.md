@@ -117,3 +117,56 @@ still enqueue. This never happens in the intended wiring (mp4box's `onSamples` s
 the feeder calls `flush()` and the consumer closes the queue), so I left it as the primitives'
 documented contract rather than adding defensive code with no test driving it. Worth a note if
 task 1.3's wiring ever calls `close()` before the feeder's `done` settles.
+
+**Update:** this concern was raised in review and fixed — see "Post-review fixes" below.
+
+## Post-review fixes
+
+The team lead's reviewer flagged 2 Important + 2 Minor items. All four addressed in the same
+files, follow-up commit:
+
+1. **IMPORTANT — de-duplicated mp4box interfaces.** `videoCompress.ts` now imports `Mp4File`,
+   `Mp4Sample`, `Mp4VideoTrackInfo`, `Mp4FileInfo`, `Mp4BoxBufferCtor`, `Mp4DataStream`, `Mp4Trak`
+   from `./mp4Stream` instead of declaring its own copies (the old lines 183-244 are gone).
+   `Mp4StsdEntry` moved into `mp4Stream.ts` too since `Mp4Trak` depends on it, but isn't imported
+   back into `videoCompress.ts` (it's only referenced structurally through `Mp4Trak`, never named
+   directly there). `Mp4File.getTrackById`'s return type changed from `unknown` back to
+   `Mp4Trak | undefined` to match what `videoCompress.ts`'s `extractDecoderDescription` needs —
+   type-only change, no runtime behavior touched, `Mp4BoxModule`/`MP4BOX_BIG_ENDIAN`/the dynamic
+   `import("mp4box")` plumbing stayed in `videoCompress.ts` since that's specific to its own
+   pipeline, not needed by the pure `mp4Stream.ts` primitives.
+
+2. **IMPORTANT — single-slot `pendingPull` replaced with a FIFO array (`pendingPulls`).** A
+   second overlapping `pull()` no longer silently drops the first caller's resolver; `push()`,
+   `close()`, and `fail()` now all drain the array in order. New test: "overlapping pull() calls
+   are each served in FIFO order, not dropped" — two `pull()`s issued before any `push()`,
+   resolved by two separate `push()` calls, asserts each promise resolves to the matching sample
+   in order.
+
+3. **MINOR — `Mp4BoxBufferCtor` unused-export.** Resolved by item 1: `videoCompress.ts`'s
+   `Mp4BoxModule.MP4BoxBuffer: Mp4BoxBufferCtor` now imports it, so it's genuinely used. No
+   removal needed.
+
+4. **MINOR — `push()` after `close()`/`fail()` no longer enqueues a phantom sample.** `push()`
+   is now a no-op once `closed` is true. Two new tests: "push() after close() is a no-op" and
+   "push() after fail() is a no-op", both asserting `pull()` still resolves/rejects correctly
+   with no leaked sample.
+
+### Verification
+
+```
+$ npx tsc --noEmit
+(clean, no output)
+
+$ npm test -- mp4Stream videoCompress
+PASS src/lib/__tests__/mp4Stream.test.ts
+PASS src/lib/__tests__/videoCompress.test.ts
+Tests: 18 passed, 18 total
+
+$ npm test
+Test Suites: 33 passed, 33 total
+Tests:       215 passed, 215 total
+```
+
+Full suite run to confirm the `videoCompress.ts` type-import change caused no regressions
+anywhere else in the frontend.
