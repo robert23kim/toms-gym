@@ -208,6 +208,7 @@ export async function compressVideo(
   report(0);
 
   // Primary path: WebCodecs + mp4box demux + mp4-muxer mux.
+  let durationTooLong = false;
   if (canCompressVideo()) {
     try {
       const compressed = await compressWithWebCodecs(
@@ -221,15 +222,19 @@ export async function compressVideo(
         report(100);
         return compressed;
       }
-    } catch {
-      // Swallow — fall through to the MediaRecorder path.
+    } catch (err) {
+      // Swallow — fall through to the MediaRecorder path, unless the video is
+      // simply too long: MediaRecorder plays the source back in realtime, so
+      // a video too long for the WebCodecs pipeline is too long for that one
+      // too (a 20-minute video would take ~20 minutes to "compress").
+      durationTooLong = err instanceof DurationTooLongError;
     }
   }
 
   // Fallback path: HTMLVideoElement playback → canvas → MediaRecorder.
   // Runs at ~realtime (it literally plays the video), so fast-only callers
   // would rather ship the original bytes than pay it.
-  if (!opts?.fastPathOnly) {
+  if (!opts?.fastPathOnly && !durationTooLong) {
     try {
       const recorded = await compressWithMediaRecorder(file, maxHeight, videoBitrate, report);
       if (recorded && isWorthwhile(recorded, file)) {

@@ -358,6 +358,33 @@ describe("compressVideo — duration gate + HEVC-unsupported (WebCodecs path)", 
     expect(skip?.[1]).toEqual({ durationSeconds: 1200, maxDurationSeconds: 900 });
   });
 
+  test("track duration over 15 minutes skips the MediaRecorder fallback too, even without fastPathOnly", async () => {
+    const file = makeFile();
+    currentMockMp4File = makeFakeMp4File(
+      makeTrack({ duration: 20 * 60 * 1000, timescale: 1000, nb_samples: 5 }),
+      5
+    );
+    const mediaRecorderIsTypeSupported = jest.fn(() => false);
+    (globalThis as Record<string, unknown>).MediaRecorder = {
+      isTypeSupported: mediaRecorderIsTypeSupported,
+    };
+    const breadcrumbs: Array<[string, Record<string, unknown> | undefined]> = [];
+
+    // Note: fastPathOnly is NOT set here — the duration gate must skip the
+    // realtime MediaRecorder fallback on its own, since a 20-minute video
+    // would otherwise take ~20 minutes to "compress" that way too.
+    const out = await compressVideo(file, {
+      onBreadcrumb: (stage, extra) => breadcrumbs.push([stage, extra]),
+    });
+
+    expect(out).toBe(file);
+    expect(mediaRecorderIsTypeSupported).not.toHaveBeenCalled();
+    const skip = breadcrumbs.find(([stage]) => stage === "compress-skip-duration");
+    expect(skip).toBeDefined();
+
+    delete (globalThis as Record<string, unknown>).MediaRecorder;
+  });
+
   test("track duration at or under 15 minutes proceeds past the gate to the decoder probe", async () => {
     const file = makeFile();
     currentMockMp4File = makeFakeMp4File(
