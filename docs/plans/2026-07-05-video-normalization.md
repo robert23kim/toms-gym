@@ -28,6 +28,17 @@
 
 Run the analyzer on `backend/tests/fixtures/test_video_plank_10s.mp4` + one bowling + one squat fixture pre/post normalization; diff rep counts / entry boards. Guards against 15fps-input × 15fps-subsample double-decimation — if the engine's subsampler assumes 30fps input timing, fix it to read container fps.
 
+## Applying the lifecycle rule (Task 2.5 — run by Tom)
+
+Staged at `backend/tools/gcs_lifecycle_normalized.json` (Delete, age 30, `matchesPrefix: ["normalized/"]` — prefix-scoped, cannot touch originals). Verified 2026-07-06: the bucket currently has **no** lifecycle config, so this sets rather than merges.
+
+```bash
+gcloud storage buckets update gs://jtr-lift-u-4ever-cool-bucket \
+  --lifecycle-file=backend/tools/gcs_lifecycle_normalized.json --project=toms-gym
+# verify:
+gcloud storage buckets describe gs://jtr-lift-u-4ever-cool-bucket --format="json(lifecycle_config)" --project=toms-gym
+```
+
 ## Engine-owner ack
 
 Pending Tom's ack (engine owner). Work proceeds on branches; the flag stays `false` until ack + fixture A/B pass.
