@@ -1,22 +1,27 @@
 # Video Normalization Contract — backend ⇄ analysis engine
 
-**Status:** frozen 2026-07-05 (per analysis-pipeline-hardening plan Item 2); implemented starting 2026-07-06.
+**Status:** v2, 2026-07-06 — rescue-only tiering after the v1 accuracy A/B failed (results below). v1 (720p/15fps on everything) frozen 2026-07-05, never enabled.
 **Owners:** toms_gym backend (this repo) and bowling-service engine (`bowling-app/analysis-engine`).
-**Decision (ratified):** normalization runs **inside the engine**, as step 0 of every analysis, writing the normalized copy to GCS. It travels unchanged whether analysis runs as a Cloud Tasks push (today) or a Cloud Run Jobs execution (Item 3).
+**Decision (ratified):** normalization runs **inside the engine**, as step 0 of every analysis, writing the normalized copy to GCS. It travels unchanged whether analysis runs as a Cloud Tasks push or a Cloud Run Jobs execution (Item 3).
 
-## Contract
+## Contract (v2 — rescue path only)
 
-- **Naming:** `normalized/{original_object_path}.720p15.mp4` in bucket `jtr-lift-u-4ever-cool-bucket`. Deterministic — idempotency needs no DB.
+- **Trigger:** only sources whose **longest side exceeds 1920 px** are normalized. Everything else analyzes untouched — with this tiering the flag is safe on by construction (normal uploads, incl. Item-1 client-compressed output, skip). Rationale: for a 4K raw, a slightly-shifted-but-successful analysis beats a timeout; for everything else, exact-input analysis wins.
+- **Naming:** `normalized/{original_object_path}.1080p.mp4` in bucket `jtr-lift-u-4ever-cool-bucket`. Deterministic — idempotency needs no DB.
 - **ffmpeg:**
   ```
-  ffmpeg -y -i src -vf "scale=-2:'min(720,ih)':flags=bicubic,fps=15" \
+  ffmpeg -y -i src \
+    -vf "scale=w=1920:h=1920:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=bicubic" \
     -c:v libx264 -preset veryfast -crf 23 -an -movflags +faststart out.mp4
   ```
-  15 fps matches the analyzer's existing subsample rate; `-an` because analysis is visual-only; `-2` keeps width even.
+  Caps the longest side at 1920 in either orientation (portrait 2160×3840 → 1080×1920). **Native fps is preserved** — the A/B showed fps resampling doubles plank timing metrics while resolution-only keeps them stable.
 - **Idempotency:** before encoding, HEAD the normalized blob; reuse iff its custom metadata `source-generation` equals the source blob's **current** GCS generation. Re-uploads get new generations and correctly re-normalize.
-- **Skip condition:** source already ≤ 720p AND ≤ ~50 MB → use the original URL (don't re-encode Item-1 client-compressed output).
 - **Response:** `/analyze` and `/analyze-lift` gain a nullable `normalized_video_url` field.
-- **Flag:** `NORMALIZE_BEFORE_ANALYZE` env var in bowling-service. `false` at first deploy; flipped `true` after soak. Rollback is config-only.
+- **Flag:** `NORMALIZE_BEFORE_ANALYZE` env var in bowling-service. Safe to enable with v2 tiering.
+
+## Companion gate: input duration cap (2026-07-06)
+
+Under jobs dispatch there is no request clock, so the engine enforces the only input bound itself: ffprobe duration after download, `VideoTooLongError` past `MAX_ANALYSIS_DURATION_S` (default 900 s, matching the client-side 15-min compression gate). Probe failures are non-fatal. Applies identically in HTTP and jobs mode.
 - **Cleanup:** GCS lifecycle rule deletes `normalized/` objects after 30 days (`matchesPrefix: ["normalized/"]` — prefix-scoped so it can never touch originals). Objects are pure derivatives, re-created on demand.
 
 ## Backend persistence (this repo)
@@ -28,7 +33,7 @@
 
 Run the analyzer on `backend/tests/fixtures/test_video_plank_10s.mp4` + one bowling + one squat fixture pre/post normalization; diff rep counts / entry boards. Guards against 15fps-input × 15fps-subsample double-decimation — if the engine's subsampler assumes 30fps input timing, fix it to read container fps.
 
-### Result 2026-07-06: **FAILED — flag must stay `false`**
+### Result 2026-07-06: **FAILED — v1 recipe rejected** (superseded by the v2 rescue-only contract above: normal videos skip normalization entirely, so the divergence below only applies to >1080p rescues where the alternative is failure)
 
 Local A/B (engine venv, contract ffmpeg command) on the plank fixture + `videos/input/sample_input.mp4` (bowling; no squat fixture exists anywhere local — still an open gap):
 
