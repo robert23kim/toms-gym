@@ -53,8 +53,9 @@ def _get_id_token():
 
 def start_lifting_processor():
     """Start the lifting processor as a background daemon thread."""
-    if os.environ.get('ANALYSIS_DISPATCH_MODE', 'poller') == 'tasks':
-        logger.info("Lifting processor disabled: Cloud Tasks dispatch mode is active")
+    from toms_gym.services.analysis_dispatch import dispatch_enabled
+    if dispatch_enabled():
+        logger.info("Lifting processor disabled: out-of-request dispatch mode is active")
         return
 
     if not LIFTING_PROCESSOR_ENABLED:

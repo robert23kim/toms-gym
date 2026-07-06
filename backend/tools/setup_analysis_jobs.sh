@@ -45,11 +45,13 @@ for JOB in lifting-analyzer bowling-analyzer; do
     --service-account="$SA" \
     --set-env-vars="GCS_BUCKET_NAME=${BUCKET},PLANK_POSE_WORKERS=8"
 
-  # Backend launches executions as the same shared SA: needs run.jobs.run.
+  # Backend launches executions with container-arg overrides, which needs
+  # run.jobs.runWithOverrides — carried by run.developer, NOT run.invoker
+  # (invoker's run.jobs.run alone 403s; found live at the 2026-07-06 cutover).
   gcloud run jobs add-iam-policy-binding "$JOB" \
     --region="$REGION" --project="$PROJECT" \
     --member="serviceAccount:${SA}" \
-    --role="roles/run.invoker"
+    --role="roles/run.developer"
 done
 
 echo ""
