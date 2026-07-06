@@ -62,9 +62,12 @@ def test_noop_when_mode_is_unknown(monkeypatch):
 # --- jobs mode: launch a Cloud Run Jobs execution directly ---
 
 class FakeRow:
-    def __init__(self, video_url, lift_type=None):
+    def __init__(self, video_url, lift_type=None, attempt_id="att-1",
+                 lane_edges_manual=None):
         self.video_url = video_url
         self.lift_type = lift_type
+        self.attempt_id = attempt_id
+        self.lane_edges_manual = lane_edges_manual
 
 
 class FakeJobsClient:
@@ -99,7 +102,8 @@ def test_jobs_mode_lifting_launches_with_exact_overrides(monkeypatch):
     _set_jobs_env(monkeypatch)
     monkeypatch.setattr(analysis_dispatch, "_jobs_client", lambda: FakeJobsClient())
     monkeypatch.setattr(analysis_dispatch, "_fetch_dispatch_row",
-                        lambda kind, rid: FakeRow("https://vid/lifting.mp4", "squat"))
+                        lambda kind, rid: FakeRow("https://vid/lifting.mp4", "Squat",
+                                                  attempt_id="att-10"))
     marked = []
     monkeypatch.setattr(analysis_dispatch, "_mark_processing",
                         lambda kind, rid: marked.append((kind, rid)))
@@ -112,8 +116,9 @@ def test_jobs_mode_lifting_launches_with_exact_overrides(monkeypatch):
     assert args == [
         "--kind", "lifting",
         "--result-id", "r-10",
+        "--attempt-id", "att-10",
         "--video-url", "https://vid/lifting.mp4",
-        "--lift-type", "squat",
+        "--lift-type", "squat",  # DB enum 'Squat' normalized for the engine
         "--callback", "https://my-python-backend-quyiiugyoq-ue.a.run.app",
     ]
     assert marked == [("lifting", "r-10")]
@@ -123,7 +128,8 @@ def test_jobs_mode_bowling_launches_without_lift_type(monkeypatch):
     _set_jobs_env(monkeypatch)
     monkeypatch.setattr(analysis_dispatch, "_jobs_client", lambda: FakeJobsClient())
     monkeypatch.setattr(analysis_dispatch, "_fetch_dispatch_row",
-                        lambda kind, rid: FakeRow("https://vid/bowling.mp4"))
+                        lambda kind, rid: FakeRow("https://vid/bowling.mp4",
+                                                  attempt_id="att-11"))
     marked = []
     monkeypatch.setattr(analysis_dispatch, "_mark_processing",
                         lambda kind, rid: marked.append((kind, rid)))
@@ -136,10 +142,49 @@ def test_jobs_mode_bowling_launches_without_lift_type(monkeypatch):
     assert args == [
         "--kind", "bowling",
         "--result-id", "r-11",
+        "--attempt-id", "att-11",
         "--video-url", "https://vid/bowling.mp4",
         "--callback", "https://my-python-backend-quyiiugyoq-ue.a.run.app",
     ]
     assert marked == [("bowling", "r-11")]
+
+
+def test_jobs_mode_bowling_passes_manual_lane_edges_as_json(monkeypatch):
+    """Manual lane-edge annotations must survive the jobs-mode hop — the tasks
+    path passes them via the push handler; jobs mode carries them as a CLI arg."""
+    import json
+    _set_jobs_env(monkeypatch)
+    monkeypatch.setattr(analysis_dispatch, "_jobs_client", lambda: FakeJobsClient())
+    edges = {"left": [[0, 0], [1, 1]], "right": [[5, 0], [6, 1]]}
+    monkeypatch.setattr(analysis_dispatch, "_fetch_dispatch_row",
+                        lambda kind, rid: FakeRow("https://vid/bowling.mp4",
+                                                  attempt_id="att-17",
+                                                  lane_edges_manual=edges))
+    monkeypatch.setattr(analysis_dispatch, "_mark_processing", lambda kind, rid: None)
+
+    analysis_dispatch.enqueue_analysis_job("bowling", "r-17")
+
+    (request,) = FakeJobsClient.calls
+    args = list(request.overrides.container_overrides[0].args)
+    idx = args.index("--lane-edges")
+    assert json.loads(args[idx + 1]) == edges
+    assert args[-2:] == ["--callback", "https://my-python-backend-quyiiugyoq-ue.a.run.app"]
+
+
+def test_jobs_mode_lifting_normalizes_db_enum_lift_type(monkeypatch):
+    """DB stores 'Bicep Curl'; the engine expects 'bicep_curl' — same mapping
+    the sync path applies in lifting_processor."""
+    _set_jobs_env(monkeypatch)
+    monkeypatch.setattr(analysis_dispatch, "_jobs_client", lambda: FakeJobsClient())
+    monkeypatch.setattr(analysis_dispatch, "_fetch_dispatch_row",
+                        lambda kind, rid: FakeRow("https://vid/l.mp4", "Bicep Curl"))
+    monkeypatch.setattr(analysis_dispatch, "_mark_processing", lambda kind, rid: None)
+
+    analysis_dispatch.enqueue_analysis_job("lifting", "r-18")
+
+    (request,) = FakeJobsClient.calls
+    args = list(request.overrides.container_overrides[0].args)
+    assert args[args.index("--lift-type") + 1] == "bicep_curl"
 
 
 def test_jobs_mode_failed_launch_leaves_row_queued(monkeypatch):

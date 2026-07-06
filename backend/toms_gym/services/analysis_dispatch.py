@@ -52,14 +52,14 @@ def _fetch_dispatch_row(kind: str, result_id: str):
         if kind == 'lifting':
             return session.execute(sqlalchemy.text(
                 """
-                SELECT a.video_url, a.lift_type
+                SELECT a.id AS attempt_id, a.video_url, a.lift_type
                 FROM "LiftingResult" lr JOIN "Attempt" a ON a.id = lr.attempt_id
                 WHERE lr.id = :id
                 """
             ), {"id": result_id}).fetchone()
         return session.execute(sqlalchemy.text(
             """
-            SELECT a.video_url
+            SELECT a.id AS attempt_id, a.video_url, br.lane_edges_manual
             FROM "BowlingResult" br JOIN "Attempt" a ON a.id = br.attempt_id
             WHERE br.id = :id
             """
@@ -141,9 +141,17 @@ def _launch_via_jobs(kind: str, result_id: str) -> None:
         callback_base = os.environ['TASKS_TARGET_BASE_URL'].rstrip('/')
         job_name = f"projects/{_JOBS_PROJECT_ID}/locations/{region}/jobs/{job_short_name}"
 
-        args = ["--kind", kind, "--result-id", result_id, "--video-url", row.video_url]
+        # attempt_id keys the engine's GCS output paths (lifting/<attempt>/...)
+        # so jobs-mode outputs land exactly where the tasks-mode flow puts them.
+        args = ["--kind", kind, "--result-id", result_id,
+                "--attempt-id", str(row.attempt_id), "--video-url", row.video_url]
         if kind == 'lifting':
-            args += ["--lift-type", row.lift_type]
+            # Same DB-enum -> engine mapping the sync path applies.
+            from toms_gym.integrations.lifting_processor import _normalize_lift_type
+            args += ["--lift-type", _normalize_lift_type(row.lift_type)]
+        elif row.lane_edges_manual:
+            import json
+            args += ["--lane-edges", json.dumps(row.lane_edges_manual)]
         args += ["--callback", callback_base]
 
         from google.cloud import run_v2
