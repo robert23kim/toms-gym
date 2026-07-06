@@ -690,6 +690,16 @@ class DeploymentManager:
             "ANALYSIS_TASKS_QUEUE=projects/toms-gym/locations/us-east1/queues/analysis-jobs",
             "TASKS_TARGET_BASE_URL=https://my-python-backend-quyiiugyoq-ue.a.run.app",
             "TASKS_SERVICE_ACCOUNT=toms-gym-service@toms-gym.iam.gserviceaccount.com",
+            # Cloud Run Jobs analysis dispatch (Item 3; jobs created by
+            # backend/tools/setup_analysis_jobs.sh). Cutover = flip
+            # ANALYSIS_DISPATCH_MODE above to 'jobs'; rollback 'tasks',
+            # deep fallback 'poller'.
+            "ANALYSIS_JOB_NAME_LIFTING=lifting-analyzer",
+            "ANALYSIS_JOB_NAME_BOWLING=bowling-analyzer",
+            "ANALYSIS_JOBS_REGION=us-east1",
+            # Identity jobs executions run as == expected OIDC email on
+            # POST /jobs/<kind>/<id>/complete (same shared SA as the rest).
+            "ENGINE_SERVICE_ACCOUNT=toms-gym-service@toms-gym.iam.gserviceaccount.com",
         ]
 
         # Secrets from GCP Secret Manager (format: ENV_VAR=secret-name:version)
