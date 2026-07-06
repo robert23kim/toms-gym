@@ -153,6 +153,66 @@ def _normalize_lift_type(db_lift_type):
     return mapping.get(db_lift_type, 'bicep_curl')
 
 
+def store_lifting_success(session, result_id, attempt_id, result):
+    """Persist a completed analysis result and auto-complete its Attempt.
+
+    Shared by the synchronous poller (`_process_job`) and the future Cloud
+    Run Jobs callback route — both must store results through this exact
+    logic. Caller owns the session lifecycle (commit already happens here
+    to match prior inline behavior; caller closes the session).
+    """
+    session.execute(sqlalchemy.text("""
+        UPDATE "LiftingResult"
+        SET processing_status = 'completed',
+            annotated_video_url = :annotated_video_url,
+            summary_url = :summary_url,
+            report = :report,
+            processing_time_s = :processing_time_s,
+            normalized_video_url = :normalized_video_url,
+            updated_at = now()
+        WHERE id = :id
+    """), {
+        "id": result_id,
+        "annotated_video_url": result.get("annotated_video_url"),
+        "summary_url": result.get("summary_url"),
+        "report": json.dumps(_sanitize_for_json(result.get("report", {}))),
+        "processing_time_s": result.get("processing_time_s"),
+        "normalized_video_url": result.get("normalized_video_url"),
+    })
+    # Auto-judge: once analysis finishes successfully, the Attempt is "completed".
+    # Without this the UI badge stays on "Pending" forever for non-judged flows
+    # (e.g., plank uploads where there is no human judge step).
+    session.execute(
+        sqlalchemy.text(
+            'UPDATE "Attempt" SET status = \'completed\' WHERE id = :attempt_id'
+        ),
+        {"attempt_id": attempt_id},
+    )
+    session.commit()
+
+
+def store_lifting_failure(session, result_id, error_message):
+    """Persist a failed analysis result, truncated to fit the error_message column.
+
+    Returns the truncated message so the caller can log the value actually
+    stored. Swallows its own DB errors (rollback) exactly as the inline
+    try/except did before extraction.
+    """
+    error_message = error_message[:1000]
+    try:
+        session.execute(sqlalchemy.text("""
+            UPDATE "LiftingResult"
+            SET processing_status = 'failed',
+                error_message = :error_message,
+                updated_at = now()
+            WHERE id = :id
+        """), {"id": result_id, "error_message": error_message})
+        session.commit()
+    except Exception:
+        session.rollback()
+    return error_message
+
+
 def _process_job(get_connection, result_id, attempt_id, video_url, lift_type=None):
     """Call the analysis service and store results."""
     session = get_connection()
@@ -182,49 +242,11 @@ def _process_job(get_connection, result_id, attempt_id, video_url, lift_type=Non
 
         result = response.json()
 
-        session.execute(sqlalchemy.text("""
-            UPDATE "LiftingResult"
-            SET processing_status = 'completed',
-                annotated_video_url = :annotated_video_url,
-                summary_url = :summary_url,
-                report = :report,
-                processing_time_s = :processing_time_s,
-                normalized_video_url = :normalized_video_url,
-                updated_at = now()
-            WHERE id = :id
-        """), {
-            "id": result_id,
-            "annotated_video_url": result.get("annotated_video_url"),
-            "summary_url": result.get("summary_url"),
-            "report": json.dumps(_sanitize_for_json(result.get("report", {}))),
-            "processing_time_s": result.get("processing_time_s"),
-            "normalized_video_url": result.get("normalized_video_url"),
-        })
-        # Auto-judge: once analysis finishes successfully, the Attempt is "completed".
-        # Without this the UI badge stays on "Pending" forever for non-judged flows
-        # (e.g., plank uploads where there is no human judge step).
-        session.execute(
-            sqlalchemy.text(
-                'UPDATE "Attempt" SET status = \'completed\' WHERE id = :attempt_id'
-            ),
-            {"attempt_id": attempt_id},
-        )
-        session.commit()
+        store_lifting_success(session, result_id, attempt_id, result)
         logger.info(f"Lifting analysis completed: result={result_id}")
 
     except Exception as e:
-        error_msg = str(e)[:1000]
+        error_msg = store_lifting_failure(session, result_id, str(e))
         logger.error(f"Lifting analysis failed: result={result_id}: {error_msg}")
-        try:
-            session.execute(sqlalchemy.text("""
-                UPDATE "LiftingResult"
-                SET processing_status = 'failed',
-                    error_message = :error_message,
-                    updated_at = now()
-                WHERE id = :id
-            """), {"id": result_id, "error_message": error_msg})
-            session.commit()
-        except Exception:
-            session.rollback()
     finally:
         session.close()

@@ -129,11 +129,88 @@ def _poll_and_process():
             session.close()
 
 
+def store_bowling_success(get_connection, result_id, result, processing_time):
+    """Persist a completed BowlingResult.
+
+    Shared by the synchronous poller (`process_bowling_video`) and the
+    future Cloud Run Jobs callback route — both must store results through
+    this exact logic. Opens/commits/closes its own session, matching the
+    prior inline behavior (the sync path never held one session across the
+    HTTP call and the DB write).
+    """
+    import json
+
+    session = get_connection()
+    try:
+        session.execute(sqlalchemy.text("""
+            UPDATE "BowlingResult"
+            SET processing_status = 'completed',
+                debug_video_url = :debug_video_url,
+                trajectory_png_url = :trajectory_png_url,
+                board_at_pins = :board_at_pins,
+                entry_board = :entry_board,
+                processing_time_s = :processing_time_s,
+                detection_rate = :detection_rate,
+                lane_edges_auto = :lane_edges_auto,
+                frame_url = :frame_url,
+                normalized_video_url = :normalized_video_url,
+                updated_at = now()
+            WHERE id = :id
+        """), {
+            "id": result_id,
+            "debug_video_url": result.get("debug_video_url"),
+            "trajectory_png_url": result.get("trajectory_png_url"),
+            "board_at_pins": result.get("board_at_pins"),
+            "entry_board": result.get("entry_board"),
+            "processing_time_s": round(processing_time, 2),
+            "detection_rate": result.get("detection_rate"),
+            "lane_edges_auto": json.dumps(result["lane_edges"]) if result.get("lane_edges") else None,
+            "frame_url": result.get("frame_url"),
+            "normalized_video_url": result.get("normalized_video_url"),
+        })
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        session.close()
+
+
+def store_bowling_failure(get_connection, result_id, error_message, processing_time):
+    """Persist a failed BowlingResult, truncated to fit the error_message column.
+
+    Returns the truncated message so the caller can log the value actually
+    stored. Swallows its own DB errors (rollback + log) exactly as the
+    inline try/except did before extraction.
+    """
+    error_message = error_message[:1000]
+    session = get_connection()
+    try:
+        session.execute(sqlalchemy.text("""
+            UPDATE "BowlingResult"
+            SET processing_status = 'failed',
+                error_message = :error_message,
+                processing_time_s = :processing_time_s,
+                updated_at = now()
+            WHERE id = :id
+        """), {
+            "id": result_id,
+            "error_message": error_message,
+            "processing_time_s": round(processing_time, 2),
+        })
+        session.commit()
+    except Exception as db_err:
+        logger.error(f"Failed to update BowlingResult status: {db_err}")
+        session.rollback()
+    finally:
+        session.close()
+    return error_message
+
+
 def process_bowling_video(result_id, attempt_id, video_url, lane_edges_manual=None):
     """
     Send video to the bowling service for processing, then update DB with results.
     """
-    import json
     import requests
     from toms_gym.db import get_db_connection
 
@@ -170,67 +247,10 @@ def process_bowling_video(result_id, attempt_id, video_url, lane_edges_manual=No
             raise RuntimeError(f"Bowling service error: {result['error']}")
 
         processing_time = time.time() - start_time
-
-        # Update BowlingResult with success
-        session = get_db_connection()
-        try:
-            session.execute(sqlalchemy.text("""
-                UPDATE "BowlingResult"
-                SET processing_status = 'completed',
-                    debug_video_url = :debug_video_url,
-                    trajectory_png_url = :trajectory_png_url,
-                    board_at_pins = :board_at_pins,
-                    entry_board = :entry_board,
-                    processing_time_s = :processing_time_s,
-                    detection_rate = :detection_rate,
-                    lane_edges_auto = :lane_edges_auto,
-                    frame_url = :frame_url,
-                    normalized_video_url = :normalized_video_url,
-                    updated_at = now()
-                WHERE id = :id
-            """), {
-                "id": result_id,
-                "debug_video_url": result.get("debug_video_url"),
-                "trajectory_png_url": result.get("trajectory_png_url"),
-                "board_at_pins": result.get("board_at_pins"),
-                "entry_board": result.get("entry_board"),
-                "processing_time_s": round(processing_time, 2),
-                "detection_rate": result.get("detection_rate"),
-                "lane_edges_auto": json.dumps(result["lane_edges"]) if result.get("lane_edges") else None,
-                "frame_url": result.get("frame_url"),
-                "normalized_video_url": result.get("normalized_video_url"),
-            })
-            session.commit()
-            logger.info(f"Bowling processing completed: result_id={result_id}, time={processing_time:.1f}s")
-        except Exception as e:
-            session.rollback()
-            raise
-        finally:
-            session.close()
+        store_bowling_success(get_db_connection, result_id, result, processing_time)
+        logger.info(f"Bowling processing completed: result_id={result_id}, time={processing_time:.1f}s")
 
     except Exception as e:
         processing_time = time.time() - start_time
         logger.error(f"Bowling processing failed for result_id={result_id}: {e}")
-
-        # Update BowlingResult with failure
-        from toms_gym.db import get_db_connection
-        session = get_db_connection()
-        try:
-            session.execute(sqlalchemy.text("""
-                UPDATE "BowlingResult"
-                SET processing_status = 'failed',
-                    error_message = :error_message,
-                    processing_time_s = :processing_time_s,
-                    updated_at = now()
-                WHERE id = :id
-            """), {
-                "id": result_id,
-                "error_message": str(e)[:1000],
-                "processing_time_s": round(processing_time, 2),
-            })
-            session.commit()
-        except Exception as db_err:
-            logger.error(f"Failed to update BowlingResult status: {db_err}")
-            session.rollback()
-        finally:
-            session.close()
+        store_bowling_failure(get_db_connection, result_id, str(e), processing_time)
