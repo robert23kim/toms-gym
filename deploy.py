@@ -684,9 +684,11 @@ class DeploymentManager:
             "BOWLING_POLL_INTERVAL=5",
             # Lifting processor integration (calls bowling-service /analyze-lift)
             "LIFTING_PROCESSOR_ENABLED=true",
-            # Cloud Tasks analysis dispatch (analysis-jobs queue + IAM created
-            # 2026-07-03). Rollback: set ANALYSIS_DISPATCH_MODE=poller.
-            "ANALYSIS_DISPATCH_MODE=tasks",
+            # Analysis dispatch mode. 'jobs' (cutover 2026-07-06): backend
+            # launches Cloud Run Jobs executions — no request clock anywhere.
+            # Rollback: 'tasks' (Cloud Tasks push, the 2026-07-03 path, queue
+            # + handlers intact); deep fallback: 'poller'.
+            "ANALYSIS_DISPATCH_MODE=jobs",
             "ANALYSIS_TASKS_QUEUE=projects/toms-gym/locations/us-east1/queues/analysis-jobs",
             "TASKS_TARGET_BASE_URL=https://my-python-backend-quyiiugyoq-ue.a.run.app",
             "TASKS_SERVICE_ACCOUNT=toms-gym-service@toms-gym.iam.gserviceaccount.com",
