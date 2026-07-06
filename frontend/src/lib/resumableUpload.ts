@@ -212,10 +212,9 @@ async function runUpload(
   // first COMPRESS_PROGRESS_SHARE of the bar regardless of outcome, so the bar
   // never jumps backwards if compression turns out not to help.
   //
-  // Gated by shouldCompress: the WebCodecs demux buffers the whole file in
-  // memory, which OOM-kills the tab on iOS (Safari then auto-reloads the page)
-  // and on very large files anywhere. Skipped files upload as originals via
-  // the chunked paths below, which slice the Blob and are memory-safe.
+  // Gated by shouldCompress: files above the size cap skip compression and
+  // upload as originals via the chunked paths below, which slice the Blob and
+  // are memory-safe. iOS gets 'fast-only' mode (see compressionPolicy.ts).
   const mode = options?.compression ?? 'auto';
   const decision = shouldCompress(
     file.size,
@@ -233,7 +232,11 @@ async function runUpload(
     try {
       toUpload = await compressVideo(
         file,
-        { maxHeight: 720, fastPathOnly: mode === 'fast-only', onBreadcrumb: markStage },
+        {
+          maxHeight: 720,
+          fastPathOnly: mode === 'fast-only' || decision.mode === 'fast-only',
+          onBreadcrumb: markStage,
+        },
         (pct) => onProgress?.(Math.round(pct * COMPRESS_PROGRESS_SHARE))
       );
     } catch {

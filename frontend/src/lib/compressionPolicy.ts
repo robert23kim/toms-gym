@@ -1,26 +1,37 @@
 /**
  * Policy gate for client-side video compression.
  *
- * The compression pipeline (videoCompress.ts) demuxes the source by reading the
- * WHOLE file into memory (`file.arrayBuffer()` + mp4box sample copies ≈ 2× the
- * file size resident at once). On iOS, WebKit's per-tab memory budget makes
- * that a jetsam kill for typical phone videos — the tab dies and Safari
- * auto-reloads the page before the first upload request is ever sent. Desktop
- * browsers have far larger budgets but still hit the same cliff on huge files.
- *
- * So: never compress on iOS (every iOS browser is WebKit), and never compress
- * files above a hard size cap anywhere else. Skipped files upload as originals
- * through the chunked/parallel paths, which slice the Blob and are memory-safe.
+ * The compression pipeline (videoCompress.ts) now streams the demux (bounded
+ * sample queue, no whole-file buffering) and gates on duration, so the WebKit
+ * jetsam risk that originally forced "never compress on iOS" is gone for the
+ * WebCodecs path. iOS still gets 'fast-only' mode — WebCodecs or the original,
+ * never the slow realtime MediaRecorder fallback — and every platform keeps a
+ * hard size cap above which whole-file compression isn't worth attempting.
+ * Skipped files upload as originals through the chunked/parallel paths, which
+ * slice the Blob and are memory-safe regardless.
  */
 
 export interface CompressionDecision {
   compress: boolean;
-  /** Why, for telemetry: "ok" | "ios-webkit" | "file-too-large". */
-  reason: "ok" | "ios-webkit" | "file-too-large";
+  /**
+   * 'auto' — hardware WebCodecs encode when supported, MediaRecorder
+   *   realtime fallback otherwise.
+   * 'fast-only' — for iOS: WebCodecs or the original, never the realtime
+   *   MediaRecorder fallback (too slow to be worth the battery/thermal cost
+   *   on a phone that's about to jetsam-kill the tab anyway).
+   */
+  mode: "auto" | "fast-only";
+  /**
+   * Why, for telemetry. "duration-too-long" is part of the union for
+   * telemetry-shape consistency but is never returned from here — duration
+   * isn't known at gate time, only once videoCompress starts demuxing — so
+   * that reason is reported via its own markStage breadcrumb instead.
+   */
+  reason: "ok" | "ok-ios-fast-only" | "file-too-large" | "duration-too-long";
 }
 
-/** Hard cap: above this, whole-file demux is an OOM risk on any platform. */
-export const COMPRESS_MAX_BYTES = 200 * 1024 * 1024; // 200 MiB
+/** Sanity cap: above this, encode time isn't worth it on any platform. */
+export const COMPRESS_MAX_BYTES = 1024 * 1024 * 1024; // 1 GiB
 
 /**
  * True for any iOS/iPadOS device. iPadOS 13+ reports a desktop-Mac UA string,
@@ -36,11 +47,11 @@ export function shouldCompress(
   userAgent: string,
   maxTouchPoints: number
 ): CompressionDecision {
-  if (isIosWebKit(userAgent, maxTouchPoints)) {
-    return { compress: false, reason: "ios-webkit" };
-  }
   if (fileSizeBytes > COMPRESS_MAX_BYTES) {
-    return { compress: false, reason: "file-too-large" };
+    return { compress: false, mode: "auto", reason: "file-too-large" };
   }
-  return { compress: true, reason: "ok" };
+  if (isIosWebKit(userAgent, maxTouchPoints)) {
+    return { compress: true, mode: "fast-only", reason: "ok-ios-fast-only" };
+  }
+  return { compress: true, mode: "auto", reason: "ok" };
 }
