@@ -26,14 +26,15 @@
  */
 
 import type {
+  ChunkFeeder,
   Mp4BoxBufferCtor,
   Mp4DataStream,
   Mp4File,
   Mp4FileInfo,
-  Mp4Sample,
   Mp4Trak,
   Mp4VideoTrackInfo,
 } from "./mp4Stream";
+import { AsyncSampleQueue, createChunkFeeder } from "./mp4Stream";
 
 export interface CompressOptions {
   /** Target output height in pixels; width is derived to preserve aspect. Default 720. */
@@ -71,6 +72,38 @@ const QUEUE_STALL_TIMEOUT_MS = 30_000;
 
 /** Require this much shrinkage or we keep the original — re-encoding tiny files isn't worth it. */
 const MIN_SHRINK_RATIO = 0.9;
+
+/**
+ * Samples pulled from mp4box per `onSamples` batch. Bounds how many extracted
+ * samples arrive at once (mp4box would otherwise hand back the whole track in a
+ * single callback), feeding the bounded `AsyncSampleQueue` in even increments.
+ */
+const SAMPLE_BATCH = 100;
+
+/** Fallback framerate when the source track carries no usable duration/timescale. */
+const DEFAULT_FRAMERATE = 30;
+
+/**
+ * Derive an integer framerate from a track's sample count and duration, avoiding
+ * the whole-sample-array sum the buffered demux used. `duration`/`timescale` are
+ * in the track's own time units; framerate ≈ `nb_samples / (duration/timescale)`.
+ * Falls back to {@link DEFAULT_FRAMERATE} when either is missing or non-positive,
+ * and never returns below 1 fps.
+ */
+export function deriveFramerate(
+  nbSamples: number,
+  duration: number,
+  timescale: number
+): number {
+  if (!duration || !timescale) {
+    return DEFAULT_FRAMERATE;
+  }
+  const seconds = duration / timescale;
+  if (seconds <= 0) {
+    return DEFAULT_FRAMERATE;
+  }
+  return Math.max(1, Math.round(nbSamples / seconds));
+}
 
 /**
  * H.264 codec strings to probe with `VideoEncoder.isConfigSupported`, cheapest
@@ -229,92 +262,157 @@ function extractDecoderDescription(
 }
 
 /**
- * Demux `file` into an ordered list of encoded video samples plus the track's
- * codec string and decoder description, using mp4box.
+ * Everything the WebCodecs pipeline needs once mp4box has parsed the moov, handed
+ * once to `streamDemux`'s `onReady` callback. `queue` streams the encoded samples;
+ * `release` and `abort` let the consumer free mp4box's retained copies and tear the
+ * demux down cleanly on a mid-stream failure.
  */
-async function demuxVideo(
-  file: File
-): Promise<{
-  samples: Mp4Sample[];
+export interface DemuxReady {
+  track: Mp4VideoTrackInfo;
   codec: string;
   description: Uint8Array | undefined;
   width: number;
   height: number;
-}> {
-  const mp4box = (await import("mp4box")) as unknown as Mp4BoxModule;
-  const mp4file = mp4box.createFile();
+  queue: AsyncSampleQueue;
+  /** Mark a sample number fully consumed; frees mp4box's retained copies contiguously. */
+  release: (sampleNumber: number) => void;
+  /** Stop the demux and reject any pending/future pulls with `err`. */
+  abort: (err: Error) => void;
+}
 
-  const samples: Mp4Sample[] = [];
+/**
+ * Streaming demux core, decoupled from the mp4box module import so it can be
+ * driven by a mocked `Mp4File` under jsdom. Feeds `file` to `mp4file` in bounded
+ * chunks, extracts samples 100 at a time into a bounded queue, and applies
+ * backpressure by pausing the feeder AND `mp4file.stop()` above the high-water
+ * mark, resuming both at the low-water mark. As the consumer releases samples,
+ * `mp4file.releaseUsedSamples` frees mp4box's internal copies so peak memory is
+ * O(inflight samples), not O(file). Resolves once the file is fully demuxed and
+ * the queue closed; rejects (and fails the queue) on read error, a missing video
+ * track, or zero extracted samples.
+ */
+export function runStreamDemux(
+  file: File,
+  mp4file: Mp4File,
+  describe: (trak: Mp4Trak) => Uint8Array | undefined,
+  onReady: (ready: DemuxReady) => void,
+  chunkSize?: number
+): Promise<void> {
+  let feeder: ChunkFeeder;
+  let trackId = -1;
+  let sampleCount = 0;
+  let readyFired = false;
+  let aborted = false;
 
-  const result = await new Promise<{
-    track: Mp4VideoTrackInfo;
-    description: Uint8Array | undefined;
-  }>((resolve, reject) => {
-    let expected = 0;
-    let videoTrack: Mp4VideoTrackInfo | undefined;
-    let description: Uint8Array | undefined;
-
-    mp4file.onError = (_module, msg): void => {
-      reject(new Error(`mp4box demux error: ${msg}`));
-    };
-
-    mp4file.onReady = (info): void => {
-      videoTrack = info.videoTracks[0];
-      if (!videoTrack) {
-        reject(new Error("no video track found"));
-        return;
-      }
-      expected = videoTrack.nb_samples;
-      const trak = mp4file.getTrackById(videoTrack.id);
-      if (trak) {
-        description = extractDecoderDescription(mp4box, trak);
-      }
-      mp4file.setExtractionOptions(videoTrack.id, null, { nbSamples: expected || 1_000_000 });
+  const queue = new AsyncSampleQueue({
+    highWaterMark: SAMPLE_BATCH,
+    lowWaterMark: 25,
+    onHighWater: (): void => {
+      feeder.pause();
+      mp4file.stop();
+    },
+    onLowWater: (): void => {
       mp4file.start();
-    };
-
-    mp4file.onSamples = (_trackId, _user, batch): void => {
-      for (const s of batch) {
-        samples.push(s);
-      }
-      if (videoTrack && expected > 0 && samples.length >= expected) {
-        resolve({ track: videoTrack, description });
-      }
-    };
-
-    // Feed the whole file in one shot, then flush to force sample emission.
-    void file
-      .arrayBuffer()
-      .then((buf) => {
-        const mp4Buffer = mp4box.MP4BoxBuffer.fromArrayBuffer(buf, 0);
-        mp4file.appendBuffer(mp4Buffer);
-        mp4file.flush();
-        // If the file had no readable video samples, onSamples never resolves;
-        // resolve here when nothing was queued so the caller can fall back.
-        if (samples.length === 0) {
-          reject(new Error("no video samples extracted"));
-        } else if (!videoTrack) {
-          reject(new Error("no video track found"));
-        } else {
-          // All samples already arrived synchronously via flush().
-          const trak = mp4file.getTrackById(videoTrack.id);
-          resolve({
-            track: videoTrack,
-            description: description ?? (trak ? extractDecoderDescription(mp4box, trak) : undefined),
-          });
-        }
-      })
-      .catch(reject);
+      feeder.resume();
+    },
   });
 
-  const track = result.track;
-  const width = track.video?.width ?? track.track_width ?? 0;
-  const height = track.video?.height ?? track.track_height ?? 0;
-  if (!width || !height || samples.length === 0) {
-    throw new Error("incomplete demux result");
-  }
+  const release = (sampleNumber: number): void => {
+    const advanced = queue.release(sampleNumber);
+    if (advanced !== null && trackId >= 0) {
+      mp4file.releaseUsedSamples(trackId, advanced);
+    }
+  };
 
-  return { samples, codec: track.codec, description: result.description, width, height };
+  const abort = (err: Error): void => {
+    aborted = true;
+    mp4file.stop();
+    feeder.abort();
+    queue.fail(err);
+  };
+
+  mp4file.onError = (_module, msg): void => {
+    queue.fail(new Error(`mp4box demux error: ${msg}`));
+  };
+
+  mp4file.onReady = (info: Mp4FileInfo): void => {
+    if (aborted) {
+      return;
+    }
+    const track = info.videoTracks[0];
+    if (!track) {
+      queue.fail(new Error("no video track found"));
+      return;
+    }
+    const width = track.video?.width ?? track.track_width ?? 0;
+    const height = track.video?.height ?? track.track_height ?? 0;
+    if (!width || !height) {
+      queue.fail(new Error("video track missing dimensions"));
+      return;
+    }
+    trackId = track.id;
+    const trak = mp4file.getTrackById(track.id);
+    const description = trak ? describe(trak) : undefined;
+    readyFired = true;
+    mp4file.setExtractionOptions(track.id, null, { nbSamples: SAMPLE_BATCH });
+    onReady({ track, codec: track.codec, description, width, height, queue, release, abort });
+    mp4file.start();
+  };
+
+  mp4file.onSamples = (_trackId, _user, batch): void => {
+    if (aborted) {
+      return;
+    }
+    sampleCount += batch.length;
+    queue.push(batch);
+  };
+
+  feeder = createChunkFeeder(file, mp4file, chunkSize);
+
+  return feeder.done.then(
+    (): void => {
+      if (aborted) {
+        return;
+      }
+      if (!readyFired) {
+        const err = new Error("no video track found");
+        queue.fail(err);
+        throw err;
+      }
+      if (sampleCount === 0) {
+        const err = new Error("no video samples extracted");
+        queue.fail(err);
+        throw err;
+      }
+      queue.close();
+    },
+    (err: unknown): never => {
+      const e = err instanceof Error ? err : new Error(String(err));
+      queue.fail(e);
+      throw e;
+    }
+  );
+}
+
+/**
+ * Stream-demux `file` with a real mp4box instance, resolving the codec-private
+ * description via the module's `DataStream`. Thin wrapper over
+ * {@link runStreamDemux} that owns the dynamic mp4box import.
+ */
+export function streamDemux(
+  file: File,
+  onReady: (ready: DemuxReady) => void
+): Promise<void> {
+  return import("mp4box").then((mod) => {
+    const mp4box = mod as unknown as Mp4BoxModule;
+    const mp4file = mp4box.createFile();
+    return runStreamDemux(
+      file,
+      mp4file,
+      (trak) => extractDecoderDescription(mp4box, trak),
+      onReady
+    );
+  });
 }
 
 /** Find the first H.264 codec string the encoder will accept at the given size/bitrate. */
@@ -344,8 +442,13 @@ async function pickSupportedH264Codec(
 }
 
 /**
- * WebCodecs pipeline: demux → decode → scale-on-canvas → encode → mux.
+ * WebCodecs pipeline: stream-demux → decode → scale-on-canvas → encode → mux.
  * Returns the compressed File, or throws so the caller can fall back.
+ *
+ * Peak memory is O(MAX_INFLIGHT_FRAMES decoded frames + queued samples +
+ * output buffer): the demux streams the file in 8 MiB chunks, buffers at most
+ * ~SAMPLE_BATCH encoded samples ahead of the decoder, and releases mp4box's
+ * copies as it goes — no whole-file `arrayBuffer()` and no all-samples array.
  */
 async function compressWithWebCodecs(
   file: File,
@@ -353,26 +456,47 @@ async function compressWithWebCodecs(
   videoBitrate: number,
   report: (pct: number) => void
 ): Promise<File> {
-  const {
-    samples,
-    codec: sourceCodec,
-    description,
-    width: srcWidth,
-    height: srcHeight,
-  } = await demuxVideo(file);
+  // Kick off the streaming demux; `onReady` fires once mp4box has the moov. The
+  // feeder runs in the background applying its own backpressure via the queue.
+  let demuxDone!: Promise<void>;
+  const ready = await new Promise<DemuxReady>((resolve, reject) => {
+    demuxDone = streamDemux(file, resolve);
+    // If demux fails before ever reaching onReady, unblock this wait.
+    demuxDone.catch(reject);
+  });
   report(10);
 
-  const { width: outWidth, height: outHeight } = targetDimensions(srcWidth, srcHeight, maxHeight);
+  const { width: outWidth, height: outHeight } = targetDimensions(
+    ready.width,
+    ready.height,
+    maxHeight
+  );
+  const framerate = deriveFramerate(
+    ready.track.nb_samples,
+    ready.track.duration,
+    ready.track.timescale
+  );
 
-  // Derive a framerate from the source so mp4-muxer rounds timestamps sanely.
-  const totalDurationUnits = samples.reduce((sum, s) => sum + s.duration, 0);
-  const timescale = samples[0]?.timescale || 30_000;
-  const durationSeconds = totalDurationUnits / timescale;
-  const framerate =
-    durationSeconds > 0 ? Math.max(1, Math.round(samples.length / durationSeconds)) : 30;
+  // Probe the source decoder config before configuring. Unsupported → plain
+  // Error (a typed DecodeUnsupportedError + iOS handling is Task 1.4).
+  const decoderConfig: VideoDecoderConfig = {
+    codec: ready.codec,
+    description: ready.description,
+  };
+  let decoderSupported = false;
+  try {
+    decoderSupported = (await VideoDecoder.isConfigSupported(decoderConfig)).supported === true;
+  } catch {
+    decoderSupported = false;
+  }
+  if (!decoderSupported) {
+    ready.abort(new Error("decoder config unsupported"));
+    throw new Error("decoder config unsupported");
+  }
 
   const codec = await pickSupportedH264Codec(outWidth, outHeight, videoBitrate, framerate);
   if (!codec) {
+    ready.abort(new Error("no supported H.264 encoder config"));
     throw new Error("no supported H.264 encoder config");
   }
 
@@ -388,6 +512,7 @@ async function compressWithWebCodecs(
   const canvas = new OffscreenCanvas(outWidth, outHeight);
   const ctx = canvas.getContext("2d");
   if (!ctx) {
+    ready.abort(new Error("OffscreenCanvas 2D context unavailable"));
     throw new Error("OffscreenCanvas 2D context unavailable");
   }
 
@@ -411,7 +536,7 @@ async function compressWithWebCodecs(
   // Decoder emits VideoFrames; we scale each onto the canvas and re-encode it,
   // then immediately close it (VideoFrames hold scarce GPU/decoder buffers).
   let decoded = 0;
-  const total = samples.length;
+  const total = ready.track.nb_samples || 1;
   let decodeError: unknown = null;
 
   const decoder = new VideoDecoder({
@@ -438,65 +563,91 @@ async function compressWithWebCodecs(
       decodeError = err;
     },
   });
+  decoder.configure(decoderConfig);
 
-  decoder.configure({
-    // mp4box reports the source codec string (e.g. "avc1.42E01E" / "hev1...");
-    // the decoder needs it verbatim alongside the avcC/hvcC description bytes.
-    codec: sourceCodec,
-    description,
-  });
-
-  // Feed encoded samples in decode order, applying backpressure: never let more
-  // than MAX_INFLIGHT_FRAMES sit unprocessed in the decoder/encoder queues. This
-  // caps native frame-buffer memory to a handful of frames regardless of video
-  // length — the difference between a working upload and an OOM tab crash on a
-  // long phone clip. timestamp/duration in microseconds.
-  for (const s of samples) {
-    if (decodeError || encodeError) {
-      break;
-    }
-    const waitStart = performance.now();
-    while (
-      decoder.decodeQueueSize > MAX_INFLIGHT_FRAMES ||
-      encoder.encodeQueueSize > MAX_INFLIGHT_FRAMES
-    ) {
+  try {
+    // Pull encoded samples from the demux queue in decode order, applying
+    // backpressure: never let more than MAX_INFLIGHT_FRAMES sit unprocessed in
+    // the decoder/encoder queues. This caps native frame-buffer memory to a
+    // handful of frames regardless of video length. Each released sample lets
+    // the demux free mp4box's retained copy. timestamp/duration in microseconds.
+    for (;;) {
       if (decodeError || encodeError) {
         break;
       }
-      if (performance.now() - waitStart > QUEUE_STALL_TIMEOUT_MS) {
-        throw new Error("video compression stalled (codec queue did not drain)");
+      const waitStart = performance.now();
+      while (
+        decoder.decodeQueueSize > MAX_INFLIGHT_FRAMES ||
+        encoder.encodeQueueSize > MAX_INFLIGHT_FRAMES
+      ) {
+        if (decodeError || encodeError) {
+          break;
+        }
+        if (performance.now() - waitStart > QUEUE_STALL_TIMEOUT_MS) {
+          throw new Error("video compression stalled (codec queue did not drain)");
+        }
+        await new Promise((resolve) => setTimeout(resolve, 4));
       }
-      await new Promise((resolve) => setTimeout(resolve, 4));
+      if (decodeError || encodeError) {
+        break;
+      }
+      const s = await ready.queue.pull();
+      if (s === null) {
+        break;
+      }
+      const tsMicros = Math.round((s.cts / s.timescale) * 1_000_000);
+      const durMicros = Math.round((s.duration / s.timescale) * 1_000_000);
+      const chunk = new EncodedVideoChunk({
+        type: s.is_sync ? "key" : "delta",
+        timestamp: tsMicros,
+        duration: durMicros,
+        data: s.data,
+      });
+      decoder.decode(chunk);
+      // The chunk copied `s.data`, so mp4box's copy is now free to release.
+      ready.release(s.number);
     }
-    const tsMicros = Math.round((s.cts / s.timescale) * 1_000_000);
-    const durMicros = Math.round((s.duration / s.timescale) * 1_000_000);
-    const chunk = new EncodedVideoChunk({
-      type: s.is_sync ? "key" : "delta",
-      timestamp: tsMicros,
-      duration: durMicros,
-      data: s.data,
-    });
-    decoder.decode(chunk);
+
+    await decoder.flush();
+    await encoder.flush();
+  } catch (err) {
+    ready.abort(err instanceof Error ? err : new Error(String(err)));
+    safeClose(decoder);
+    safeClose(encoder);
+    throw err;
   }
 
-  await decoder.flush();
-  await encoder.flush();
   decoder.close();
   encoder.close();
 
   if (decodeError) {
+    ready.abort(decodeError instanceof Error ? decodeError : new Error(String(decodeError)));
     throw decodeError instanceof Error ? decodeError : new Error(String(decodeError));
   }
   if (encodeError) {
+    ready.abort(encodeError instanceof Error ? encodeError : new Error(String(encodeError)));
     throw encodeError instanceof Error ? encodeError : new Error(String(encodeError));
   }
 
+  // On the happy path the queue is already closed and this is settled; awaiting
+  // it surfaces any late demux read error before we commit to the output.
+  await demuxDone;
+
   muxer.finalize();
-  const target = muxer.target as ArrayBufferTarget;
+  const target = muxer.target as InstanceType<typeof ArrayBufferTarget>;
   report(95);
 
   const blob = new Blob([target.buffer], { type: "video/mp4" });
   return new File([blob], `${baseName(file.name)}.mp4`, { type: "video/mp4" });
+}
+
+/** Close a codec without letting a double-close/teardown error mask the real failure. */
+function safeClose(codec: { close: () => void }): void {
+  try {
+    codec.close();
+  } catch {
+    // Already closed or errored — nothing to recover.
+  }
 }
 
 /**

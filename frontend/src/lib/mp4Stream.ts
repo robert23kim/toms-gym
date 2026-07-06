@@ -42,6 +42,8 @@ export interface Mp4VideoTrackInfo {
   track_height?: number;
   nb_samples: number;
   timescale: number;
+  /** Track duration in `timescale` units. Used to derive a framerate without the full sample array. */
+  duration: number;
 }
 
 export interface Mp4FileInfo {
@@ -104,6 +106,13 @@ export interface ChunkFeeder {
   pause(): void;
   /** Continue appending from wherever mp4box last asked. */
   resume(): void;
+  /**
+   * Stop feeding permanently and resolve `done` without a final `flush()`. Wakes
+   * a paused loop so the caller can tear down after a mid-stream consumer error
+   * (e.g. the decoder failed) instead of leaving the feeder pinned at a
+   * watermark pause. Idempotent; a no-op once the file is fully consumed.
+   */
+  abort(): void;
   /** Resolves once the file is fully consumed and mp4box has been flushed; rejects on read error. */
   done: Promise<void>;
 }
@@ -119,11 +128,15 @@ export function createChunkFeeder(
   chunkSize: number = DEFAULT_CHUNK_SIZE
 ): ChunkFeeder {
   let paused = false;
+  let aborted = false;
   let offset = 0;
   let resumeSignal: (() => void) | null = null;
 
   async function run(): Promise<void> {
     while (offset < file.size) {
+      if (aborted) {
+        return;
+      }
       if (paused) {
         await new Promise<void>((resolve) => {
           resumeSignal = resolve;
@@ -132,8 +145,14 @@ export function createChunkFeeder(
       }
       const end = Math.min(offset + chunkSize, file.size);
       const arrayBuffer = await file.slice(offset, end).arrayBuffer();
+      if (aborted) {
+        return;
+      }
       const tagged = Object.assign(arrayBuffer, { fileStart: offset });
       offset = mp4file.appendBuffer(tagged);
+    }
+    if (aborted) {
+      return;
     }
     mp4file.flush();
   }
@@ -144,6 +163,15 @@ export function createChunkFeeder(
     },
     resume(): void {
       paused = false;
+      if (resumeSignal) {
+        const signal = resumeSignal;
+        resumeSignal = null;
+        signal();
+      }
+    },
+    abort(): void {
+      aborted = true;
+      // Wake a loop parked on the pause promise so it can observe `aborted`.
       if (resumeSignal) {
         const signal = resumeSignal;
         resumeSignal = null;
