@@ -170,6 +170,33 @@ def run_startup_migrations():
             session.rollback()
             logging.info(f"Ticket migration note: {e}")
 
+        # Add normalized_video_url column to LiftingResult if not exists
+        # (migration 013). Separate try/except per table so one missing
+        # table can't block the other's column from being added.
+        try:
+            session.execute(sqlalchemy.text("""
+                ALTER TABLE "LiftingResult"
+                    ADD COLUMN IF NOT EXISTS normalized_video_url TEXT
+            """))
+            session.commit()
+            logging.info("LiftingResult normalized_video_url column migration complete")
+        except Exception as e:
+            session.rollback()
+            logging.info(f"LiftingResult normalized_video_url migration note: {e}")
+
+        # Add normalized_video_url column to BowlingResult if not exists
+        # (migration 013)
+        try:
+            session.execute(sqlalchemy.text("""
+                ALTER TABLE "BowlingResult"
+                    ADD COLUMN IF NOT EXISTS normalized_video_url TEXT
+            """))
+            session.commit()
+            logging.info("BowlingResult normalized_video_url column migration complete")
+        except Exception as e:
+            session.rollback()
+            logging.info(f"BowlingResult normalized_video_url migration note: {e}")
+
         session.close()
     except Exception as e:
         logging.warning(f"Startup migration skipped: {e}")

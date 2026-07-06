@@ -185,6 +185,7 @@ def process_bowling_video(result_id, attempt_id, video_url, lane_edges_manual=No
                     detection_rate = :detection_rate,
                     lane_edges_auto = :lane_edges_auto,
                     frame_url = :frame_url,
+                    normalized_video_url = :normalized_video_url,
                     updated_at = now()
                 WHERE id = :id
             """), {
@@ -197,6 +198,7 @@ def process_bowling_video(result_id, attempt_id, video_url, lane_edges_manual=No
                 "detection_rate": result.get("detection_rate"),
                 "lane_edges_auto": json.dumps(result["lane_edges"]) if result.get("lane_edges") else None,
                 "frame_url": result.get("frame_url"),
+                "normalized_video_url": result.get("normalized_video_url"),
             })
             session.commit()
             logger.info(f"Bowling processing completed: result_id={result_id}, time={processing_time:.1f}s")

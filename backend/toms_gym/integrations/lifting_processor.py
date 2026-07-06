@@ -189,6 +189,7 @@ def _process_job(get_connection, result_id, attempt_id, video_url, lift_type=Non
                 summary_url = :summary_url,
                 report = :report,
                 processing_time_s = :processing_time_s,
+                normalized_video_url = :normalized_video_url,
                 updated_at = now()
             WHERE id = :id
         """), {
@@ -197,6 +198,7 @@ def _process_job(get_connection, result_id, attempt_id, video_url, lift_type=Non
             "summary_url": result.get("summary_url"),
             "report": json.dumps(_sanitize_for_json(result.get("report", {}))),
             "processing_time_s": result.get("processing_time_s"),
+            "normalized_video_url": result.get("normalized_video_url"),
         })
         # Auto-judge: once analysis finishes successfully, the Attempt is "completed".
         # Without this the UI badge stays on "Pending" forever for non-judged flows
