@@ -13,12 +13,28 @@ import {
   canCompressVideo,
   deriveFramerate,
   runStreamDemux,
+  exceedsMaxDuration,
+  DurationTooLongError,
+  DecodeUnsupportedError,
 } from "../videoCompress";
 import type { DemuxReady } from "../videoCompress";
 import type { Mp4File, Mp4FileInfo, Mp4Sample, Mp4VideoTrackInfo } from "../mp4Stream";
 
 const makeFile = () =>
   new File([new Uint8Array(2048)], "clip.mp4", { type: "video/mp4" });
+
+// compressWithWebCodecs' demux goes through the real `mp4box` package (dynamic
+// import), unlike runStreamDemux below which is driven directly with a fake
+// Mp4File. Mocking the module lets the duration-gate/decoder-probe tests below
+// exercise compressVideo end-to-end without a real mp4box/WebCodecs runtime.
+let currentMockMp4File: FakeMp4File | null = null;
+jest.mock("mp4box", () => ({
+  createFile: () => currentMockMp4File,
+  MP4BoxBuffer: { fromArrayBuffer: (buf: ArrayBuffer, fileStart: number) => Object.assign(buf, { fileStart }) },
+  DataStream: class {
+    buffer = new ArrayBuffer(0);
+  },
+}));
 
 // jsdom's Blob lacks arrayBuffer(); the chunk feeder inside runStreamDemux needs
 // it. Polyfill via FileReader (same shim mp4Stream.test.ts uses).
@@ -262,5 +278,137 @@ describe("runStreamDemux", () => {
     expect(rejection?.message).toBe("consumer bailed");
     expect(mock.stopCalls).toBeGreaterThanOrEqual(1);
     await settled;
+  });
+});
+
+describe("exceedsMaxDuration", () => {
+  test.each([
+    [900 * 30, 30, false, "exactly 900s (15min) is not over the cap"],
+    [901 * 30, 30, true, "901s (just over 15min) trips the cap"],
+    [100, 0, false, "zero timescale never trips the gate"],
+    [0, 30, false, "zero duration never trips the gate"],
+  ])("%s", (duration, timescale, expected) => {
+    expect(exceedsMaxDuration(duration, timescale)).toBe(expected);
+  });
+});
+
+describe("typed compression errors", () => {
+  test("DurationTooLongError is instanceof-checkable and carries the duration", () => {
+    const err = new DurationTooLongError(1234.5);
+    expect(err).toBeInstanceOf(DurationTooLongError);
+    expect(err).toBeInstanceOf(Error);
+    expect(err.durationSeconds).toBe(1234.5);
+  });
+
+  test("DecodeUnsupportedError is instanceof-checkable and carries the codec", () => {
+    const err = new DecodeUnsupportedError("hvc1.1.6.L93.B0");
+    expect(err).toBeInstanceOf(DecodeUnsupportedError);
+    expect(err).toBeInstanceOf(Error);
+    expect(err.codec).toBe("hvc1.1.6.L93.B0");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// compressVideo through the (mocked) WebCodecs path — duration gate and typed
+// HEVC-unsupported fallback, driven end-to-end via a mocked mp4box module and
+// stubbed VideoEncoder/VideoDecoder/OffscreenCanvas globals.
+// ---------------------------------------------------------------------------
+
+describe("compressVideo — duration gate + HEVC-unsupported (WebCodecs path)", () => {
+  const isDecoderConfigSupported = jest.fn();
+
+  beforeEach(() => {
+    currentMockMp4File = null;
+    isDecoderConfigSupported.mockReset();
+    (globalThis as Record<string, unknown>).VideoDecoder = class {
+      static isConfigSupported = isDecoderConfigSupported;
+    };
+    // Present only so canCompressVideo() is true; never reached in the
+    // duration-gate test, and rejected in the "proceeds" test so the pipeline
+    // falls through past codec selection without needing a full mock.
+    (globalThis as Record<string, unknown>).VideoEncoder = class {
+      static isConfigSupported = jest.fn().mockRejectedValue(new Error("no encoder in jsdom"));
+    };
+    (globalThis as Record<string, unknown>).OffscreenCanvas = class {};
+  });
+
+  afterEach(() => {
+    delete (globalThis as Record<string, unknown>).VideoDecoder;
+    delete (globalThis as Record<string, unknown>).VideoEncoder;
+    delete (globalThis as Record<string, unknown>).OffscreenCanvas;
+    currentMockMp4File = null;
+  });
+
+  test("track duration over 15 minutes skips WebCodecs entirely, resolves the original, and records compress-skip-duration", async () => {
+    const file = makeFile();
+    currentMockMp4File = makeFakeMp4File(
+      makeTrack({ duration: 20 * 60 * 1000, timescale: 1000, nb_samples: 5 }),
+      5
+    );
+    const breadcrumbs: Array<[string, Record<string, unknown> | undefined]> = [];
+
+    const out = await compressVideo(file, {
+      onBreadcrumb: (stage, extra) => breadcrumbs.push([stage, extra]),
+    });
+
+    expect(out).toBe(file);
+    expect(isDecoderConfigSupported).not.toHaveBeenCalled();
+    const skip = breadcrumbs.find(([stage]) => stage === "compress-skip-duration");
+    expect(skip).toBeDefined();
+    expect(skip?.[1]).toEqual({ durationSeconds: 1200, maxDurationSeconds: 900 });
+  });
+
+  test("track duration at or under 15 minutes proceeds past the gate to the decoder probe", async () => {
+    const file = makeFile();
+    currentMockMp4File = makeFakeMp4File(
+      makeTrack({ duration: 5 * 60 * 1000, timescale: 1000, nb_samples: 5 }),
+      5
+    );
+    isDecoderConfigSupported.mockResolvedValue({ supported: true });
+    const breadcrumbs: string[] = [];
+
+    const out = await compressVideo(file, {
+      fastPathOnly: true,
+      onBreadcrumb: (stage) => breadcrumbs.push(stage),
+    });
+
+    // Encoder codec selection has no real support in jsdom, so the pipeline
+    // still falls through to the original — the point here is that it got
+    // past the duration gate to consult the decoder probe at all.
+    expect(out).toBe(file);
+    expect(isDecoderConfigSupported).toHaveBeenCalled();
+    expect(breadcrumbs).not.toContain("compress-skip-duration");
+  });
+
+  test("VideoDecoder.isConfigSupported rejecting throws a typed DecodeUnsupportedError, records compress-hevc-unsupported, and (with fastPathOnly) never touches MediaRecorder", async () => {
+    const file = makeFile();
+    currentMockMp4File = makeFakeMp4File(
+      makeTrack({
+        duration: 5 * 60 * 1000,
+        timescale: 1000,
+        nb_samples: 5,
+        codec: "hvc1.1.6.L93.B0",
+      }),
+      5
+    );
+    isDecoderConfigSupported.mockResolvedValue({ supported: false });
+    const mediaRecorderIsTypeSupported = jest.fn(() => false);
+    (globalThis as Record<string, unknown>).MediaRecorder = {
+      isTypeSupported: mediaRecorderIsTypeSupported,
+    };
+    const breadcrumbs: Array<[string, Record<string, unknown> | undefined]> = [];
+
+    const out = await compressVideo(file, {
+      fastPathOnly: true,
+      onBreadcrumb: (stage, extra) => breadcrumbs.push([stage, extra]),
+    });
+
+    expect(out).toBe(file);
+    expect(mediaRecorderIsTypeSupported).not.toHaveBeenCalled();
+    const unsupported = breadcrumbs.find(([stage]) => stage === "compress-hevc-unsupported");
+    expect(unsupported).toBeDefined();
+    expect(unsupported?.[1]).toEqual({ codec: "hvc1.1.6.L93.B0" });
+
+    delete (globalThis as Record<string, unknown>).MediaRecorder;
   });
 });

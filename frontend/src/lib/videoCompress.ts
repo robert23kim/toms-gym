@@ -48,10 +48,69 @@ export interface CompressOptions {
    * costs more than the transfer bytes it saves. Default false.
    */
   fastPathOnly?: boolean;
+  /**
+   * Optional telemetry sink for skip/fallback reasons the caller can't observe
+   * from the outside (compressVideo never throws, so a silent fallback would
+   * otherwise be indistinguishable from "compression wasn't attempted"). Signature
+   * matches `uploadJourney.markStage` exactly so callers can pass it directly —
+   * this module has no import-time dependency on uploadJourney and is a no-op
+   * when omitted.
+   */
+  onBreadcrumb?: (stage: string, extra?: Record<string, unknown>) => void;
 }
 
 const DEFAULT_MAX_HEIGHT = 720;
 const DEFAULT_VIDEO_BITRATE = 2_500_000;
+
+/**
+ * Above this track duration, the WebCodecs pipeline is skipped entirely: at the
+ * default 2.5 Mbps bitrate a compressed output runs ~19 MB/min, and `mp4-muxer`'s
+ * `ArrayBufferTarget` holds the whole muxed output in memory, so a 30-minute
+ * video would buffer ~560 MB before it can be returned. Longer clips upload as
+ * the original instead (chunked, memory-safe transfer paths handle any size).
+ */
+const MAX_DURATION_SECONDS = 15 * 60;
+
+/**
+ * Thrown when a track's duration/timescale (known once the demux reaches
+ * `onReady`) exceeds {@link MAX_DURATION_SECONDS}. Caught by `compressVideo`'s
+ * existing catch-and-fall-through, same as any other WebCodecs failure.
+ */
+export class DurationTooLongError extends Error {
+  constructor(public readonly durationSeconds: number) {
+    super(
+      `video duration ${durationSeconds.toFixed(1)}s exceeds the ${MAX_DURATION_SECONDS}s compression cap`
+    );
+    this.name = "DurationTooLongError";
+  }
+}
+
+/**
+ * Thrown when `VideoDecoder.isConfigSupported` rejects the source track's codec
+ * config. iPhone's default capture codec is HEVC (`hvc1`/`hev1`); Safari's
+ * VideoDecoder supports it, but not every browser does. Caught by
+ * `compressVideo`'s existing catch-and-fall-through, same as any other
+ * WebCodecs failure — callers that want to skip the (slow, realtime)
+ * MediaRecorder fallback on an unsupported codec should pass `fastPathOnly`.
+ */
+export class DecodeUnsupportedError extends Error {
+  constructor(public readonly codec: string) {
+    super(`decoder config unsupported for codec "${codec}"`);
+    this.name = "DecodeUnsupportedError";
+  }
+}
+
+/**
+ * True when a track's duration (in its own `timescale` units) exceeds
+ * {@link MAX_DURATION_SECONDS}. A missing/zero timescale never trips the gate —
+ * we only skip compression when we can positively confirm the video is long.
+ */
+export function exceedsMaxDuration(duration: number, timescale: number): boolean {
+  if (!duration || !timescale) {
+    return false;
+  }
+  return duration / timescale > MAX_DURATION_SECONDS;
+}
 
 /**
  * Max frames allowed to sit unprocessed in the decoder/encoder queues at once.
@@ -137,6 +196,7 @@ export async function compressVideo(
 ): Promise<File> {
   const maxHeight = opts?.maxHeight ?? DEFAULT_MAX_HEIGHT;
   const videoBitrate = opts?.videoBitrate ?? DEFAULT_VIDEO_BITRATE;
+  const onBreadcrumb = opts?.onBreadcrumb ?? ((): void => {});
 
   const report = (pct: number): void => {
     if (onProgress) {
@@ -150,7 +210,13 @@ export async function compressVideo(
   // Primary path: WebCodecs + mp4box demux + mp4-muxer mux.
   if (canCompressVideo()) {
     try {
-      const compressed = await compressWithWebCodecs(file, maxHeight, videoBitrate, report);
+      const compressed = await compressWithWebCodecs(
+        file,
+        maxHeight,
+        videoBitrate,
+        report,
+        onBreadcrumb
+      );
       if (compressed && isWorthwhile(compressed, file)) {
         report(100);
         return compressed;
@@ -454,7 +520,8 @@ async function compressWithWebCodecs(
   file: File,
   maxHeight: number,
   videoBitrate: number,
-  report: (pct: number) => void
+  report: (pct: number) => void,
+  onBreadcrumb: (stage: string, extra?: Record<string, unknown>) => void
 ): Promise<File> {
   // Kick off the streaming demux; `onReady` fires once mp4box has the moov. The
   // feeder runs in the background applying its own backpressure via the queue.
@@ -465,6 +532,19 @@ async function compressWithWebCodecs(
     demuxDone.catch(reject);
   });
   report(10);
+
+  // Duration gate: check before any decode/encode setup so a too-long video
+  // never reaches the ArrayBufferTarget muxer that would buffer it whole.
+  if (exceedsMaxDuration(ready.track.duration, ready.track.timescale)) {
+    const durationSeconds = ready.track.duration / ready.track.timescale;
+    onBreadcrumb("compress-skip-duration", {
+      durationSeconds: Math.round(durationSeconds),
+      maxDurationSeconds: MAX_DURATION_SECONDS,
+    });
+    const err = new DurationTooLongError(durationSeconds);
+    ready.abort(err);
+    throw err;
+  }
 
   const { width: outWidth, height: outHeight } = targetDimensions(
     ready.width,
@@ -477,8 +557,11 @@ async function compressWithWebCodecs(
     ready.track.timescale
   );
 
-  // Probe the source decoder config before configuring. Unsupported → plain
-  // Error (a typed DecodeUnsupportedError + iOS handling is Task 1.4).
+  // Probe the source decoder config before configuring. iPhone's default
+  // capture codec is HEVC (hvc1/hev1); Safari's VideoDecoder supports it, but
+  // not every browser does — surface a typed error so callers using
+  // `fastPathOnly` (Task 1.5) fall straight through to the original file
+  // instead of paying for the realtime MediaRecorder pipeline.
   const decoderConfig: VideoDecoderConfig = {
     codec: ready.codec,
     description: ready.description,
@@ -490,8 +573,10 @@ async function compressWithWebCodecs(
     decoderSupported = false;
   }
   if (!decoderSupported) {
-    ready.abort(new Error("decoder config unsupported"));
-    throw new Error("decoder config unsupported");
+    onBreadcrumb("compress-hevc-unsupported", { codec: ready.codec });
+    const err = new DecodeUnsupportedError(ready.codec);
+    ready.abort(err);
+    throw err;
   }
 
   const codec = await pickSupportedH264Codec(outWidth, outHeight, videoBitrate, framerate);

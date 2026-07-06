@@ -233,7 +233,7 @@ async function runUpload(
     try {
       toUpload = await compressVideo(
         file,
-        { maxHeight: 720, fastPathOnly: mode === 'fast-only' },
+        { maxHeight: 720, fastPathOnly: mode === 'fast-only', onBreadcrumb: markStage },
         (pct) => onProgress?.(Math.round(pct * COMPRESS_PROGRESS_SHARE))
       );
     } catch {
