@@ -160,6 +160,34 @@ def test_jobs_mode_failed_launch_leaves_row_queued(monkeypatch):
     assert marked == []
 
 
+def test_jobs_mode_mark_processing_failure_after_successful_launch_is_distinct(
+        monkeypatch, caplog):
+    """run_job already launched the execution — a failure marking the row
+    'processing' afterward is not a launch failure and must be logged and
+    swallowed distinctly, not folded into the "Failed to launch" message."""
+    _set_jobs_env(monkeypatch)
+    monkeypatch.setattr(analysis_dispatch, "_jobs_client", lambda: FakeJobsClient())
+    monkeypatch.setattr(analysis_dispatch, "_fetch_dispatch_row",
+                        lambda kind, rid: FakeRow("https://vid/e.mp4", "squat"))
+
+    def boom_mark(kind, rid):
+        raise RuntimeError("db connection reset")
+
+    monkeypatch.setattr(analysis_dispatch, "_mark_processing", boom_mark)
+
+    with caplog.at_level("ERROR"):
+        analysis_dispatch.enqueue_analysis_job("lifting", "r-16")  # must not raise
+
+    (request,) = FakeJobsClient.calls  # the execution really was launched
+    assert request.name == "projects/toms-gym/locations/us-east1/jobs/lifting-analysis"
+    assert not any("Failed to launch" in r.message for r in caplog.records)
+    assert any(
+        "Launched lifting job for r-16 but failed to mark processing" in r.message
+        and "row remains queued" in r.message
+        for r in caplog.records
+    )
+
+
 def test_jobs_mode_client_constructor_failure_is_swallowed(monkeypatch):
     _set_jobs_env(monkeypatch)
 

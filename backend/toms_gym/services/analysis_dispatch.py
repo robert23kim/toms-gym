@@ -156,7 +156,18 @@ def _launch_via_jobs(kind: str, result_id: str) -> None:
             ),
         )
         _jobs_client().run_job(request=request)
-        _mark_processing(kind, result_id)
         logger.info(f"Launched {kind} analysis job {result_id}")
+
+        # The execution is already running at this point — a failure here is
+        # not a launch failure. Report it distinctly so it isn't mistaken
+        # for one, and don't let it look like the row is still un-launched.
+        try:
+            _mark_processing(kind, result_id)
+        except Exception as e:
+            logger.error(
+                f"Launched {kind} job for {result_id} but failed to mark "
+                f"processing — row remains queued; sweeper/manual "
+                f"reconciliation needed: {e}"
+            )
     except Exception as e:
         logger.error(f"Failed to launch {kind} job {result_id}: {e}")
