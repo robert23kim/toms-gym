@@ -190,7 +190,7 @@ describe("ChallengeDetail on a 100 Club board", () => {
     fireEvent.click(screen.getAllByText("Log this week's lifts")[0]);
     const form = (await screen.findByText("Lift Type")).closest("form")!;
     fireEvent.change(form.querySelector('input[type="email"]')!, { target: { value: "new@example.com" } });
-    fireEvent.change(form.querySelector('input[type="file"]')!, { target: { files: [new File(["x"], "s.mp4", { type: "video/mp4" })] } });
+    fireEvent.change(form.querySelector('#challenge-video-upload')!, { target: { files: [new File(["x"], "s.mp4", { type: "video/mp4" })] } });
     fireEvent.submit(form);
     await waitFor(() => expect(localStorage.setItem).toHaveBeenCalledWith("userId", "u-new"));
     await waitFor(() => expect(screen.getByTestId("you-row")).toHaveTextContent("Analysing your upload…"));
@@ -213,7 +213,7 @@ describe("ChallengeDetail on a 100 Club board", () => {
     fireEvent.click(screen.getAllByText("Log this week's lifts")[0]);
     const form = (await screen.findByText("Lift Type")).closest("form")!;
     fireEvent.change(form.querySelector('input[type="email"]')!, { target: { value: email } });
-    fireEvent.change(form.querySelector('input[type="file"]')!, { target: { files: [new File(["x"], "s.mp4", { type: "video/mp4" })] } });
+    fireEvent.change(form.querySelector('#challenge-video-upload')!, { target: { files: [new File(["x"], "s.mp4", { type: "video/mp4" })] } });
     fireEvent.submit(form);
   };
 
@@ -293,7 +293,7 @@ describe("ChallengeDetail on a 100 Club board", () => {
     fireEvent.click(screen.getAllByText("Log this week's lifts")[0]);
     const form = (await screen.findByText("Lift Type")).closest("form")!;
     fireEvent.change(form.querySelector('input[type="email"]')!, { target: { value: "other@example.com" } });
-    fireEvent.change(form.querySelector('input[type="file"]')!, { target: { files: [new File(["x"], "s.mp4", { type: "video/mp4" })] } });
+    fireEvent.change(form.querySelector('#challenge-video-upload')!, { target: { files: [new File(["x"], "s.mp4", { type: "video/mp4" })] } });
     fireEvent.submit(form);
     await waitFor(() => expect(uploadVideo).toHaveBeenCalled());
     await waitFor(() => expect(api.triggerLiftingAnalysis).toHaveBeenCalled());
@@ -408,7 +408,7 @@ describe("ChallengeDetail on a 100 Club board", () => {
     const form = select.closest("form")!;
     fireEvent.change(form.querySelector('input[type="email"]')!, { target: { value: "ana@example.com" } });
     const file = new File(["x"], "situps.mp4", { type: "video/mp4" });
-    fireEvent.change(form.querySelector('input[type="file"]')!, { target: { files: [file] } });
+    fireEvent.change(form.querySelector('#challenge-video-upload')!, { target: { files: [file] } });
     fireEvent.submit(form);
     await waitFor(() => expect(uploadVideo).toHaveBeenCalled());
     expect((uploadVideo as jest.Mock).mock.calls[0][1]).toMatchObject({ lift_type: "Situp", weight: "0" });

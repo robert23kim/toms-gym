@@ -92,7 +92,7 @@ describe("Automatic lift type on the board's upload form", () => {
     const { form, select } = await liftSelect();
     await waitFor(() => expect(select.value).toBe("Auto"));
     expect((form.querySelector('input[type="email"]') as HTMLInputElement).value).toBe("sam@example.com");
-    fireEvent.change(form.querySelector('input[type="file"]')!, {
+    fireEvent.change(form.querySelector('#challenge-video-upload')!, {
       target: { files: [new File(["x"], "s.mp4", { type: "video/mp4" })] },
     });
     fireEvent.submit(form);
@@ -107,7 +107,7 @@ describe("Automatic lift type on the board's upload form", () => {
     await waitFor(() => expect(select.value).toBe("Auto"));
     fireEvent.change(select, { target: { value: "Pushup" } });
     expect(screen.queryByText(/work out the lift/)).toBeNull();
-    fireEvent.change(form.querySelector('input[type="file"]')!, {
+    fireEvent.change(form.querySelector('#challenge-video-upload')!, {
       target: { files: [new File(["x"], "s.mp4", { type: "video/mp4" })] },
     });
     fireEvent.submit(form);
@@ -156,7 +156,7 @@ describe("Automatic on a bodyweight board outside the club", () => {
     await waitFor(() => expect(select.value).toBe("Auto"));
     fireEvent.change(select, { target: { value: "Pushup" } });
     fireEvent.change(select, { target: { value: "Auto" } });
-    fireEvent.change(form.querySelector('input[type="file"]')!, {
+    fireEvent.change(form.querySelector('#challenge-video-upload')!, {
       target: { files: [new File(["x"], "s.mp4", { type: "video/mp4" })] },
     });
     fireEvent.submit(form);
