@@ -9,3 +9,12 @@ Frontend-only, camera-first capture. Plan: `docs/superpowers/plans/2026-07-06-ea
 - **Front camera + upload on capture (2026-11-27).** Both video capture inputs (`#challenge-video-camera`, home `home-challenge-<id>-record`) are now `capture="user"`; photo inputs stay `"environment"`. `VideoCaptureInput` calls `onFileSelect(file, "camera" | "library")`; on `ChallengeDetail` a camera capture calls `startUpload(file)` at once (a library pick still waits for Submit). Missing email/weight or a form the browser would reject keeps the file and says what is missing; a failure keeps the file so Submit retries; a ref blocks a second upload in flight. `capture="user"` is a hint. Notes: `docs/sessions/2026-11-27-auto-upload-front-camera/implement.md`.
 - **LiftHub plank quick link.** `LiftHub.tsx` fetches `getCompetitions()` and prepends a "Plank challenge" secondary link → `/challenges/<id>` when an ongoing challenge has the `Plank` category (uses the transformed shape: `title`/`status`/`categories`).
 - **Tests.** New jest suites: `GolfUpload`, `HandicapResultCard`, `VideoCaptureInput`, `LiftHub` (page tests mock `../../config` — Vite `import.meta` — and stub `Layout`/`FairwayScope` for CSS/tree isolation). Full suite: 40 suites / 272 tests green. Camera `capture` behavior itself is only truly verifiable on a real phone.
+
+## Front camera + auto-upload on capture (2026-11-27, deployed frontend 00209-6rt)
+
+- **Stale-state rule:** `startUpload(file)` takes the File as an argument. Never call the Submit handler right after `setSelectedFile`; it reads the old state.
+- **Camera-only:** only `#challenge-video-camera` ("Record now") auto-uploads. "Choose existing video" still waits for Submit.
+- **Proven on prod web (headless Chromium, 390x844, every non-GET faked):** camera pick sends signed-url, PUT, finalize, analyze with no click; library pick sends 0 requests; missing email keeps the file and says so; a forced 500 keeps the file and one Submit click retries. File injected with `setInputFiles`, not a real recording.
+- **Unverified:** whether phone Chrome / iOS Safari open the front lens for `capture="user"`. The Home record row is not rendered by live data today (only the 100 Club is ongoing), so its attribute was read with a patched response.
+- **Decisions open:** capture uploads with the form's current lift type/weight (Squat/60 on a weighted multi-lift challenge); desktop file-dialog picks via Record now also upload at once.
+- Proof and refute: `docs/sessions/2026-11-27-auto-upload-front-camera/README.md`.
