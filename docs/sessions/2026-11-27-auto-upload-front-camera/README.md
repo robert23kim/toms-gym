@@ -34,3 +34,9 @@ Front lens on any real device, browser or APK. The emulator run talked to prod d
 - Change: smoke-test the APK capture path before publishing the link.
 
 Files: gate.md, implement.md, deploy.md, prove.md, refute.md, review.md, prove-* scripts and logs.
+
+## Follow-up, same day: `<queries>` added, APK republished
+- `AndroidManifest.xml` now declares `<queries>` for VIDEO_CAPTURE and IMAGE_CAPTURE. Rebuilt with `npm run android:build`, published as https://my-python-backend-quyiiugyoq-ue.a.run.app/s/3UfEU2 (supersedes /s/3mEMUr, which never opens a camera).
+- Emulator t30g (Android 15, front + back emulated), same tap script: `START {act=android.media.action.VIDEO_CAPTURE cmp=com.android.camera2/.VideoCamera (has extras)}`, camera app on top, no file-picker fallback (`prove-apk-logcat-after-queries.txt`). The previous APK fell back to the picker on the same tap, so the check can fail.
+- Front lens: NOT achieved on the emulator. `dumpsys media.camera` shows device 0 (Back) open, device 1 (Front) closed: the AOSP camera app ignores the three extras. The extras' values were not read off the intent (only "has extras").
+- Not done: no recording was completed in the app, so capture -> auto-upload is unproven inside the APK (proven in the browser only). Real phone still untested.
