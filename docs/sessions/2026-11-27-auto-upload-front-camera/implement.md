@@ -59,12 +59,12 @@ Branch feat/100-club. Commits (local, not pushed):
 ## Tests
 - Updated: `VideoCaptureInput.test.tsx` (capture `user`), `PromptList.test.tsx` line 100 (record row
   `user`; bowling rows still `environment`).
-- Retargeted (commit e348258): about ten upload tests in `ChallengeDetail.autoLiftType.test.tsx` and
+- Retargeted (commit e348258): 7 call sites (3 + 4, one inside `submitInlineUpload`) in `ChallengeDetail.autoLiftType.test.tsx` and
   `ChallengeDetail.consistency.test.tsx` used `form.querySelector('input[type="file"]')`, which is the
   camera input. They now use `#challenge-video-upload` so they keep testing Submit.
 - New `VideoCaptureInput.test.tsx` cases: File identity + source tag per input, cancelled picker,
   disabled.
-- New `src/pages/__tests__/ChallengeDetail.autoUpload.test.tsx` (6): capture uploads that File
+- New `src/pages/__tests__/ChallengeDetail.autoUpload.test.tsx` (7): empty weight on a weighted lift keeps the file and asks for the weight (canary: `weight.value === ""`); capture uploads that File
   (`calls[0][0] === file`) with the form's shown values and no Submit; Choose existing does not
   (canary: file name rendered and Submit enabled before asserting no call), then Submit uploads it;
   missing email keeps the file + message, then Submit uploads that File; malformed email (`sam@`)
@@ -90,14 +90,18 @@ Evidence: `mutations-frontend.json`, `mutations-android.txt`. Each mutation re-r
 | M8 | failed upload clears the file | retry test |
 | M9 | pickers not disabled while uploading | second-upload test |
 | M10 | cancelled picker still calls onFileSelect | cancelled picker test |
+| M11 | weight guard removed (`false && ...`) | empty-weight test only |
+| M12 | `uploadInFlight.current = false` removed from finally | retry test (Submit dead after a failure) |
 | A1 | Android appliesTo also matches IMAGE_CAPTURE | FrontCameraHintsTest (1 of 2 failed, gradle exit 1) |
+
+Not guarded by any test: the `putExtra` calls in `FrontCameraHints.apply` and the `MainActivity` override itself (deleting either fails nothing). The override is verified by javap only.
 
 ## Gates
 - tsc (`npx tsc --noEmit -p tsconfig.app.json`; bare `npx tsc --noEmit` checks 0 files): exit 2,
   43 errors, same set as `tsc-baseline.txt` (line/col stripped), none in changed files.
   `--listFilesOnly` confirms all 8 changed/new frontend files are in the program. Output: `tsc-implement.txt`.
-- jest full, `--maxWorkers=4`: exit 0, 960 tests, 0 failed, 125 suites (baseline 950 / 124).
-  Output: `jest-implement.json`.
+- jest full, `--maxWorkers=4`: exit 0, 961 tests, 0 failed, 125 suites (baseline 950 / 124).
+  Output: `jest-implement.json` (left untracked, like earlier sessions' result JSON).
 - Android: `./gradlew compileDebugJavaWithJavac :app:testDebugUnitTest assembleDebug` with
   JAVA_HOME=/opt/homebrew/opt/openjdk@21, ANDROID_HOME=/opt/homebrew/share/android-commandlinetools:
   BUILD SUCCESSFUL; javap shows `MainActivity.startActivityForResult(Intent,int,Bundle)` calling
@@ -105,6 +109,15 @@ Evidence: `mutations-frontend.json`, `mutations-android.txt`. Each mutation re-r
   The `app-debug.apk` built here carries whatever web assets were last cap-synced (stale); it is a
   compile check only, not a shippable APK. The deploy phase needs `npm run android:build`
   (vite build + cap sync) before publishing.
+
+## Decisions for the user (consequences of the contract as written)
+- A capture uploads with whatever lift type and weight the form shows at that moment. On a weighted
+  multi-lift challenge that is Squat / 60 unless changed before tapping Record now; there is no
+  chance to change it between capture and upload.
+- On desktop, Record now is a plain file dialog, and a pick from it now uploads at once.
+
+## Reference docs updated
+- `docs/reference/easy-upload-flows.md`, `docs/reference/android-app.md` (one bullet each).
 
 ## Not covered
 - No deploy, no browser run, no device/emulator run. Whether Chrome on Android / iOS Safari honour

@@ -114,5 +114,25 @@
     "failed": [
       "ignores a cancelled picker"
     ]
+  },
+  {
+    "id": "M11 weight guard removed",
+    "applied": true,
+    "restored": true,
+    "total": 7,
+    "failedCount": 1,
+    "failed": [
+      "keeps the clip and asks for the weight when a weighted lift has none"
+    ]
+  },
+  {
+    "id": "M12 in-flight ref never released",
+    "applied": true,
+    "restored": true,
+    "total": 7,
+    "failedCount": 1,
+    "failed": [
+      "keeps the clip after a failed auto-upload and Submit retries the same File"
+    ]
   }
 ]
