@@ -1,0 +1,118 @@
+[
+  {
+    "id": "M1 record input capture user->environment",
+    "applied": true,
+    "restored": true,
+    "total": 6,
+    "failedCount": 1,
+    "failed": [
+      "asks for the front camera on the record input and leaves the library input without capture"
+    ]
+  },
+  {
+    "id": "M2 home record row capture user->environment",
+    "applied": true,
+    "restored": true,
+    "total": 12,
+    "failedCount": 1,
+    "failed": [
+      "gives a bodyweight challenge record and upload pickers, and keeps weighted ones as links"
+    ]
+  },
+  {
+    "id": "M3a camera capture does not auto-upload",
+    "applied": true,
+    "restored": true,
+    "total": 6,
+    "failedCount": 6,
+    "failed": [
+      "starts the upload with the captured File and the form's values, without pressing Submit",
+      "does not upload a clip picked with Choose existing video until Submit",
+      "keeps the clip and says the email is missing, then uploads that clip once it is filled in",
+      "does not auto-upload past an email the form itself would reject",
+      "keeps the clip after a failed auto-upload and Submit retries the same File",
+      "never starts a second upload while the auto-upload is still running"
+    ]
+  },
+  {
+    "id": "M3b library pick also auto-uploads",
+    "applied": true,
+    "restored": true,
+    "total": 6,
+    "failedCount": 1,
+    "failed": [
+      "does not upload a clip picked with Choose existing video until Submit"
+    ]
+  },
+  {
+    "id": "M4 upload reads stale selectedFile state",
+    "applied": true,
+    "restored": true,
+    "total": 6,
+    "failedCount": 2,
+    "failed": [
+      "starts the upload with the captured File and the form's values, without pressing Submit",
+      "keeps the clip after a failed auto-upload and Submit retries the same File"
+    ]
+  },
+  {
+    "id": "M5 missing-email guard removed",
+    "applied": true,
+    "restored": true,
+    "total": 6,
+    "failedCount": 1,
+    "failed": [
+      "keeps the clip and says the email is missing, then uploads that clip once it is filled in"
+    ]
+  },
+  {
+    "id": "M6 auto path skips checkValidity",
+    "applied": true,
+    "restored": true,
+    "total": 6,
+    "failedCount": 1,
+    "failed": [
+      "does not auto-upload past an email the form itself would reject"
+    ]
+  },
+  {
+    "id": "M7 in-flight ref guard removed",
+    "applied": true,
+    "restored": true,
+    "total": 6,
+    "failedCount": 1,
+    "failed": [
+      "never starts a second upload while the auto-upload is still running"
+    ]
+  },
+  {
+    "id": "M8 failed upload drops the file",
+    "applied": true,
+    "restored": true,
+    "total": 6,
+    "failedCount": 1,
+    "failed": [
+      "keeps the clip after a failed auto-upload and Submit retries the same File"
+    ]
+  },
+  {
+    "id": "M9 pickers not disabled while uploading",
+    "applied": true,
+    "restored": true,
+    "total": 6,
+    "failedCount": 1,
+    "failed": [
+      "never starts a second upload while the auto-upload is still running"
+    ]
+  },
+  {
+    "id": "M10 cancelled picker still calls onFileSelect",
+    "applied": true,
+    "restored": true,
+    "total": 6,
+    "failedCount": 1,
+    "failed": [
+      "ignores a cancelled picker"
+    ]
+  }
+]

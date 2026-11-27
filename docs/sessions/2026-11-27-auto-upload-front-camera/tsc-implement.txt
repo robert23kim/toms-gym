@@ -1,0 +1,49 @@
+src/components/challenge/__tests__/MomentumLine.test.tsx(15,97): error TS2322: Type '{ rank: number; user_id: string; name: string | null; score: number; best_by_lift: Record<string, number>; form_score: number | null; steadiness?: number | null; attempt_id: string | null; ... 14 more ...; warmup_lifts?: number; }' is not assignable to type 'ChallengeLeaderboardRow'.
+  Property 'steadiness' is optional in type '{ rank: number; user_id: string; name: string; score: number; best_by_lift: Record<string, number>; form_score: number; steadiness?: number; attempt_id: string; clip_url: string; thumbnail_url: string; ... 12 more ...; warmup_lifts?: number; }' but required in type 'ChallengeLeaderboardRow'.
+src/components/challenge/__tests__/Podium.test.tsx(16,97): error TS2322: Type '{ rank: number; user_id: string; name: string | null; score: number; best_by_lift: Record<string, number>; form_score: number | null; steadiness?: number | null; attempt_id: string | null; ... 14 more ...; warmup_lifts?: number; }' is not assignable to type 'ChallengeLeaderboardRow'.
+  Property 'steadiness' is optional in type '{ rank: number; user_id: string; name: string; score: number; best_by_lift: Record<string, number>; form_score: number; steadiness?: number; attempt_id: string; clip_url: string; thumbnail_url: string; ... 12 more ...; warmup_lifts?: number; }' but required in type 'ChallengeLeaderboardRow'.
+src/components/challenge/__tests__/StandingCard.test.tsx(12,97): error TS2322: Type '{ rank: number; user_id: string; name: string | null; score: number; best_by_lift: Record<string, number>; form_score: number | null; steadiness?: number | null; attempt_id: string | null; ... 14 more ...; warmup_lifts?: number; }' is not assignable to type 'ChallengeLeaderboardRow'.
+  Property 'steadiness' is optional in type '{ rank: number; user_id: string; name: string; score: number; best_by_lift: Record<string, number>; form_score: number; steadiness?: number; attempt_id: string; clip_url: string; thumbnail_url: string; ... 12 more ...; warmup_lifts?: number; }' but required in type 'ChallengeLeaderboardRow'.
+src/components/Login.tsx(44,15): error TS2554: Expected 3 arguments, but got 2.
+src/components/ui/accordian.tsx(2,37): error TS2307: Cannot find module '@radix-ui/react-accordion' or its corresponding type declarations.
+src/components/ui/alert-dialog.tsx(2,39): error TS2307: Cannot find module '@radix-ui/react-alert-dialog' or its corresponding type declarations.
+src/components/ui/aspect-ratio.tsx(1,39): error TS2307: Cannot find module '@radix-ui/react-aspect-ratio' or its corresponding type declarations.
+src/components/ui/checkbox.tsx(2,36): error TS2307: Cannot find module '@radix-ui/react-checkbox' or its corresponding type declarations.
+src/components/ui/collapisble.tsx(1,39): error TS2307: Cannot find module '@radix-ui/react-collapsible' or its corresponding type declarations.
+src/components/ui/command.tsx(3,45): error TS2307: Cannot find module 'cmdk' or its corresponding type declarations.
+src/components/ui/context-menu.tsx(2,39): error TS2307: Cannot find module '@radix-ui/react-context-menu' or its corresponding type declarations.
+src/components/ui/dropdown-menu.tsx(2,40): error TS2307: Cannot find module '@radix-ui/react-dropdown-menu' or its corresponding type declarations.
+src/components/ui/form.tsx(2,33): error TS2307: Cannot find module '@radix-ui/react-label' or its corresponding type declarations.
+src/components/ui/form.tsx(14,23): error TS2307: Cannot find module '@/components/ui/label' or its corresponding type declarations.
+src/components/ui/hover-card.tsx(2,37): error TS2307: Cannot find module '@radix-ui/react-hover-card' or its corresponding type declarations.
+src/components/ui/menubar.tsx(2,35): error TS2307: Cannot find module '@radix-ui/react-menubar' or its corresponding type declarations.
+src/components/ui/navigation-menu.tsx(2,42): error TS2307: Cannot find module '@radix-ui/react-navigation-menu' or its corresponding type declarations.
+src/components/ui/popover.tsx(2,35): error TS2307: Cannot find module '@radix-ui/react-popover' or its corresponding type declarations.
+src/components/ui/progress.tsx(2,36): error TS2307: Cannot find module '@radix-ui/react-progress' or its corresponding type declarations.
+src/components/ui/radio-group.tsx(2,38): error TS2307: Cannot find module '@radix-ui/react-radio-group' or its corresponding type declarations.
+src/components/ui/scroll-area.tsx(2,38): error TS2307: Cannot find module '@radix-ui/react-scroll-area' or its corresponding type declarations.
+src/components/ui/select.tsx(2,34): error TS2307: Cannot find module '@radix-ui/react-select' or its corresponding type declarations.
+src/components/ui/separator.tsx(2,37): error TS2307: Cannot find module '@radix-ui/react-separator' or its corresponding type declarations.
+src/components/ui/slider.tsx(2,34): error TS2307: Cannot find module '@radix-ui/react-slider' or its corresponding type declarations.
+src/components/ui/switch.tsx(2,35): error TS2307: Cannot find module '@radix-ui/react-switch' or its corresponding type declarations.
+src/components/ui/tabs.tsx(2,32): error TS2307: Cannot find module '@radix-ui/react-tabs' or its corresponding type declarations.
+src/components/ui/toggle-group.tsx(2,39): error TS2307: Cannot find module '@radix-ui/react-toggle-group' or its corresponding type declarations.
+src/components/ui/toggle.tsx(2,34): error TS2307: Cannot find module '@radix-ui/react-toggle' or its corresponding type declarations.
+src/lib/__tests__/standing.test.ts(9,97): error TS2322: Type '{ rank: number; user_id: string; name: string | null; score: number; best_by_lift: Record<string, number>; form_score: number | null; steadiness?: number | null; attempt_id: string | null; ... 14 more ...; warmup_lifts?: number; }' is not assignable to type 'ChallengeLeaderboardRow'.
+  Property 'steadiness' is optional in type '{ rank: number; user_id: string; name: string; score: number; best_by_lift: Record<string, number>; form_score: number; steadiness?: number; attempt_id: string; clip_url: string; thumbnail_url: string; ... 12 more ...; warmup_lifts?: number; }' but required in type 'ChallengeLeaderboardRow'.
+src/lib/api.ts(343,33): error TS2339: Property 'id' does not exist on type 'unknown'.
+src/lib/api.ts(344,35): error TS2339: Property 'name' does not exist on type 'unknown'.
+src/lib/api.ts(345,37): error TS2339: Property 'avatar' does not exist on type 'unknown'.
+src/lib/api.ts(345,75): error TS2339: Property 'id' does not exist on type 'unknown'.
+src/lib/api.ts(346,42): error TS2339: Property 'weight_class' does not exist on type 'unknown'.
+src/lib/api.ts(347,38): error TS2339: Property 'country' does not exist on type 'unknown'.
+src/lib/data.ts(124,7): error TS2741: Property 'liftingDollars' is missing in type '{ id: string; name: string; avatar: string; weightClass: string; country: string; totalWeight: number; attempts: { squat: number[]; bench: number[]; deadlift: number[]; }; }' but required in type 'Participant'.
+src/lib/data.ts(137,7): error TS2741: Property 'liftingDollars' is missing in type '{ id: string; name: string; avatar: string; weightClass: string; country: string; totalWeight: number; attempts: { squat: number[]; bench: number[]; deadlift: number[]; }; }' but required in type 'Participant'.
+src/lib/data.ts(163,7): error TS2741: Property 'liftingDollars' is missing in type '{ id: string; name: string; avatar: string; weightClass: string; country: string; totalWeight: number; attempts: { squat: number[]; bench: number[]; deadlift: number[]; }; }' but required in type 'Participant'.
+src/lib/data.ts(176,7): error TS2741: Property 'liftingDollars' is missing in type '{ id: string; name: string; avatar: string; weightClass: string; country: string; totalWeight: number; attempts: { squat: number[]; bench: number[]; deadlift: number[]; }; }' but required in type 'Participant'.
+src/lib/videoCompress.ts(544,34): error TS2749: 'ArrayBufferTarget' refers to a value, but is being used as a type here. Did you mean 'typeof ArrayBufferTarget'?
+src/pages/AnnotationWorkspace.tsx(123,14): error TS2537: Type 'FrameMarkers' has no matching index signature for type 'string'.
+src/pages/AuthCallback.tsx(7,11): error TS2339: Property 'handleOAuthCallback' does not exist on type 'AuthContextType'.
+src/pages/BowlingResult.tsx(40,68): error TS2345: Argument of type 'BowlingResult[]' is not assignable to parameter of type 'ThrowRow[]'.
+  Type 'BowlingResult' is not assignable to type 'ThrowRow'.
+    Property 'created_at' is optional in type 'BowlingResult' but required in type 'ThrowRow'.
