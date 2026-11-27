@@ -3,11 +3,11 @@
 ## Verdicts
 | id | claim | verdict | mechanism | not covered |
 |---|---|---|---|---|
-| P1 | Prod web: "Record now" uploads on capture, "Choose existing video" does not | **proven** | Routed headless Chromium 390x844 on prod, `setInputFiles` on the two inputs, 4 upload requests counted | A real camera capture on a phone (the file was injected); real backend/GCS responses (all faked) |
+| P1 | Prod web: "Record now" uploads on capture, "Choose existing video" does not | **proven** | Routed headless Chromium 390x844 on prod, `setInputFiles` on the two inputs, 4 upload requests counted | A real camera capture on a phone (the file was injected); real backend/GCS responses (all faked); the Home row's upload-on-capture (attribute only) |
 | P2 | capture="user" on the two video capture inputs, photo input still "environment" | **proven** (Home row with a patched read) | DOM attribute read on prod in the same script | Home row is not rendered by live data today |
 | P3a | APK: tapping Record now opens a camera | **failed** on the emulator | AVD t30g (Android 15), APK installed, tap via WebView devtools, logcat + `dumpsys media.camera` | A real phone; a fix was not attempted |
 | P3b | APK: the capture intent carried the front-camera extras | **failed / never fired** | Same run: no VIDEO_CAPTURE intent was started by the app | - |
-| P3c | Front-camera extras make a camera app open the front lens | **failed** for the emulator's camera app (control) | `am start` VIDEO_CAPTURE with and without the 3 extras, `dumpsys media.camera` | Google Camera / Samsung / any real phone camera app |
+| P3c | Front-camera extras make a camera app open the front lens | **unverified** (back lens opened with the extras delivered from adb) | `am start` VIDEO_CAPTURE with and without the 3 extras, `dumpsys media.camera` | The front device was never seen open under any condition, so this cannot separate "hints ignored" from "this camera app cannot use the emulated front lens"; any real phone camera app |
 | P4 | Android Chrome / iOS Safari honour capture="user" | **unverified: needs a real phone** | none | everything |
 
 ## P1 detail (script: prove-auto-upload.mjs, output: prove-auto-upload-results.json, 28 checks / 0 failed)
@@ -31,16 +31,16 @@
   - `START u0 {act=android.intent.action.GET_CONTENT typ=video/* cmp=…photopicker.PhotoPickerGetContentActivity}`
   - `dumpsys media.camera`: device 0 closed, device 1 closed.
 - Cause, read from the code after the observation: Capacitor's `showVideoCapturePicker` calls `resolveActivity(ACTION_VIDEO_CAPTURE)` first; with targetSdk 35 and no `<queries>` in the merged manifest (aapt2: 0 `queries` elements) Android hides the camera app, so it returns null and Capacitor opens the file picker. `FrontCameraHints` sits behind that check and never runs.
-- Pre-existing, not caused by this change: the 2026-11-07 APK also has 0 `queries`, and the manifest has one commit (f06586f). Not run: the old APK on the emulator.
-- Control (does this camera app honour the hints?): `am start -a android.media.action.VIDEO_CAPTURE` bare -> device 0 (Back) open; with `CAMERA_FACING=1`, `LENS_FACING_FRONT=1`, `USE_FRONT_CAMERA=true` -> **still device 0 (Back)**; bare again -> device 0. So on AOSP Camera2 the extras do nothing even when delivered. The control can read "front": device 1 exists and is listed as Front.
+- Not caused by this change: the log shows the fallback happens before the patched `startActivityForResult` is reached. That older APKs behave the same is INFERRED, not run: the 2026-11-07 APK also has 0 `queries` and the manifest has one commit (f06586f). This conflicts with `docs/reference/android-app.md` line 8, which lists the capture-to-file-picker fallback as fixed on this emulator by adding the CAMERA / RECORD_AUDIO permissions; both were granted here and the fallback still happened.
+- Control (does this camera app honour the hints?): `am start -a android.media.action.VIDEO_CAPTURE` bare -> device 0 (Back) open; with `CAMERA_FACING=1`, `LENS_FACING_FRONT=1`, `USE_FRONT_CAMERA=true` -> **still device 0 (Back)**; bare again -> device 0. Device 1 is listed as Front but was never observed open, so this shows only that the extras did not move this camera app off the back lens, not why.
 - Never completed a recording (the APK talks to prod unrouted). Backed out of the picker; form showed no file.
 
 ## Decision needed
 1. APK: add `<queries><intent><action android:name="android.media.action.VIDEO_CAPTURE"/></intent>` (and IMAGE_CAPTURE) to `frontend/android/app/src/main/AndroidManifest.xml` so "Record now" opens a camera in the app at all. Whether Tom's phone shows the same fallback is unverified, but the rule is Android 11+ platform behaviour, not emulator-specific.
-2. After that, the front lens still depends on the phone's camera app. The emulator's ignores the hints. If the phone's does too, the only reliable route is an in-app recorder (getUserMedia + MediaRecorder), which the brief excluded.
+2. After that, the front lens still depends on the phone's camera app. The emulator's stayed on the back lens with the hints delivered (cause not isolated). If the phone's does too, the only reliable route is an in-app recorder (getUserMedia + MediaRecorder), which the brief excluded.
 
 ## Cleanup / writes
 - Playwright: every non-GET request (boot telemetry, upload sequence) carried my `x-prove-fake` response header; seen == fulfilled in all 6 sessions; fake PUT host is `gcs-prove.invalid`. Prod after the run: `/users/by-email/prove-canary@example.invalid` 404 (control: owner email 200), fake user profile 404, fake attempt 404, 0 lifts on the 100 Club referencing the fake object.
-- Emulator run was NOT routed: the app's boot telemetry (`POST /log-error`) presumably reached prod as log lines. No identity, no file, no upload.
+- Emulator run was NOT routed, so "zero real writes" holds for the Playwright sessions only. The app boots twice and posts boot telemetry to prod `POST /log-error`, which is a `logger.warning` line (`backend/toms_gym/routes/telemetry_routes.py`), no DB row. Not observed on the wire. No identity, no file, no upload.
 - Emulator killed (`adb emu kill`, 0 qemu processes left), port forwards removed. AVD config unchanged.
 - Files: prove.md, prove-auto-upload.mjs, prove-auto-upload-results.json, prove-auto-upload-success.png, prove-apk-cdp.mjs, prove-apk-logcat.txt, prove-apk-record-now-picker.png.
