@@ -19,7 +19,7 @@
 | chunk | before (00208) user/env | after (00209) user/env | canary in same chunk |
 |---|---|---|---|
 | ChallengeDetail | 0 / 1 | **1 / 0** | "Choose existing video" x1, id challenge-video-camera x2 |
-| Index (PromptList) | 0 / 2 | **1 / 1** (record row user, photo row env) | "Record your" x2 |
+| Index (PromptList) | 0 / 2 | **1 / 1** (record row user, photo row env) | record-row canary x2 ("Record your" + "s now`" counter) |
 | GolfUpload | 0 / 1 | 0 / 1 | photo stays environment |
 | BowlingSheetUpload | 0 / 1 | 0 / 1 | photo stays environment |
 - The check is able to fail: the pre-deploy prod bundle read 0 for `capture:"user"` in every chunk, with the canaries present. Source at e348258 had `capture="environment"`.
@@ -33,5 +33,5 @@
 
 ## Not covered
 - No phone or emulator run. Whether the camera app honours the front-camera extras (CAMERA_FACING / LENS_FACING_FRONT / USE_FRONT_CAMERA) is unverified. They are hints that the camera app may ignore, and the AVD t30g has `hw.camera.front=none`, so it cannot exercise them.
-- No browser walk of the deployed Record now -> auto-upload flow. Doing one would write a real attempt to prod. Proof is the bundle grep plus the jest suites only.
+- No browser walk of the deployed Record now -> auto-upload flow in this step. Proof is the bundle grep plus the unit suites only. A routed Playwright session (fulfil the upload and PUT requests in page.route) can exercise it without writing to prod.
 - The installed APK on Tom's phone goes stale until he installs from the link above.
