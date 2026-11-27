@@ -46,7 +46,7 @@ interface ActionRowProps {
   status: string | null;
   error: string | null;
   busy: boolean;
-  inputs: { id: string; label: string; icon: React.ReactNode; accept: string; capture?: "environment"; primary: boolean }[];
+  inputs: { id: string; label: string; icon: React.ReactNode; accept: string; capture?: "environment" | "user"; primary: boolean }[];
   onFile: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
@@ -177,7 +177,7 @@ const ChallengeVideoRow: React.FC<{ prompt: Extract<Prompt, { kind: "video" }>; 
       busy={busy}
       onFile={onFile}
       inputs={[
-        { id: `${idBase}-record`, label: `Record your ${prompt.liftType.toLowerCase()}s now`, icon: <Video className="w-5 h-5" />, accept: "video/*", capture: "environment", primary: true },
+        { id: `${idBase}-record`, label: `Record your ${prompt.liftType.toLowerCase()}s now`, icon: <Video className="w-5 h-5" />, accept: "video/*", capture: "user", primary: true },
         { id: `${idBase}-upload`, label: `Upload a ${prompt.liftType.toLowerCase()} video`, icon: <FolderOpen className="w-5 h-5" />, accept: "video/*", primary: false },
       ]}
     />

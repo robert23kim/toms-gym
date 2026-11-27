@@ -2,7 +2,7 @@ import React, { Fragment, useEffect, useMemo, useState, useRef } from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, Dumbbell, Upload } from "lucide-react";
-import VideoCaptureInput from "../components/challenge/VideoCaptureInput";
+import VideoCaptureInput, { type VideoSource } from "../components/challenge/VideoCaptureInput";
 import axios from "axios";
 import { Challenge, ChallengeLeaderboard, ChallengeLeaderboardRow, LiftingResult } from "../lib/types";
 import Layout from "../components/Layout";
@@ -122,6 +122,8 @@ const ChallengeDetail: React.FC = () => {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const uploadInFlight = useRef(false);
+  const uploadFormRef = useRef<HTMLFormElement>(null);
 
   // Keep the device awake + warn before navigating away during an upload.
   useUploadGuard(isUploading);
@@ -187,13 +189,11 @@ const ChallengeDetail: React.FC = () => {
     "BicepCurl": "15"
   };
 
-  // Handle file selection
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setSelectedFile(file);
-      setUploadError(null);
-    }
+  // A camera capture uploads straight away; a library pick waits for Submit.
+  const handleFileSelect = (file: File, source: VideoSource) => {
+    setSelectedFile(file);
+    setUploadError(null);
+    if (source === "camera") void startUpload(file, { fromCapture: true });
   };
 
   // Handle lift type change
@@ -208,20 +208,36 @@ const ChallengeDetail: React.FC = () => {
     );
   };
 
-  // Handle video upload
-  const handleUploadSubmit = async (e: React.FormEvent) => {
+  const handleUploadSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
     if (!selectedFile) {
       setUploadError("Please select a video file");
       return;
     }
+    void startUpload(selectedFile, { fromCapture: false });
+  };
 
-    if (!email) {
-      setUploadError("Please enter your email address");
+  // Takes the File as an argument: a capture handler runs before setSelectedFile lands.
+  const startUpload = async (file: File, { fromCapture }: { fromCapture: boolean }) => {
+    if (uploadInFlight.current) return;
+
+    const missing = !email.trim()
+      ? "your email address"
+      : !isBodyweightLift(liftType) && weight.trim() === ""
+        ? "the weight"
+        : null;
+    if (missing) {
+      setUploadError(`Enter ${missing}, then tap Upload Video. Your video is kept.`);
+      return;
+    }
+    // The auto path skips the browser's own checks (type="email", min) that Submit runs.
+    if (fromCapture && uploadFormRef.current && !uploadFormRef.current.checkValidity()) {
+      uploadFormRef.current.reportValidity();
+      setUploadError("Fix the highlighted field, then tap Upload Video. Your video is kept.");
       return;
     }
 
+    uploadInFlight.current = true;
     setIsUploading(true);
     setUploadProgress(0);
     setUploadError(null);
@@ -230,7 +246,7 @@ const ChallengeDetail: React.FC = () => {
       // Direct-to-GCS via signed URL — bypasses Cloud Run's 32 MiB request cap
       // that was silently 413-ing large phone videos.
       const data = await uploadVideo(
-        selectedFile,
+        file,
         {
           competition_id: id || '1',
           lift_type: liftType,
@@ -304,7 +320,7 @@ const ChallengeDetail: React.FC = () => {
       }
     } catch (err: any) {
       console.error("Upload error:", err);
-      reportUploadError("ChallengeDetail", selectedFile, err, {
+      reportUploadError("ChallengeDetail", file, err, {
         liftType,
         competitionId: id || "1",
       });
@@ -314,6 +330,7 @@ const ChallengeDetail: React.FC = () => {
       }
       setUploadError(errorMsg);
     } finally {
+      uploadInFlight.current = false;
       setIsUploading(false);
     }
   };
@@ -1107,7 +1124,7 @@ const ChallengeDetail: React.FC = () => {
                 <h2 className="text-xl font-semibold">Upload Your Lift</h2>
               </div>
 
-              <form onSubmit={handleUploadSubmit} className="space-y-4">
+              <form ref={uploadFormRef} onSubmit={handleUploadSubmit} className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium mb-1">Your Email</label>
                   <input
@@ -1189,6 +1206,7 @@ const ChallengeDetail: React.FC = () => {
                   <VideoCaptureInput
                     selectedFileName={selectedFile ? selectedFile.name : null}
                     onFileSelect={handleFileSelect}
+                    disabled={isUploading}
                   />
                 </div>
 

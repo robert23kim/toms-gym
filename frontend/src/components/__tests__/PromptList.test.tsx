@@ -97,7 +97,7 @@ describe("PromptList", () => {
 
   it("gives a bodyweight challenge record and upload pickers, and keeps weighted ones as links", () => {
     renderList("u1");
-    expect(screen.getByTestId("home-challenge-c1-record")).toHaveAttribute("capture", "environment");
+    expect(screen.getByTestId("home-challenge-c1-record")).toHaveAttribute("capture", "user");
     expect(screen.getByTestId("home-challenge-c1-upload")).toHaveAttribute("accept", "video/*");
     expect(screen.getByText("Situp challenge").closest("a")).toBeNull();
     expect(screen.getByText("Squat-off").closest("a")).toHaveAttribute("href", "/challenges/c2");
