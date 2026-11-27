@@ -134,6 +134,17 @@ describe("Record now uploads the clip as soon as it is captured", () => {
     expect(mockUpload.mock.calls[0][1]).toMatchObject({ email: "new@example.com" });
   });
 
+  it("keeps the clip and asks for the weight when a weighted lift has none", async () => {
+    setup("sam@example.com");
+    const f = await settledForm();
+    fireEvent.change(f.weight, { target: { value: "" } });
+    expect(f.weight.value).toBe("");
+    fireEvent.change(f.camera, { target: { files: [clip()] } });
+    expect(await screen.findByText(/enter the weight/i)).toBeInTheDocument();
+    expect(screen.getByText("squats.mp4")).toBeInTheDocument();
+    expect(mockUpload).not.toHaveBeenCalled();
+  });
+
   it("does not auto-upload past an email the form itself would reject", async () => {
     setup(null);
     const f = await settledForm();
