@@ -111,6 +111,7 @@ def _prow(**kw):
         "steadiness": kw.get("steadiness"),
         "reps": kw.get("reps"),
         "rep_form_scores": kw.get("rep_form_scores"),
+        "video_deleted_at": kw.get("video_deleted_at"),
     }
     return base
 
@@ -731,3 +732,44 @@ def test_competition_by_id_legacy_has_null_mode(test_client):
         comp = test_client.get("/competitions/comp1").get_json()["competition"]
     assert comp["mode"] is None
     assert comp["rules"] is None
+
+
+# --------------------------------------------------------------------------- #
+# Delete my video after analysis: boards keep the score, hide the footage
+# --------------------------------------------------------------------------- #
+
+@pytest.mark.parametrize("description, kw, score", [
+    ('Gym - {"lifttypes": ["Plank"], "weightclasses": [], "gender": ""}',
+     dict(lift_type="Plank", weight_kg=0, held_s="61.5", form_score="0.9"), 61.5),
+    ('Gym - {"lifttypes": ["Pushup"], "weightclasses": [], "gender": ""}',
+     dict(lift_type="Pushup", weight_kg=0, reps="20", rep_form_scores=[90.0] * 20), 20),
+    ('Gym - {"lifttypes": ["Squat"], "weightclasses": [], "gender": ""}',
+     dict(lift_type="Squat", weight_kg=100), 100),
+    ('Gym - {"lifttypes": ["Pushup", "Plank"], "weightclasses": [], "gender": "", '
+     '"mode": "consistency", "rules": {"week_start": "2026-11-02"}}',
+     dict(lift_type="Pushup", weight_kg=0, reps="20", rep_form_scores=[90.0] * 20), None),
+])
+def test_leaderboard_hides_a_deleted_video_and_keeps_the_score(test_client, description, kw, score):
+    import datetime as _dt
+    deleted = _prow(user_id="u1", name="alice", attempt_id="a1", status="completed",
+                    created_at=_dt.datetime(2026, 11, 4, 17, tzinfo=_dt.timezone.utc),
+                    video_url="https://storage/v1.mp4", annotated_video_url="https://storage/ann1.mp4",
+                    video_deleted_at=_dt.datetime(2026, 11, 4, 18, tzinfo=_dt.timezone.utc), **kw)
+    kept = _prow(user_id="u2", name="bob", attempt_id="b1", status="completed",
+                 created_at=_dt.datetime(2026, 11, 4, 17, tzinfo=_dt.timezone.utc),
+                 video_url="https://storage/v2.mp4", annotated_video_url="https://storage/ann2.mp4",
+                 **kw)
+    session = _make_session(description, [deleted, kept])
+    with patch("toms_gym.routes.competition_routes.get_db_connection", return_value=session):
+        resp = test_client.get("/competitions/comp1/leaderboard")
+    assert resp.status_code == 200
+    rows = {r["user_id"]: r for r in resp.get_json()["rows"]}
+    assert rows["u1"]["clip_url"] is None and rows["u1"]["video_deleted"] is True
+    assert rows["u2"]["clip_url"] == "https://storage/ann2.mp4" and rows["u2"]["video_deleted"] is False
+    assert rows["u1"]["score"] == rows["u2"]["score"]
+    if score is not None:
+        assert rows["u1"]["score"] == score
+    lb_sql = [str(c.args[0]) for c in session.execute.call_args_list
+              if 'FROM "UserCompetition"' in str(c.args[0])][0]
+    assert "a.video_deleted_at" in lb_sql
+    assert "a.video_url IS NOT NULL" in lb_sql

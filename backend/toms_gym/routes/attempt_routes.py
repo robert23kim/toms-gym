@@ -214,7 +214,7 @@ def change_lift_type(attempt_id):
         session = get_db_connection()
         row = session.execute(
             sqlalchemy.text("""
-                SELECT a.id, a.lift_type, a.weight_kg, a.video_url,
+                SELECT a.id, a.lift_type, a.weight_kg, a.video_url, a.video_deleted_at,
                        uc.user_id, uc.competition_id, c.description,
                        lr.processing_status
                 FROM "Attempt" a
@@ -239,6 +239,8 @@ def change_lift_type(attempt_id):
             return {"error": "lift_type must be one of this challenge's lift types"}, 400
         if row.processing_status in ("queued", "processing"):
             return {"error": "Analysis is still running; try again when it finishes"}, 409
+        if row.video_deleted_at is not None:
+            return {"error": "Video was deleted after analysis", "video_deleted": True}, 409
 
         if row.lift_type == lift_type and row.processing_status == "completed":
             session.execute(
@@ -265,6 +267,9 @@ def change_lift_type(attempt_id):
              "weight_kg": bodyweight_weight_kg(lift_type, row.weight_kg), "status": "pending"}
         )
         _, _, outcome = queue_lifting_analysis(session, attempt_id)
+        if outcome == "video_deleted":
+            session.rollback()
+            return {"error": "Video was deleted after analysis", "video_deleted": True}, 409
         if outcome == "in_progress":
             session.rollback()
             return {"error": "Analysis is still running; try again when it finishes"}, 409

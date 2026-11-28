@@ -33,6 +33,8 @@ def _result_row(**overrides):
     row.lift_type = "Pushup"
     row.lift_type_source = "user"
     row.lift_type_confidence = None
+    row.video_deleted_at = None
+    row.delete_video_after_analysis = False
     for k, v in overrides.items():
         setattr(row, k, v)
     return row
@@ -93,3 +95,89 @@ def test_result_without_attempt_time_returns_null(client):
         body = client.get("/lifting/result/a1").get_json()
 
     assert body["attempt_created_at"] is None
+
+
+# --- delete my video after analysis ------------------------------------------
+
+def test_result_of_a_deleted_video_hides_every_footage_link(client):
+    report = {"total_reps": 12, "rep_metrics": [{"metrics": [{"name": "depth", "clip_url": "https://c/1.mp4"}]}]}
+    session = _session(_result_row(video_deleted_at=datetime(2026, 11, 28, 20, 0),
+                                   delete_video_after_analysis=True,
+                                   summary_url="https://cdn/summary.json", report=report))
+    with patch("toms_gym.routes.lifting_routes.get_db_connection", return_value=session):
+        body = client.get("/lifting/result/a1").get_json()
+    assert body["video_deleted"] is True
+    assert body["delete_video_after_analysis"] is True
+    assert body["annotated_video_url"] is None and body["summary_url"] is None
+    assert body["report"]["total_reps"] == 12
+    assert body["report"]["rep_metrics"][0]["metrics"][0]["clip_url"] is None
+    assert "video_deleted_at" not in body
+    sql = str(session.execute.call_args[0][0])
+    assert "a.video_deleted_at" in sql and "a.delete_video_after_analysis" in sql
+
+
+def test_result_of_a_kept_video_is_unchanged(client):
+    session = _session(_result_row())
+    with patch("toms_gym.routes.lifting_routes.get_db_connection", return_value=session):
+        body = client.get("/lifting/result/a1").get_json()
+    assert body["video_deleted"] is False
+    assert body["delete_video_after_analysis"] is False
+    assert body["annotated_video_url"] == "https://cdn/annotated.mp4"
+
+
+def _analyze_session(deleted_at, deleted_under_lock=None):
+    """deleted_under_lock: what the requeue's locked re-read sees (a deletion that committed meanwhile)."""
+    from types import SimpleNamespace
+    session = MagicMock()
+    locked = deleted_at if deleted_under_lock is None else deleted_under_lock
+
+    def execute(statement, params=None):
+        sql = str(statement)
+        r = MagicMock()
+        if "FOR UPDATE" in sql and 'FROM "Attempt"' in sql:
+            r.fetchone.return_value = SimpleNamespace(video_deleted_at=locked)
+        elif 'FROM "Attempt" WHERE id' in sql:
+            r.fetchone.return_value = SimpleNamespace(id="a1", video_url="v", video_deleted_at=deleted_at)
+        elif 'FROM "LiftingResult"' in sql:
+            r.fetchone.return_value = SimpleNamespace(id="r1", processing_status="completed")
+        return r
+    session.execute.side_effect = execute
+    return session
+
+
+def test_reanalysis_of_a_deleted_video_is_409_and_queues_nothing(client):
+    session = _analyze_session(datetime(2026, 11, 28, 20, 0))
+    enqueued = []
+    with patch("toms_gym.routes.lifting_routes.get_db_connection", return_value=session), \
+         patch("toms_gym.routes.lifting_routes.enqueue_analysis_job",
+               side_effect=lambda *a: enqueued.append(a)):
+        resp = client.post("/lifting/analyze/a1")
+    assert resp.status_code == 409
+    assert resp.get_json() == {"error": "Video was deleted after analysis", "video_deleted": True}
+    assert enqueued == []
+    assert not [c for c in session.execute.call_args_list if "UPDATE" in str(c.args[0])]
+
+
+def test_reanalysis_racing_a_deletion_is_409_and_keeps_the_report(client):
+    session = _analyze_session(None, deleted_under_lock=datetime(2026, 11, 28, 20, 0))
+    enqueued = []
+    with patch("toms_gym.routes.lifting_routes.get_db_connection", return_value=session), \
+         patch("toms_gym.routes.lifting_routes.enqueue_analysis_job",
+               side_effect=lambda *a: enqueued.append(a)):
+        resp = client.post("/lifting/analyze/a1")
+    assert resp.status_code == 409
+    assert resp.get_json()["video_deleted"] is True
+    assert enqueued == []
+    assert not [c for c in session.execute.call_args_list if 'UPDATE "LiftingResult"' in str(c.args[0])]
+    session.rollback.assert_called()
+
+
+def test_reanalysis_of_a_kept_video_still_queues(client):
+    session = _analyze_session(None)
+    enqueued = []
+    with patch("toms_gym.routes.lifting_routes.get_db_connection", return_value=session), \
+         patch("toms_gym.routes.lifting_routes.enqueue_analysis_job",
+               side_effect=lambda *a: enqueued.append(a)):
+        resp = client.post("/lifting/analyze/a1")
+    assert resp.status_code == 200
+    assert enqueued == [("lifting", "r1")]

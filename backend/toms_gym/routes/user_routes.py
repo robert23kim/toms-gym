@@ -2,6 +2,7 @@ from flask import Blueprint, request, jsonify
 import sqlalchemy
 from toms_gym.db import get_db_connection, Session
 from toms_gym.services.lift_history import shape_lift_row
+from toms_gym.services.video_retention import mask_deleted_video
 from google.cloud import storage
 import random
 import datetime
@@ -123,6 +124,7 @@ def get_user_lifts(user_id):
             sqlalchemy.text(f"""
                 SELECT a.id AS attempt_id, a.lift_type, a.weight_kg AS weight,
                        a.video_url, a.created_at, a.status,
+                       a.video_deleted_at, a.delete_video_after_analysis,
                        uc.competition_id, c.name AS competition_name,
                        lr.processing_status AS analysis_status,
                        lr.report->>'overall_grade'    AS grade,
@@ -383,6 +385,7 @@ def get_user_profile(user_id):
                            a.lift_type, 
                            a.weight_kg as weight,
                            a.video_url,
+                           a.video_deleted_at,
                            a.created_at,
                            a.status,
                            c.id as competition_id,
@@ -409,7 +412,7 @@ def get_user_profile(user_id):
                             video_dict[key] = value.isoformat()
                         else:
                             video_dict[key] = value
-                    uploaded_videos.append(video_dict)
+                    uploaded_videos.append(mask_deleted_video(video_dict))
             except Exception as e:
                 logger.error(f"Error processing videos: {str(e)}")
             

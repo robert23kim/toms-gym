@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 import traceback
 import sys
 from toms_gym.services import lift_type_auto
+from toms_gym.services.video_retention import parse_delete_flag
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -104,7 +105,8 @@ def _resolve_user_id(session, user_id, email):
     return '1'
 
 
-def _create_attempt_record(session, user_id, competition_id, database_lift_type, weight, video_url):
+def _create_attempt_record(session, user_id, competition_id, database_lift_type, weight, video_url,
+                           delete_video_after_analysis=False):
     """Find-or-create the UserCompetition, then insert a pending Attempt.
 
     Returns (attempt_id, user_competition_id). Commits within the passed
@@ -150,12 +152,15 @@ def _create_attempt_record(session, user_id, competition_id, database_lift_type,
     attempt_id = str(uuid.uuid4())
     session.execute(
         sqlalchemy.text('''
-            INSERT INTO "Attempt" (id, user_competition_id, lift_type, weight_kg, status, video_url)
-            VALUES (:id, :user_competition_id, :lift_type, :weight_kg, :status, :video_url)
+            INSERT INTO "Attempt" (id, user_competition_id, lift_type, weight_kg, status, video_url,
+                                   delete_video_after_analysis)
+            VALUES (:id, :user_competition_id, :lift_type, :weight_kg, :status, :video_url,
+                    :delete_video_after_analysis)
         '''),
         {"id": attempt_id, "user_competition_id": user_competition_id,
          "lift_type": database_lift_type, "weight_kg": weight_kg,
-         "status": "pending", "video_url": video_url}
+         "status": "pending", "video_url": video_url,
+         "delete_video_after_analysis": bool(delete_video_after_analysis)}
     )
     session.commit()
     logger.info(f"Created attempt {attempt_id} (lift_type={database_lift_type}, weight_kg={weight_kg})")
@@ -227,6 +232,7 @@ def upload_video():
     email = request.form.get('email')  # New: email-based upload
     lift_type = request.form.get('lift_type', 'snatch')  # Default to 'snatch' if not provided
     weight = request.form.get('weight', '0')  # Default to '0' if not provided
+    delete_video_after_analysis = parse_delete_flag(request.form.get('delete_video_after_analysis'))
 
     # Log received data
     logger.info(f"Received data - competition_id: {competition_id}, user_id: {user_id}, email: {email}")
@@ -415,8 +421,10 @@ def upload_video():
             weight_kg = bodyweight_weight_kg(database_lift_type, weight_kg)
                 
             insert_attempt_query = """
-                INSERT INTO "Attempt" (id, user_competition_id, lift_type, weight_kg, status, video_url)
-                VALUES (:id, :user_competition_id, :lift_type, :weight_kg, :status, :video_url)
+                INSERT INTO "Attempt" (id, user_competition_id, lift_type, weight_kg, status, video_url,
+                                       delete_video_after_analysis)
+                VALUES (:id, :user_competition_id, :lift_type, :weight_kg, :status, :video_url,
+                        :delete_video_after_analysis)
                 RETURNING id
             """
             
@@ -433,7 +441,8 @@ def upload_video():
                 "lift_type": database_lift_type,
                 "weight_kg": weight_kg,
                 "status": "pending",
-                "video_url": video_url
+                "video_url": video_url,
+                "delete_video_after_analysis": delete_video_after_analysis,
             }
             logger.info(f"Attempt insert parameters: {insert_params}")
             
@@ -457,7 +466,8 @@ def upload_video():
                 'filename': filename,
                 'attempt_id': attempt_id,
                 'user_competition_id': user_competition_id,
-                'user_id': str(user_id)
+                'user_id': str(user_id),
+                'delete_video_after_analysis': delete_video_after_analysis,
             }), 200
             
         except Exception as e:
@@ -597,12 +607,16 @@ def finalize_upload():
     email = data.get('email')
     lift_type = data.get('lift_type', 'snatch')
     weight = data.get('weight', '0')
+    delete_video_after_analysis = parse_delete_flag(data.get('delete_video_after_analysis'))
 
     logger.info(f"Finalize upload: object={object_name}, competition={competition_id}, "
                 f"user_id={user_id}, email={email}, lift_type={lift_type}")
 
     if not object_name or not public_url:
         return jsonify({'error': 'Missing object_name or public_url'}), 400
+    if public_url != f"https://storage.googleapis.com/{bucket.name}/{object_name}":
+        logger.error(f"Finalize rejected: public_url does not match object {object_name}")
+        return jsonify({'error': 'public_url does not match object_name'}), 400
 
     # Verify the upload actually landed in GCS before creating DB records,
     # so a failed/abandoned PUT can't leave an orphan Attempt with a dead URL.
@@ -624,7 +638,8 @@ def finalize_upload():
                 return jsonify({'error': auto_error}), 400
         resolved_user_id = _resolve_user_id(session, user_id, email)
         attempt_id, user_competition_id = _create_attempt_record(
-            session, resolved_user_id, competition_id, database_lift_type, weight, public_url
+            session, resolved_user_id, competition_id, database_lift_type, weight, public_url,
+            delete_video_after_analysis=delete_video_after_analysis,
         )
         logger.info(f"Finalize succeeded: attempt={attempt_id}, user={resolved_user_id}")
         return jsonify({
@@ -633,6 +648,7 @@ def finalize_upload():
             'attempt_id': attempt_id,
             'user_competition_id': user_competition_id,
             'user_id': str(resolved_user_id),
+            'delete_video_after_analysis': delete_video_after_analysis,
         }), 200
     except Exception as e:
         session.rollback()

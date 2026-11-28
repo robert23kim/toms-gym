@@ -7,6 +7,9 @@ from flask import Blueprint, jsonify, request
 from toms_gym.db import get_db_connection
 from toms_gym.services.analysis_dispatch import enqueue_analysis_job
 from toms_gym.services.lift_type_auto import needs_lift_type
+from toms_gym.services.video_retention import mask_deleted_video
+
+VIDEO_DELETED_ERROR = {"error": "Video was deleted after analysis", "video_deleted": True}
 
 lifting_bp = Blueprint('lifting', __name__, url_prefix='/lifting')
 logger = logging.getLogger(__name__)
@@ -16,8 +19,17 @@ def queue_lifting_analysis(session, attempt_id):
     """Create or re-queue the attempt's LiftingResult and enqueue the job.
 
     Returns (result_id, processing_status, outcome), outcome one of
-    'created' | 'requeued' | 'in_progress'. Commits the caller's session.
+    'created' | 'requeued' | 'in_progress' | 'video_deleted'. Commits the caller's session,
+    except on 'video_deleted', where the caller must roll back.
     """
+    # Same lock as video retention: a deletion either finishes first (and is seen here) or waits for this requeue.
+    locked = session.execute(
+        sqlalchemy.text('SELECT video_deleted_at FROM "Attempt" WHERE id = :attempt_id FOR UPDATE'),
+        {"attempt_id": attempt_id}
+    ).fetchone()
+    if locked is not None and locked.video_deleted_at is not None:
+        return None, None, "video_deleted"
+
     existing = session.execute(
         sqlalchemy.text("""
             SELECT id, processing_status FROM "LiftingResult"
@@ -70,7 +82,7 @@ def trigger_analysis(attempt_id):
         # Verify attempt exists and has a video
         attempt = session.execute(
             sqlalchemy.text("""
-                SELECT id, video_url FROM "Attempt" WHERE id = :attempt_id
+                SELECT id, video_url, video_deleted_at FROM "Attempt" WHERE id = :attempt_id
             """),
             {"attempt_id": attempt_id}
         ).fetchone()
@@ -78,10 +90,16 @@ def trigger_analysis(attempt_id):
         if not attempt:
             return jsonify({"error": "Attempt not found"}), 404
 
+        if attempt.video_deleted_at is not None:
+            return jsonify(VIDEO_DELETED_ERROR), 409
+
         if not attempt.video_url:
             return jsonify({"error": "Attempt has no video"}), 400
 
         result_id, status, outcome = queue_lifting_analysis(session, attempt_id)
+        if outcome == "video_deleted":
+            session.rollback()
+            return jsonify(VIDEO_DELETED_ERROR), 409
         if outcome == "requeued":
             return jsonify({
                 "lifting_result_id": result_id,
@@ -123,6 +141,7 @@ def get_lifting_result(attempt_id):
                        lr.error_message, lr.created_at, lr.updated_at,
                        a.created_at AS attempt_created_at,
                        a.lift_type, a.lift_type_source, a.lift_type_confidence,
+                       a.video_deleted_at, a.delete_video_after_analysis,
                        uc.user_id, uc.competition_id
                 FROM "LiftingResult" lr
                 LEFT JOIN "Attempt" a ON a.id = lr.attempt_id
@@ -135,7 +154,7 @@ def get_lifting_result(attempt_id):
         if not row:
             return jsonify({"error": "No lifting result found"}), 404
 
-        return jsonify({
+        return jsonify(mask_deleted_video({
             "id": str(row.id),
             "attempt_id": str(row.attempt_id),
             "processing_status": row.processing_status,
@@ -153,7 +172,9 @@ def get_lifting_result(attempt_id):
             "lift_type_source": row.lift_type_source,
             "lift_type_confidence": row.lift_type_confidence,
             "needs_lift_type": needs_lift_type(row.lift_type, row.processing_status),
-        })
+            "delete_video_after_analysis": bool(row.delete_video_after_analysis),
+            "video_deleted_at": row.video_deleted_at,
+        }))
 
     except Exception as e:
         logger.error(f"Error getting lifting result: {e}")

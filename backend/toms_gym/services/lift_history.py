@@ -48,4 +48,6 @@ def shape_lift_row(row: Mapping) -> dict:
         "total_reps": None if pending_type else _to_int(get("total_reps")),
         "hold_s": None if pending_type else _to_float(get("hold_s")),
         "steadiness": _to_float(get("steadiness")),
+        "video_deleted": get("video_deleted_at") is not None,
+        "delete_video_after_analysis": bool(get("delete_video_after_analysis")),
     }

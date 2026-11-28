@@ -316,6 +316,7 @@ def rank_consistency(participants, rules, now, lift_types=None) -> Tuple[List[di
             "attempt_id": latest.get("attempt_id") if latest else None,
             "clip_url": (latest.get("annotated_video_url") or latest.get("video_url"))
             if latest else None,
+            "video_deleted": bool(latest and latest.get("video_deleted")),
             "thumbnail_url": None,
             "date": local_date(latest.get("created_at"), rules).isoformat() if latest else None,
             "attempt_count": len(counted),

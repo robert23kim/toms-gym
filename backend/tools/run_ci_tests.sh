@@ -39,6 +39,8 @@ exec "$PYTHON" -m pytest \
   tests/test_lift_type_auto.py \
   tests/test_lift_type_auto_pg.py \
   tests/test_bowling_sheet_parser.py \
+  tests/test_video_retention.py \
+  tests/test_video_retention_pg.py \
   --noconftest -q \
   --deselect tests/test_golf_parser.py::test_rate_limit_bypass_is_wired \
   --deselect tests/test_golf_parser.py::test_upload_resolves_existing_course_by_name \

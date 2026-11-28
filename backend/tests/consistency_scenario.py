@@ -49,6 +49,7 @@ def _row(uid, name, aid=None, lift=None, day=None, *, reps=None, held_s=None,
         "form_score": None, "steadiness": None,
         "reps": None if reps is None else str(reps),
         "rep_form_scores": scores,
+        "video_deleted_at": None,
     }
 
 

@@ -82,3 +82,18 @@ The analysis-ready email is still sent for these attempts.
 4. Cleanup by SQL (`DELETE /attempts` 500s on analysed attempts) and `gsutil rm` of the control's objects.
 
 Not covered by this proof unless stated in the run notes: the email landing in a real inbox (log line + ledger only), GCS soft-delete/versioning retention on the bucket (reported, not changed), copies held by CDN/browser caches, the engine's own temp files, and the Android APK (stale until rebuilt).
+
+## Deltas from this design (as built, 2026-11-28)
+
+- **Fail closed** (no delete, no mark, no email, `VIDEO_DELETE_FAILED reason=...`): the original must be `videos/...` in our bucket in the exact canonical URL form; an **older** Attempt whose `video_url` contains the same object name in any form (`strpos`) blocks deletion (`original_shared`); a newer one cannot. A non-UUID attempt id is `bad_attempt_id`.
+- **`/upload/finalize` requires `public_url == https://storage.googleapis.com/<bucket>/<object_name>`** (400 otherwise).
+- **Locking:** deletion holds `SELECT ... FROM "Attempt" ... FOR UPDATE` from the status check to the mark, in one transaction, and runs only when `LiftingResult.processing_status = 'completed'` (`not_completed` otherwise). `queue_lifting_analysis` (re-analyse and change-lift-type) takes the same lock and refuses with 409 once `video_deleted_at` is set. The processor's store and failure writes take it too and write nothing for a deleted attempt, so a duplicate job can neither bring the footage back nor mark the result failed. Lock order everywhere: Attempt, then LiftingResult.
+- **Order:** derived copies (`lifting/<id>/...`, annotated, summary, normalized) are deleted first and the original last, so a partial failure keeps the original and a re-analysis still works.
+- **Retry:** an already-deleted attempt re-lists `lifting/<id>/` and deletes what is there (`VIDEO_RESWEPT`). Every completed analysis also retries up to 5 flagged, completed attempts from the last 14 days that are not deleted yet, or deleted without a `video-deleted` ledger row (non-test users with an email). There is no scheduler, so a pending deletion waits for the next analysis by anyone.
+- **Email ledger:** the `video-deleted` row is released when the send fails or SMTP credentials are missing, so the retry can deliver it. For prod proof use the `Video-deleted email sent` log line; the ready email still reserves before sending.
+- **Change lift type** also returns 409 once the video is deleted (a requeue nulls the report). A wrong auto-picked type on a deleted attempt cannot be corrected (accepted).
+- **Auto attempts with no detected type keep their video** (`awaiting_lift_type`) until the owner picks a type and the re-analysis completes. AnalysisStatus and VideoPlayer show `data-testid="video-delete-pending"` for any flagged, completed attempt whose video is not deleted yet, with a "pick a lift type" variant.
+- **Responses** expose `video_deleted` and never the raw `video_deleted_at`.
+- **Frontend:** "Forget Me" also clears the remembered choice; the home record row shows "Delete my video after analysis: on" when it is remembered. Nothing to implement for the multipart fallback (no lifting caller) or the og card (text only).
+- **Migration 021** failure logs at ERROR (`Attempt video retention 021 migration FAILED`); deploy must grep `Attempt video retention 021 migration complete`.
+- **Not masked:** `GET /attempts/<id>` (`SELECT *` + `dict(Row)`), which already 500s for every attempt; mask it when that is fixed.

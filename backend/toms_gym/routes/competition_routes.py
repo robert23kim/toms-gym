@@ -10,6 +10,7 @@ import logging
 import json
 import uuid
 from toms_gym.config import Config
+from toms_gym.services.video_retention import mask_deleted_video
 import time
 import string
 import traceback  # Add this import for detailed stack traces
@@ -432,7 +433,7 @@ def _leaderboard_payload(session, competition_id, now=None):
         sqlalchemy.text("""
             SELECT u.id AS user_id, u.name, uc.weight_class, uc.gender,
                    a.id AS attempt_id, a.lift_type, a.weight_kg, a.status,
-                   a.created_at, a.video_url,
+                   a.created_at, a.video_url, a.video_deleted_at,
                    lr.annotated_video_url,
                    lr.report->>'total_in_plank_s'  AS held_s,
                    lr.report->>'overall_form_score' AS form_score,
@@ -489,7 +490,7 @@ def _leaderboard_payload(session, competition_id, now=None):
         if row['attempt_id'] is not None:
             if row['lift_type'] != "Auto":
                 completed_lift_types.add(row['lift_type'])
-            participants[uid]["attempts"].append({
+            participants[uid]["attempts"].append(mask_deleted_video({
                 "attempt_id": str(row['attempt_id']),
                 "lift_type": row['lift_type'],
                 "weight_kg": _to_float(row['weight_kg']),
@@ -502,7 +503,8 @@ def _leaderboard_payload(session, competition_id, now=None):
                 "steadiness": _to_float(row['steadiness']),
                 "reps": _to_int(row['reps']),
                 "rep_form_scores": row['rep_form_scores'],
-            })
+                "video_deleted_at": row['video_deleted_at'],
+            }))
 
     # Metric selection: declared plank-only -> time; declared rep-lifts-only
     # (pushup/situp) -> reps; other declared -> weight; no metadata -> infer
@@ -688,7 +690,7 @@ def get_competition_lifts(competition_id):
             sqlalchemy.text("""
                 SELECT a.id, uc.user_id as participant_id, uc.competition_id,
                        a.lift_type, a.weight_kg as weight, a.status,
-                       a.video_url, a.created_at
+                       a.video_url, a.video_deleted_at, a.created_at
                 FROM "Attempt" a
                 JOIN "UserCompetition" uc ON a.user_competition_id = uc.id
                 JOIN "User" u ON uc.user_id = u.id
@@ -708,7 +710,7 @@ def get_competition_lifts(competition_id):
                     row_dict[column] = value.isoformat()
                 else:
                     row_dict[column] = value
-            results.append(row_dict)
+            results.append(mask_deleted_video(row_dict))
             
         logger.info(f"Successfully fetched {len(results)} lifts for competition {competition_id}")
         return {"lifts": results}
@@ -1027,6 +1029,8 @@ def get_attempt_details(competition_id, participant_id, attempt_id):
                            a.weight_kg as weight, 
                            a.status,
                            a.video_url,
+                           a.video_deleted_at,
+                           a.delete_video_after_analysis,
                            a.lift_type_source,
                            a.lift_type_confidence,
                            lr.processing_status AS analysis_status
@@ -1060,6 +1064,8 @@ def get_attempt_details(competition_id, participant_id, attempt_id):
             from toms_gym.services.lift_type_auto import needs_lift_type
             result['needs_lift_type'] = needs_lift_type(
                 result.get('lift_type'), result.pop('analysis_status', None))
+            mask_deleted_video(result)
+            result['delete_video_after_analysis'] = bool(result.get('delete_video_after_analysis'))
 
             # Process video URL if available
             if result.get('video_url'):

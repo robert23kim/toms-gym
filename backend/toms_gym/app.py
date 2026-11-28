@@ -119,6 +119,27 @@ def run_startup_migrations():
             session.rollback()
             logging.info(f"Attempt lift_type_source 020 migration note: {e}")
 
+        # Delete my video after analysis (migration 021)
+        try:
+            present = session.execute(sqlalchemy.text("""
+                SELECT count(*) FROM information_schema.columns
+                WHERE table_schema = current_schema() AND table_name = 'Attempt'
+                  AND column_name IN ('delete_video_after_analysis', 'video_deleted_at')
+            """)).scalar()
+            session.commit()
+            if present != 2:
+                session.execute(sqlalchemy.text("SET LOCAL lock_timeout = '5s'"))
+                session.execute(sqlalchemy.text("""
+                    ALTER TABLE "Attempt"
+                        ADD COLUMN IF NOT EXISTS delete_video_after_analysis BOOLEAN NOT NULL DEFAULT false,
+                        ADD COLUMN IF NOT EXISTS video_deleted_at TIMESTAMPTZ
+                """))
+                session.commit()
+            logging.info("Attempt video retention 021 migration complete")
+        except Exception as e:
+            session.rollback()
+            logging.error(f"Attempt video retention 021 migration FAILED: {e}")
+
         # Create BowlingResult table if not exists
         try:
             session.execute(sqlalchemy.text("""

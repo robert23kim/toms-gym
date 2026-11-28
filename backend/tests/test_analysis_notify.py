@@ -133,3 +133,177 @@ def test_disabled_flag_short_circuits():
          mock.patch.object(an, '_lookup_uploader') as lookup:
         an.notify_analysis_complete(DUMMY_CONN, 'lifting', 'attempt-1')
     lookup.assert_not_called()
+
+
+# --- video-deleted email (docs/plans/2026-11-28-delete-video-after-analysis.md) ---
+
+import datetime as _dt
+import email as _email
+
+DELETED_AT = _dt.datetime(2026, 11, 28, 20, 5, tzinfo=_dt.timezone.utc)
+
+
+class _FakeSMTP:
+    sent = []
+
+    def __init__(self, host, port):
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def starttls(self):
+        pass
+
+    def login(self, user, password):
+        pass
+
+    def send_message(self, msg):
+        _FakeSMTP.sent.append(msg)
+
+
+@pytest.fixture
+def smtp(monkeypatch):
+    import smtplib
+    _FakeSMTP.sent = []
+    monkeypatch.setattr(smtplib, 'SMTP', _FakeSMTP)
+    monkeypatch.setattr(an, 'EMAIL_USERNAME', 'tomsgym@example.com')
+    monkeypatch.setattr(an, 'EMAIL_PASSWORD', 'pw')
+    return _FakeSMTP.sent
+
+
+def _deleted_patches(uploader=None, deleted_at=DELETED_AT, reserved=True):
+    return (mock.patch.object(an, '_lookup_uploader', return_value=uploader or _uploader()),
+            mock.patch.object(an, '_lookup_video_deleted_at', return_value=deleted_at),
+            mock.patch.object(an, '_reserve_notification', return_value=reserved),
+            mock.patch.object(an, '_create_short_link', return_value='del123'),
+            mock.patch.object(an, '_get_frontend_base', return_value='https://front.example'))
+
+
+def _notify_deleted(**kw):
+    p = _deleted_patches(**kw)
+    with p[0], p[1], p[2] as reserve, p[3], p[4]:
+        an.notify_video_deleted(DUMMY_CONN, 'attempt-1')
+    return reserve
+
+
+def test_video_deleted_email_is_sent_with_headers_and_body(smtp, caplog):
+    caplog.set_level('INFO')
+    reserve = _notify_deleted()
+    reserve.assert_called_once_with(DUMMY_CONN, 'video-deleted', 'attempt-1', 'golfer@example.com')
+    (msg,) = smtp
+    assert msg['Subject'] == "Your Tom's Gym video was deleted"
+    assert msg['X-Toms-Gym-Email'] == 'video-deleted'
+    assert msg['Auto-Submitted'] == 'auto-generated'
+    assert msg['To'] == 'golfer@example.com'
+    body = msg.get_payload()[0].get_payload(decode=True).decode()
+    assert '2026-11-28 20:05 UTC' in body
+    assert 'permanently deleted' in body and 'annotated' in body
+    assert 'https://front.example/s/del123' in body
+    assert 'unsubscribe' in body
+    assert 'Video-deleted email sent to golfer@example.com (attempt attempt-1)' in caplog.text
+
+
+@pytest.mark.parametrize('kw', [
+    {'uploader': _uploader(is_test=True)},
+    {'uploader': _uploader(email='e2e-lift-9@gmail.com')},
+    {'uploader': _uploader(email=None)},
+    {'uploader': _uploader(email='guest@guest.tomsgym.local')},
+    {'deleted_at': None},
+    {'reserved': False},
+])
+def test_video_deleted_email_skips(smtp, kw):
+    _notify_deleted(**kw)
+    assert smtp == []
+
+
+def test_video_deleted_email_skips_reservation_for_unconfirmed_delete(smtp):
+    reserve = _notify_deleted(deleted_at=None)
+    reserve.assert_not_called()
+
+
+def test_video_deleted_email_disabled_flag_short_circuits(smtp):
+    with mock.patch.object(an, 'ANALYSIS_NOTIFY_ENABLED', False), \
+         mock.patch.object(an, '_lookup_uploader') as lookup:
+        an.notify_video_deleted(DUMMY_CONN, 'attempt-1')
+    lookup.assert_not_called()
+    assert smtp == []
+
+
+def test_video_deleted_email_never_raises(monkeypatch):
+    import smtplib
+
+    def boom(*a, **k):
+        raise OSError('smtp down')
+    monkeypatch.setattr(smtplib, 'SMTP', boom)
+    monkeypatch.setattr(an, 'EMAIL_USERNAME', 'tomsgym@example.com')
+    monkeypatch.setattr(an, 'EMAIL_PASSWORD', 'pw')
+    _notify_deleted()
+    with mock.patch.object(an, '_lookup_uploader', side_effect=RuntimeError('db')):
+        an.notify_video_deleted(DUMMY_CONN, 'attempt-1')
+
+
+def test_video_deleted_email_without_credentials_does_not_claim_sent(monkeypatch, caplog):
+    monkeypatch.setattr(an, 'EMAIL_USERNAME', '')
+    caplog.set_level('INFO')
+    _notify_deleted()
+    assert 'Video-deleted email sent' not in caplog.text
+
+
+def test_email_upload_reader_skips_the_video_deleted_email(smtp):
+    from toms_gym.integrations import email_upload
+    _notify_deleted()
+    (msg,) = smtp
+    inbound = _email.message_from_bytes(msg.as_bytes())
+    ok, reason = email_upload.process_email(inbound, 'msg-1')
+    assert ok is True
+    assert reason.startswith('Skipped')
+
+
+class _LedgerDB:
+    """AnalysisNotification rows keyed by (result_type, attempt_id); the real reserve/release SQL runs."""
+
+    def __init__(self):
+        self.rows = set()
+
+    def __call__(self):
+        db = self
+        session = mock.MagicMock()
+
+        def execute(statement, params=None):
+            sql = str(statement)
+            r = mock.MagicMock()
+            key = params and (params.get('result_type'), params.get('attempt_id'))
+            if 'INSERT INTO "AnalysisNotification"' in sql:
+                r.fetchone.return_value = None if key in db.rows else (1,)
+                db.rows.add(key)
+            elif 'DELETE FROM "AnalysisNotification"' in sql:
+                db.rows.discard(key)
+            return r
+        session.execute.side_effect = execute
+        return session
+
+
+@pytest.mark.parametrize('failure', ['smtp_raises', 'no_credentials'])
+def test_an_unsent_deleted_email_releases_its_ledger_row_and_a_retry_sends(monkeypatch, smtp, failure):
+    import smtplib
+    ledger = _LedgerDB()
+    if failure == 'smtp_raises':
+        def down(*a, **k):
+            raise OSError('smtp down')
+        monkeypatch.setattr(smtplib, 'SMTP', down)
+    else:
+        monkeypatch.setattr(an, 'EMAIL_PASSWORD', '')
+    p = _deleted_patches()
+    with p[0], p[1], p[3], p[4]:
+        an.notify_video_deleted(ledger, 'attempt-1')
+        assert ledger.rows == set()
+        monkeypatch.setattr(smtplib, 'SMTP', _FakeSMTP)
+        monkeypatch.setattr(an, 'EMAIL_PASSWORD', 'pw')
+        an.notify_video_deleted(ledger, 'attempt-1')
+        an.notify_video_deleted(ledger, 'attempt-1')
+    assert len(smtp) == 1
+    assert ledger.rows == {('video-deleted', 'attempt-1')}
