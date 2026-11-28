@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Play, Trash2, X } from 'lucide-react';
 import axios from 'axios';
 import { API_URL } from '../config';
+import { VideoDeletedNotice } from './VideoRetention';
 
 interface Video {
   attempt_id: string;
@@ -11,7 +12,8 @@ interface Video {
   weight: number;
   status: string;
   created_at: string;
-  video_url: string;
+  video_url: string | null;
+  video_deleted?: boolean;
   competition_id: string;
   competition_name?: string;
 }
@@ -214,7 +216,13 @@ const VideoGallery: React.FC<VideoGalleryProps> = ({
               className="block bg-background rounded-lg overflow-hidden transition-all hover:scale-[1.02] focus:scale-[1.02] shadow-sm"
             >
               <div className="aspect-video bg-muted relative overflow-hidden">
-                <VideoThumbnail videoUrl={video.video_url} />
+                {video.video_deleted ? (
+                  <div className="absolute inset-0">
+                    <VideoDeletedNotice className="h-full" />
+                  </div>
+                ) : (
+                  <VideoThumbnail videoUrl={video.video_url} />
+                )}
               </div>
               <div className="p-3">
                 <h3 className="font-medium">{video.lift_type} - {video.weight}kg</h3>

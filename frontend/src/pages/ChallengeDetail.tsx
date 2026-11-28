@@ -35,6 +35,8 @@ import { deriveStanding, ctaLabelFor } from "../lib/standing";
 import { rankChange, readRank, writeRank, RankShift } from "../lib/rankMemory";
 import { forget, getEmail, getUserId, remember } from "../lib/identity";
 import { AUTO_HELPER, AUTO_LIFT_TYPE, autoLiftTypeEnabled, isAutoLiftType, offersAutomatic } from "../lib/autoLiftType";
+import { getDeleteAfterAnalysis, setDeleteAfterAnalysis } from "../lib/videoRetention";
+import { DeleteAfterAnalysisCheckbox } from "../components/VideoRetention";
 
 // Use the local API URL for competitions
 const COMPETITIONS_API_URL = API_URL;
@@ -56,7 +58,8 @@ interface VideoData {
   lift_type: string;
   weight: number;
   status: string;
-  video_url: string;
+  video_url: string | null;
+  video_deleted?: boolean;
   created_at: string;
   competition_id: string;
   competition_name?: string;
@@ -119,6 +122,7 @@ const ChallengeDetail: React.FC = () => {
   const [liftType, setLiftType] = useState<string>("Squat");
   const [weight, setWeight] = useState<string>("60");
   const [email, setEmail] = useState<string>(() => getEmail() ?? "");
+  const [deleteAfter, setDeleteAfter] = useState<boolean>(getDeleteAfterAnalysis);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -252,6 +256,7 @@ const ChallengeDetail: React.FC = () => {
           lift_type: liftType,
           weight: liftType === AUTO_LIFT_TYPE ? "0" : weight,
           email,
+          delete_video_after_analysis: deleteAfter,
         },
         (pct) => setUploadProgress(pct),
         // Planks: hardware WebCodecs compression is a big transfer win (phone
@@ -362,7 +367,7 @@ const ChallengeDetail: React.FC = () => {
       setAttempts(liftsDataBackend);
 
       const processedVideoData: VideoData[] = liftsDataBackend
-        .filter((lift: any) => lift.video_url)
+        .filter((lift: any) => lift.video_url || lift.video_deleted)
         .map((lift: any) => ({
           attempt_id: lift.id.toString(),
           user_id: lift.participant_id,
@@ -370,6 +375,7 @@ const ChallengeDetail: React.FC = () => {
           weight: lift.weight,
           status: lift.status,
           video_url: lift.video_url,
+          video_deleted: !!lift.video_deleted,
           created_at: lift.created_at || new Date().toISOString(),
           competition_id: id || '',
           competition_name: challengeName
@@ -444,7 +450,7 @@ const ChallengeDetail: React.FC = () => {
 
         // Process video data for the gallery
         const processedVideoData: VideoData[] = liftsDataBackend
-          .filter((lift: any) => lift.video_url) // Only include lifts with videos
+          .filter((lift: any) => lift.video_url || lift.video_deleted) // Lifts with videos, plus ones whose video was deleted after analysis
           .map((lift: any) => ({
             attempt_id: lift.id.toString(),
             user_id: lift.participant_id,
@@ -452,6 +458,7 @@ const ChallengeDetail: React.FC = () => {
             weight: lift.weight,
             status: lift.status,
             video_url: lift.video_url,
+            video_deleted: !!lift.video_deleted,
             created_at: lift.created_at || new Date().toISOString(),
             competition_id: id || '',
             competition_name: backendData.name
@@ -696,7 +703,7 @@ const ChallengeDetail: React.FC = () => {
   // now carries. Fall back to matching the row's clip URL against the fetched
   // lifts for responses cached from before attempt_id was added.
   const resolveClipHref = (row: ChallengeLeaderboardRow): string | null => {
-    if (!row.clip_url) return null;
+    if (!row.clip_url && !(row.video_deleted && row.attempt_id)) return null;
     if (row.attempt_id) {
       return `/challenges/${id}/participants/${row.user_id}/video/${row.attempt_id}`;
     }
@@ -1200,6 +1207,16 @@ const ChallengeDetail: React.FC = () => {
                     </div>
                   );
                 })()}
+
+                <DeleteAfterAnalysisCheckbox
+                  id="challenge-delete-after-analysis"
+                  checked={deleteAfter}
+                  disabled={isUploading}
+                  onChange={(checked) => {
+                    setDeleteAfter(checked);
+                    setDeleteAfterAnalysis(checked);
+                  }}
+                />
 
                 <div>
                   <label className="block text-sm font-medium mb-1">Video</label>

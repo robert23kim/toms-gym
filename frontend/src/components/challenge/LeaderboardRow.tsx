@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Play } from "lucide-react";
+import { Play, VideoOff } from "lucide-react";
 import type { ChallengeLeaderboardRow, ChallengeMetric } from "../../lib/types";
 import { getGolfAvatar } from "../../lib/api";
 import { formatScoreValue, scoreUnit } from "./metric";
@@ -61,7 +61,7 @@ const LeaderboardRow: React.FC<LeaderboardRowProps> = ({
 
   const thumb = (
     <div className="relative h-11 w-11 flex-none overflow-hidden rounded-lg bg-gradient-to-br from-[#2a3340] to-[#171b22] lg:h-[30px] lg:w-[30px]">
-      {row.clip_url ? (
+      {row.clip_url && !row.video_deleted ? (
         <video
           src={row.clip_url}
           muted
@@ -74,7 +74,11 @@ const LeaderboardRow: React.FC<LeaderboardRowProps> = ({
         />
       ) : null}
       <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-        <Play className="ml-px h-3.5 w-3.5 text-white/90 lg:h-3 lg:w-3" fill="currentColor" />
+        {row.video_deleted ? (
+          <VideoOff data-testid="video-deleted" className="h-3.5 w-3.5 text-white/70 lg:h-3 lg:w-3" aria-hidden="true" />
+        ) : (
+          <Play className="ml-px h-3.5 w-3.5 text-white/90 lg:h-3 lg:w-3" fill="currentColor" />
+        )}
       </div>
     </div>
   );
@@ -82,7 +86,7 @@ const LeaderboardRow: React.FC<LeaderboardRowProps> = ({
   const clip = clipHref ? (
     <Link
       to={clipHref}
-      aria-label={`Watch ${row.name || "athlete"}'s clip`}
+      aria-label={row.video_deleted ? `View ${row.name || "athlete"}'s result (video deleted)` : `Watch ${row.name || "athlete"}'s clip`}
       className="lg:col-start-4 lg:row-start-1 lg:justify-self-end"
     >
       {thumb}

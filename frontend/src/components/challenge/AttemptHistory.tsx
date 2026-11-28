@@ -6,6 +6,7 @@ import { API_URL } from "../../config";
 import type { ChallengeMetric } from "../../lib/types";
 import { steadinessNickname } from "../../lib/plankStats";
 import NicknameBadge from "./NicknameBadge";
+import { VideoDeletedNotice } from "../VideoRetention";
 
 interface AttemptRow {
   attempt_id: string;
@@ -17,6 +18,7 @@ interface AttemptRow {
   hold_s: number | null;
   total_reps: number | null;
   steadiness: number | null;
+  video_deleted?: boolean;
 }
 
 interface Props {
@@ -138,7 +140,11 @@ const AttemptHistory: React.FC<Props> = ({ userId, competitionId, metric }) => {
               )}
               {isBest && <span aria-label="best attempt">🏆</span>}
             </span>
-            <Play className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+            {row.video_deleted ? (
+              <VideoDeletedNotice variant="inline" />
+            ) : (
+              <Play className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+            )}
           </Link>
         );
       })}

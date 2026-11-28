@@ -98,6 +98,7 @@ describe("Record now uploads the clip as soon as it is captured", () => {
       lift_type: f.select.value,
       weight: f.weight.value,
       email: "sam@example.com",
+      delete_video_after_analysis: false,
     });
     await waitFor(() => expect(api.triggerLiftingAnalysis).toHaveBeenCalledWith("a-1"));
   });

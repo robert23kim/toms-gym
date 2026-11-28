@@ -22,6 +22,7 @@ import { shareResult } from '../lib/share';
 import PlankSteadiness from '../components/lifting/PlankSteadiness';
 import SetStats from '../components/lifting/SetStats';
 import { getUserId } from "../lib/identity";
+import { VideoDeletedNotice, VideoDeletePendingNotice } from "../components/VideoRetention";
 
 // Lifts scored by the body, not the bar — no weight is shown for these.
 // Module-level so it can never be shadowed inside the render tree.
@@ -43,9 +44,11 @@ interface VideoData extends LiftTypeFields {
   lift_type: string;
   weight: number;
   status: string;
-  video_url: string;
+  video_url: string | null;
   timestamp: string;
   participant_name: string;
+  video_deleted?: boolean;
+  delete_video_after_analysis?: boolean;
 }
 
 function formatDate(ts: string | undefined): string {
@@ -124,6 +127,7 @@ const VideoPlayer: React.FC = () => {
   const { toast } = useToast();
   const standing = board && participantId ? deriveStanding(board, participantId) : null;
   const isOwner = !!participantId && participantId === getUserId();
+  const videoDeleted = !!(videoData?.video_deleted || liftingResult?.video_deleted);
 
   const handleShare = async () => {
     if (isCreatingShortLink) return;
@@ -264,7 +268,7 @@ const VideoPlayer: React.FC = () => {
             // Set the processed URL
             setFinalVideoUrl(processedUrl);
             console.log("Final video URL set to:", processedUrl);
-          } else {
+          } else if (!videoDataResponse.video_deleted) {
             console.error("No video URL found in the response data", videoDataResponse);
             setVideoLoadError("No video URL available in the server response");
           }
@@ -438,7 +442,7 @@ const VideoPlayer: React.FC = () => {
 
           {(() => {
             const hasAnalysis = liftingResult?.processing_status === 'completed' && liftingResult.report && !isAutoLiftType(liftingResult.report.lift_type);
-            const hasAnnotatedVideo = hasAnalysis && liftingResult?.annotated_video_url;
+            const hasAnnotatedVideo = hasAnalysis && !videoDeleted && liftingResult?.annotated_video_url;
             const report = liftingResult?.report;
 
             // T12: very-low-confidence detection -> filming tips + retry CTA.
@@ -497,7 +501,13 @@ const VideoPlayer: React.FC = () => {
                       </div>
                     )}
 
-                    {activeTab === 'annotated' && hasAnnotatedVideo ? (
+                    {!videoDeleted && liftingResult?.processing_status === 'completed' &&
+                      (liftingResult.delete_video_after_analysis || videoData?.delete_video_after_analysis) && (
+                      <VideoDeletePendingNotice awaitingLiftType={!!liftingResult.needs_lift_type} className="mb-2" />
+                    )}
+                    {videoDeleted ? (
+                      <VideoDeletedNotice />
+                    ) : activeTab === 'annotated' && hasAnnotatedVideo ? (
                       <video
                         ref={videoRef}
                         controls
@@ -565,7 +575,7 @@ const VideoPlayer: React.FC = () => {
                           {isCreatingShortLink ? 'Creating...' : 'Share'}
                         </button>
                       </div>
-                      {liftLine.present && videoId && !isAnalyzing && liftingResult?.processing_status !== 'queued' && liftingResult?.processing_status !== 'processing' && !!board && offersAutomatic(autoEnabled, board.lift_types, board.metric) && (
+                      {liftLine.present && videoId && !videoDeleted && !isAnalyzing && liftingResult?.processing_status !== 'queued' && liftingResult?.processing_status !== 'processing' && !!board && offersAutomatic(autoEnabled, board.lift_types, board.metric) && (
                         <div className="-mt-1 mb-2">
                           <LiftTypeLine
                             attemptId={videoId}
@@ -622,7 +632,7 @@ const VideoPlayer: React.FC = () => {
                     {videoData.lift_type && videoData.lift_type !== 'Bowling' && (
                       <>
                         {/* No analysis yet or failed */}
-                        {(!liftingResult || liftingResult.processing_status === 'failed') && (
+                        {(!liftingResult || liftingResult.processing_status === 'failed') && !videoDeleted && (
                           <div className="bg-card rounded-lg shadow-lg p-6 text-center">
                             <p className="text-muted-foreground text-sm mb-3">
                               Get AI-powered form analysis with rep counting and technique feedback.
@@ -742,7 +752,7 @@ const VideoPlayer: React.FC = () => {
                               </div>
                             </div>
 
-                            {isOwner && (
+                            {isOwner && !videoDeleted && (
                               <button
                                 onClick={handleAnalyzeForm}
                                 disabled={isAnalyzing}
@@ -837,7 +847,7 @@ const VideoPlayer: React.FC = () => {
                                               : isTempo
                                                 ? Math.max(0, Math.min(100, (m.value / 3) * 100))  // 0:1=0%, 3:1=100%
                                                 : 0;
-                                          const hasClips = m.clip_url != null || (m.best_time_s != null && m.worst_time_s != null);
+                                          const hasClips = !videoDeleted && (m.clip_url != null || (m.best_time_s != null && m.worst_time_s != null));
                                           const isExpanded = expandedMetric === `${rm.rep_number}-${m.key}`;
                                           const metricId = `${rm.rep_number}-${m.key}`;
                                           const coaching = getMetricCoaching(report.lift_type, m.key, m.status, m.value);
@@ -943,7 +953,7 @@ const VideoPlayer: React.FC = () => {
                             })()}
 
                             {/* Re-analyze button */}
-                            {isOwner && (
+                            {isOwner && !videoDeleted && (
                               <button
                                 onClick={handleAnalyzeForm}
                                 disabled={isAnalyzing}

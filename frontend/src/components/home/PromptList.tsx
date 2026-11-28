@@ -9,6 +9,7 @@ import { todayLocal } from "../../lib/dates";
 import { uploadVideo } from "../../lib/resumableUpload";
 import { useUploadGuard } from "../../lib/useUploadGuard";
 import { reportUploadError } from "../../lib/telemetry";
+import { DELETE_AFTER_ANALYSIS_LABEL, getDeleteAfterAnalysis } from "../../lib/videoRetention";
 
 interface Props {
   prompts: Prompt[];
@@ -144,7 +145,13 @@ const ChallengeVideoRow: React.FC<{ prompt: Extract<Prompt, { kind: "video" }>; 
     try {
       const data = await uploadVideo(
         file,
-        { competition_id: prompt.competitionId, lift_type: prompt.liftType, weight: "0", user_id: userId },
+        {
+          competition_id: prompt.competitionId,
+          lift_type: prompt.liftType,
+          weight: "0",
+          user_id: userId,
+          delete_video_after_analysis: getDeleteAfterAnalysis(),
+        },
         setProgress,
         { compression: prompt.liftType === "Plank" ? "fast-only" : "auto" },
       );
@@ -167,7 +174,9 @@ const ChallengeVideoRow: React.FC<{ prompt: Extract<Prompt, { kind: "video" }>; 
 
   const status = busy ? (progress < 100 ? `Uploading ${progress}%` : "Finishing up…") : null;
   const idBase = `home-challenge-${prompt.competitionId}`;
+  const deleteAfter = getDeleteAfterAnalysis();
   return (
+    <>
     <ActionRow
       icon={iconFor(prompt)}
       title={prompt.title}
@@ -181,6 +190,12 @@ const ChallengeVideoRow: React.FC<{ prompt: Extract<Prompt, { kind: "video" }>; 
         { id: `${idBase}-upload`, label: `Upload a ${prompt.liftType.toLowerCase()} video`, icon: <FolderOpen className="w-5 h-5" />, accept: "video/*", primary: false },
       ]}
     />
+    {deleteAfter && (
+      <p data-testid="delete-after-analysis-on" className="-mt-1 px-3 text-xs text-muted-foreground">
+        {DELETE_AFTER_ANALYSIS_LABEL}: on. Only your score is kept.
+      </p>
+    )}
+    </>
   );
 };
 

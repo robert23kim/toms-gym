@@ -114,7 +114,7 @@ describe("PromptList", () => {
       expect(resumable.uploadVideo).toHaveBeenCalledTimes(1);
       const [file, fields, , options] = (resumable.uploadVideo as jest.Mock).mock.calls[0];
       expect(file).toBe(clip);
-      expect(fields).toEqual({ competition_id: "c1", lift_type: "Situp", weight: "0", user_id: "u1" });
+      expect(fields).toEqual({ competition_id: "c1", lift_type: "Situp", weight: "0", user_id: "u1", delete_video_after_analysis: false });
       expect(options).toEqual({ compression: "auto" });
       expect(api.triggerLiftingAnalysis).toHaveBeenCalledWith("a9");
     },

@@ -58,7 +58,8 @@ interface UploadedVideo {
   attempt_id: string;
   lift_type: string;
   weight: number;
-  video_url: string;
+  video_url: string | null;
+  video_deleted?: boolean;
   created_at: string;
   status: string;
   competition_id: string;

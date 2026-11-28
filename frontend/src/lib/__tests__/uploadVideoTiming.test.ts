@@ -107,7 +107,7 @@ function makeFile(reportedSize?: number): File {
   return file;
 }
 
-const fields = { competition_id: "c1", lift_type: "Pushup", weight: "0", user_id: "u1" };
+const fields = { competition_id: "c1", lift_type: "Pushup", weight: "0", user_id: "u1", delete_video_after_analysis: false };
 
 describe("uploadVideo timing telemetry", () => {
   beforeEach(() => {

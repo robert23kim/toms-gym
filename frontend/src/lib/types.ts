@@ -196,6 +196,9 @@ export interface LiftingResult {
   lift_type_source?: "user" | "auto" | null;
   lift_type_confidence?: number | null;
   needs_lift_type?: boolean | null;
+  /** True once the uploader's video was deleted after analysis; URLs are then null. */
+  video_deleted?: boolean;
+  delete_video_after_analysis?: boolean;
 }
 
 export type CompetitionStatus = 'upcoming' | 'ongoing' | 'completed';
@@ -492,6 +495,7 @@ export interface ChallengeLeaderboardRow {
   attempt_id: string | null;
   clip_url: string | null;
   thumbnail_url: string | null;
+  video_deleted?: boolean;
   /** ISO date of the best attempt. */
   date: string | null;
   weight_class: string | null;

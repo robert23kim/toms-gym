@@ -166,6 +166,7 @@ export async function uploadVideoResumable(
         object_name: session.object_name,
         public_url: session.public_url,
         ...fields,
+        delete_video_after_analysis: fields.delete_video_after_analysis === true,
       })
     );
     return res.data;

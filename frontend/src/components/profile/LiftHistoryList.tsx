@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import axios from "axios";
 import { API_URL } from "../../config";
+import { VideoDeletedNotice } from "../VideoRetention";
 
 interface LiftRow {
   attempt_id: string;
@@ -16,6 +17,7 @@ interface LiftRow {
   grade: string | null;
   total_reps: number | null;
   hold_s: number | null;
+  video_deleted?: boolean;
 }
 
 interface Props {
@@ -120,6 +122,7 @@ const LiftHistoryList: React.FC<Props> = ({ userId }) => {
                 <span className="text-muted-foreground font-normal"> · {row.weight}kg</span>
               )}
             </span>
+            {row.video_deleted && <VideoDeletedNotice variant="inline" />}
             <Payoff row={row} />
             <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
           </Link>

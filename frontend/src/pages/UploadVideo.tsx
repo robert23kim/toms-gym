@@ -12,6 +12,8 @@ import { useUploadGuard } from "../lib/useUploadGuard";
 import { triggerLiftingAnalysis } from "../lib/api";
 import { getEmail, getUserId, remember } from "../lib/identity";
 import { AUTO_HELPER, AUTO_LIFT_TYPE, autoLiftTypeEnabled, offersAutomatic } from "../lib/autoLiftType";
+import { getDeleteAfterAnalysis, setDeleteAfterAnalysis } from "../lib/videoRetention";
+import { DeleteAfterAnalysisCheckbox } from "../components/VideoRetention";
 
 interface UserProfile {
   best_lifts: {
@@ -44,6 +46,7 @@ const UploadVideo: React.FC = () => {
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [email, setEmail] = useState<string>(() => getEmail() ?? "");
   const [autoOffered, setAutoOffered] = useState(false);
+  const [deleteAfter, setDeleteAfter] = useState<boolean>(getDeleteAfterAnalysis);
   const pickedRef = useRef(false);
 
   useEffect(() => {
@@ -168,6 +171,7 @@ const UploadVideo: React.FC = () => {
           lift_type: liftType,
           weight: weightValue.toString(),
           ...(userId ? { user_id: userId } : { email }),
+          delete_video_after_analysis: deleteAfter,
         },
         (pct) => setUploadProgress(pct)
       );
@@ -338,6 +342,16 @@ const UploadVideo: React.FC = () => {
                     />
                   </div>
                 )}
+
+                <DeleteAfterAnalysisCheckbox
+                  id="upload-delete-after-analysis"
+                  checked={deleteAfter}
+                  disabled={isUploading}
+                  onChange={(checked) => {
+                    setDeleteAfter(checked);
+                    setDeleteAfterAnalysis(checked);
+                  }}
+                />
 
                 <div>
                   <label className="block text-sm font-medium mb-2">Video</label>

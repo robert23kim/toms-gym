@@ -14,6 +14,7 @@ import { cleanRepCount, isQualityScoredLift } from "../lib/cleanReps";
 import { getUserId } from "../lib/identity";
 import LiftTypeLine from "../components/challenge/LiftTypeLine";
 import { autoLiftTypeEnabled, isAutoLiftType, offersAutomatic, pickLiftTypeFields, type LiftTypeFields } from "../lib/autoLiftType";
+import { VideoDeletedNotice, VideoDeletePendingNotice } from "../components/VideoRetention";
 
 // T8 — Post-upload status page. Survives reload via its URL (attemptId is in the
 // path) and polls the existing per-attempt result endpoints. Covers LIFTING and
@@ -38,6 +39,8 @@ interface StatusResult extends LiftTypeFields {
   } | null;
   // Lifting
   annotated_video_url?: string | null;
+  video_deleted?: boolean;
+  delete_video_after_analysis?: boolean;
   // Bowling
   debug_video_url?: string | null;
   trajectory_png_url?: string | null;
@@ -175,7 +178,7 @@ const AnalysisStatus: React.FC<AnalysisStatusProps> = ({ kind }) => {
   };
   const uncounted = kind === "lifting" && status === "completed" && isAutoLiftType(liftLine.liftType);
   const renderLiftLine = (prominent = false) =>
-    kind === "lifting" && liftLine.present && attemptId && !!board && offersAutomatic(autoEnabled, candidates, board.metric) ? (
+    kind === "lifting" && liftLine.present && attemptId && !result?.video_deleted && !!board && offersAutomatic(autoEnabled, candidates, board.metric) ? (
       <LiftTypeLine
         attemptId={attemptId}
         viewerId={userId}
@@ -319,7 +322,7 @@ const AnalysisStatus: React.FC<AnalysisStatusProps> = ({ kind }) => {
                     <>
                       <h1 className="text-2xl font-bold mb-2">Which lift was this?</h1>
                       <p className="text-muted-foreground mb-6">
-                        {viewerOwns
+                        {viewerOwns && !result?.video_deleted
                           ? "We couldn't tell from the video. Pick one and we'll count it."
                           : "We couldn't tell from the video, so it isn't counted yet."}
                       </p>
@@ -334,6 +337,12 @@ const AnalysisStatus: React.FC<AnalysisStatusProps> = ({ kind }) => {
                       </p>
                       {renderLiftLine() && <div className="-mt-4 mb-6">{renderLiftLine()}</div>}
                     </>
+                  )}
+                  {kind === "lifting" && result?.video_deleted && (
+                    <VideoDeletedNotice className="py-6 mb-6" />
+                  )}
+                  {kind === "lifting" && result?.delete_video_after_analysis && !result.video_deleted && (
+                    <VideoDeletePendingNotice awaitingLiftType={!!result.needs_lift_type} className="mb-6" />
                   )}
                   <div className="flex flex-col gap-3">
                     {config.resultPath(attemptId ?? "", result) ? (
@@ -380,6 +389,12 @@ const AnalysisStatus: React.FC<AnalysisStatusProps> = ({ kind }) => {
                     This usually takes about 2 minutes. Longer videos (like planks)
                     can take up to 10 minutes.
                   </p>
+
+                  {kind === "lifting" && result?.delete_video_after_analysis && !result.video_deleted && (
+                    <p data-testid="video-delete-pending" className="text-sm text-muted-foreground mb-6">
+                      Your video will be deleted when analysis finishes. Only your score is kept, and we'll email you when the video is gone.
+                    </p>
+                  )}
 
                   {board && (
                     <p className="text-sm text-muted-foreground mb-6">
