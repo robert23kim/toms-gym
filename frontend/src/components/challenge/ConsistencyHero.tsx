@@ -220,7 +220,7 @@ const STATUS_LABEL: Record<Exclude<UploadStatus, "counted">, string> = {
 
 const ACTION_LABEL: Record<Exclude<UploadAction, null>, string> = { retry: "Retry", reanalyse: "Re-analyse" };
 
-type RefreshState = "idle" | "loading" | "done";
+type RefreshState = "idle" | "loading" | "done" | "failed";
 
 const Uploads: React.FC<{
   uploads: ClubUpload[];
@@ -237,8 +237,9 @@ const Uploads: React.FC<{
     setRefresh("loading");
     try {
       await onRefresh();
-    } finally {
       setRefresh("done");
+    } catch {
+      setRefresh("failed");
     }
   };
   const runAction = async (id: string, action: Exclude<UploadAction, null>) => {
@@ -276,7 +277,13 @@ const Uploads: React.FC<{
                 aria-busy={refresh === "loading"}
                 className="min-h-[44px] min-w-[44px] rounded-lg px-3 text-[13px] font-semibold text-[#9fc2ff] hover:bg-white/5 disabled:opacity-60"
               >
-                {refresh === "loading" ? "Refreshing…" : refresh === "done" ? "Updated · Refresh" : "Refresh"}
+                {refresh === "loading"
+                  ? "Refreshing…"
+                  : refresh === "done"
+                    ? "Updated · Refresh"
+                    : refresh === "failed"
+                      ? "Couldn't refresh · Try again"
+                      : "Refresh"}
               </button>
             </div>
           )}

@@ -390,7 +390,9 @@ export async function getChallengeLeaderboard(id: string): Promise<ChallengeLead
   return response.data;
 }
 
-export async function triggerLiftingAnalysis(attemptId: string): Promise<{ lifting_result_id: string; status: string }> {
+export const ANALYSIS_IN_PROGRESS = "Analysis already in progress";
+
+export async function triggerLiftingAnalysis(attemptId: string): Promise<{ lifting_result_id: string; status: string; message?: string }> {
   const response = await axios.post(`${API_URL}/lifting/analyze/${attemptId}`);
   return response.data;
 }

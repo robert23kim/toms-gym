@@ -5,7 +5,7 @@ import { ArrowLeft, CheckCircle2, Loader2, Mail, XCircle } from "lucide-react";
 import axios from "axios";
 import Layout from "../components/Layout";
 import { API_URL } from "../config";
-import { getChallengeLeaderboard, triggerLiftingAnalysis } from "../lib/api";
+import { ANALYSIS_IN_PROGRESS, getChallengeLeaderboard, triggerLiftingAnalysis } from "../lib/api";
 import { httpStatusOf, isOlderThan, STUCK_AFTER_MS } from "../lib/resultFetch";
 import type { ChallengeLeaderboard } from "../lib/types";
 import { deriveStanding, personalBest, attemptScore, metricForLift, formatWithUnit } from "../lib/standing";
@@ -206,6 +206,10 @@ const AnalysisStatus: React.FC<AnalysisStatusProps> = ({ kind }) => {
     setReanalyseError(null);
     try {
       const res = await triggerLiftingAnalysis(attemptId);
+      if (res.message === ANALYSIS_IN_PROGRESS) {
+        setReanalyseError("The server is still working on this video. Check back in a few minutes.");
+        return;
+      }
       const at = new Date().toISOString();
       setResult((r) => ({ ...(r ?? {}), processing_status: res.status === "processing" ? "processing" : "queued", report: null, updated_at: res.status === "queued" ? at : r?.updated_at ?? at }));
       setFailure(null);

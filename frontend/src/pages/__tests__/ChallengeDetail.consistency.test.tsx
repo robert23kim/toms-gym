@@ -523,11 +523,40 @@ describe("ChallengeDetail on a 100 Club board", () => {
       (api.getLiftingResult as jest.Mock).mockClear();
       fireEvent.click(within(list).getByTestId("consistency-uploads-refresh"));
       expect(within(list).getByTestId("consistency-uploads-refresh")).toHaveTextContent("Refreshing…");
-      await waitFor(() => expect(within(list).getByTestId("consistency-uploads-refresh")).toHaveTextContent("Updated"), { timeout: 5000 });
+      await waitFor(() => expect(within(list).getByTestId("consistency-uploads-refresh")).toHaveTextContent("Couldn't refresh"), { timeout: 5000 });
       expect(within(list).getByTestId("consistency-upload-w3-situp")).toHaveTextContent("+2");
       expect(within(list).getByTestId("consistency-upload-w3-plank")).toHaveTextContent("+8");
       expect((api.getChallengeLeaderboard as jest.Mock).mock.calls.length).toBeGreaterThan(leaderboardCalls);
       expect((api.getLiftingResult as jest.Mock).mock.calls.filter(([a]) => a === "w3-plank")).toHaveLength(3);
+      (api.getLiftingResult as jest.Mock).mockImplementation(async () => situpDone);
+      fireEvent.click(within(list).getByTestId("consistency-uploads-refresh"));
+      await waitFor(() => expect(within(list).getByTestId("consistency-uploads-refresh")).toHaveTextContent("Updated"));
+    }, 15000);
+
+    it("Refresh says it couldn't refresh when the lifts list fails, not Updated", async () => {
+      (api.getLiftingResult as jest.Mock).mockResolvedValue(situpDone);
+      setup(consistencyLeaderboard, "a1", competition, [lift("w3-situp", "2026-11-17T18:24:00+00:00", "Situp")]);
+      const list = await openList();
+      await waitFor(() => expect(within(list).getByTestId("consistency-upload-w3-situp")).toHaveTextContent("+2"));
+      const ok = mockGet.getMockImplementation()!;
+      mockGet.mockImplementation((url: string) =>
+        url.endsWith(`/competitions/${ID}/lifts`) ? Promise.reject(http(500)) : ok(url),
+      );
+      fireEvent.click(within(list).getByTestId("consistency-uploads-refresh"));
+      await waitFor(() => expect(within(list).getByTestId("consistency-uploads-refresh")).toHaveTextContent("Couldn't refresh"));
+      expect(within(list).getByTestId("consistency-uploads-refresh")).not.toHaveTextContent("Updated");
+      expect(within(list).getByTestId("consistency-upload-w3-situp")).toHaveTextContent("+2");
+    });
+
+    it("does not claim a re-analyse when the server says the job is still in progress", async () => {
+      (api.getLiftingResult as jest.Mock).mockResolvedValue({ processing_status: "queued", updated_at: "2026-11-17T18:30:00+00:00" });
+      (api.triggerLiftingAnalysis as jest.Mock).mockResolvedValue({ lifting_result_id: "r1", status: "queued", message: "Analysis already in progress" });
+      setup(consistencyLeaderboard, "a1", competition, [lift("w3-situp", "2026-11-17T18:24:00+00:00", "Situp")]);
+      const list = await openList();
+      await waitFor(() => expect(within(list).getByTestId("consistency-upload-w3-situp")).toHaveTextContent("stuck"));
+      fireEvent.click(within(list).getByTestId("consistency-upload-action-w3-situp"));
+      await waitFor(() => expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ title: "Still analysing" })));
+      expect(within(list).getByTestId("consistency-upload-w3-situp")).toHaveTextContent("stuck");
     });
 
     it("re-pulls rows that are not settled when the app comes back to the foreground", async () => {

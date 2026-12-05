@@ -320,6 +320,16 @@ describe("AnalysisStatus", () => {
       expect(await screen.findByRole("alert")).toHaveTextContent("deleted after analysis");
     });
 
+    it("does not claim a re-analyse when the server says the job is still in progress", async () => {
+      (axios.get as jest.Mock).mockResolvedValue({ data: { processing_status: "queued", updated_at: "2026-01-30T12:00:00+00:00" } });
+      (axios.post as jest.Mock).mockResolvedValue({ data: { lifting_result_id: "r1", status: "queued", message: "Analysis already in progress" } });
+      renderAt("lifting", "a7");
+      expect(await screen.findByText("This analysis looks stuck")).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId("status-reanalyse"));
+      expect(await screen.findByRole("alert")).toHaveTextContent("still working");
+      expect(screen.getByText("This analysis looks stuck")).toBeInTheDocument();
+    });
+
     it("never offers re-analyse for bowling", async () => {
       (axios.get as jest.Mock).mockResolvedValue({ data: { processing_status: "processing", updated_at: "2026-01-30T12:00:00+00:00" } });
       renderAt("bowling", "b1");

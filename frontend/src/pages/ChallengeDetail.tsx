@@ -7,7 +7,7 @@ import axios from "axios";
 import { Challenge, ChallengeLeaderboard, ChallengeLeaderboardRow, LiftingResult } from "../lib/types";
 import Layout from "../components/Layout";
 import { API_URL } from "../config";
-import { getChallengeLeaderboard, getLiftingResult, triggerLiftingAnalysis, fetchChampions, getModeFromMetadata } from "../lib/api";
+import { ANALYSIS_IN_PROGRESS, getChallengeLeaderboard, getLiftingResult, triggerLiftingAnalysis, fetchChampions, getModeFromMetadata } from "../lib/api";
 // VideoGallery replaced by inline unified lift feed
 import { useToast } from "../components/ui/use-toast";
 import { ToastAction } from "../components/ui/toast";
@@ -148,9 +148,12 @@ const ChallengeDetail: React.FC = () => {
   // not keep the tab polling forever).
   const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const unmountedRef = useRef(false);
-  useEffect(() => () => {
-    unmountedRef.current = true;
-    if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
+  useEffect(() => {
+    unmountedRef.current = false;
+    return () => {
+      unmountedRef.current = true;
+      if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
+    };
   }, []);
 
   // Poll a triggered analysis with backoff (3s → 10s, capped at 10 min).
@@ -357,19 +360,22 @@ const ChallengeDetail: React.FC = () => {
 
   // Only the viewer's own results are read on this page; fetch those, a few at a time.
   const syncResults = async (videos: VideoData[], viewer: string | null, force: string[] = []) => {
-    if (!viewer) return;
+    if (!viewer) return {};
     const ids = videos
       .filter((v) => String(v.user_id) === String(viewer))
       .sort((a, b) => (instantMs(b.created_at) ?? 0) - (instantMs(a.created_at) ?? 0))
       .map((v) => v.attempt_id)
       .filter((attemptId) => force.includes(attemptId) || !isSettled(outcomesRef.current[attemptId]));
-    if (ids.length === 0) return;
+    if (ids.length === 0) return {};
     const got = await fetchResults(ids, getLiftingResult);
     setResultOutcomes((prev) => mergeOutcomes(prev, got));
+    return got;
   };
 
   // Function to fetch videos - can be called to refresh after deletion
-  const fetchVideos = async ({ viewer = readStoredUserId(), force = [] }: { viewer?: string | null; force?: string[] } = {}) => {
+  const fetchVideos = async (
+    { viewer = readStoredUserId(), force = [] }: { viewer?: string | null; force?: string[] } = {},
+  ): Promise<Record<string, ResultOutcome> | null> => {
     try {
       const liftsResponse = await axios.get(`${COMPETITIONS_API_URL}/competitions/${id}/lifts`);
       const liftsDataBackend = liftsResponse.data.lifts || [];
@@ -392,9 +398,10 @@ const ChallengeDetail: React.FC = () => {
         }));
 
       setVideoData(processedVideoData);
-      await syncResults(processedVideoData, viewer, force);
+      return await syncResults(processedVideoData, viewer, force);
     } catch (err) {
       console.error("Error fetching videos:", err);
+      return null;
     }
   };
 
@@ -405,11 +412,13 @@ const ChallengeDetail: React.FC = () => {
       const data = await getChallengeLeaderboard(id || "");
       setLeaderboard(data);
       setLeaderboardError(null);
+      return true;
     } catch (err: any) {
       console.error("Error fetching leaderboard:", err);
       setLeaderboardError(
         err.response?.data?.error || err.message || "Failed to load the leaderboard"
       );
+      return false;
     }
   };
 
@@ -719,7 +728,11 @@ const ChallengeDetail: React.FC = () => {
   }, [attempts, resultOutcomes, deletedIds, leaderboard, viewerId, id]);
 
   const refreshUploads = async () => {
-    await Promise.all([fetchLeaderboard(), fetchVideos({ viewer: viewerId, force: clubUploads.map((u) => u.id) })]);
+    const [boardOk, got] = await Promise.all([
+      fetchLeaderboard(),
+      fetchVideos({ viewer: viewerId, force: clubUploads.map((u) => u.id) }),
+    ]);
+    if (!boardOk || !got || Object.values(got).some((o) => o.state === "error")) throw new Error("Refresh incomplete");
   };
 
   const handleUploadAction = async (attemptId: string, action: "retry" | "reanalyse") => {
@@ -730,7 +743,7 @@ const ChallengeDetail: React.FC = () => {
     }
     try {
       const res = await triggerLiftingAnalysis(attemptId);
-      if (res?.status !== "queued") {
+      if (res?.status !== "queued" || res.message === ANALYSIS_IN_PROGRESS) {
         toast({ title: "Still analysing", description: "The server is still working on this video. Check back in a few minutes.", duration: 5000 });
         return;
       }
