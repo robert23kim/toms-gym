@@ -118,8 +118,8 @@ describe("ChallengeDetail capture form: delete-after-analysis option", () => {
     expect(await record(f.camera)).toMatchObject({ delete_video_after_analysis: true });
   });
 
-  it("keeps a deleted lift in the feed so its result (metrics) is still fetched", async () => {
-    setup({}, [
+  it("keeps the viewer's deleted lift in the feed so its result (metrics) is still fetched", async () => {
+    setup({ userId: "u-1" }, [
       { id: "gone-1", participant_id: "u-1", lift_type: "Plank", weight: 0, status: "completed", video_url: null, video_deleted: true },
       { id: "never-1", participant_id: "u-1", lift_type: "Plank", weight: 0, status: "completed", video_url: null },
     ]);

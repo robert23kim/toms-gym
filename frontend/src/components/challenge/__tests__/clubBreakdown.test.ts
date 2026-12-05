@@ -1,5 +1,8 @@
+import type { LiftingResult } from "../../../lib/types";
+import type { ResultOutcome } from "../../../lib/resultFetch";
 import {
   groupUploadsByDay,
+  uploadStatus,
   pointsReceipt,
   ringSegments,
   timeLabel,
@@ -94,7 +97,8 @@ describe("uploads by day", () => {
     at,
     lifts: 10,
     seconds: null,
-    failed: false,
+    status: "counted",
+    action: null,
     href: `/v/${id}`,
     ...over,
   });
@@ -116,5 +120,42 @@ describe("uploads by day", () => {
   it("formats the upload time in the challenge's zone", () => {
     expect(timeLabel("2026-11-06T18:24:09+00:00", "America/New_York")).toBe("1:24 pm");
     expect(timeLabel("2026-11-06T18:24:09", "America/New_York")).toBe("1:24 pm");
+  });
+});
+
+describe("uploadStatus", () => {
+  const NOW = Date.parse("2026-12-05T15:00:00Z");
+  const opts = { at: "2026-12-04T15:27:43+00:00", liftType: "Situp", videoDeleted: false, now: NOW };
+  const ok = (over: Partial<LiftingResult>): ResultOutcome => ({
+    state: "ok",
+    result: { id: "r", attempt_id: "a", processing_status: "completed", ...over },
+  });
+
+  it("never says analysing for a failed or missing fetch", () => {
+    expect(uploadStatus({ state: "error" }, null, opts)).toEqual({ status: "error", action: "retry" });
+    expect(uploadStatus({ state: "missing" }, null, opts)).toEqual({ status: "missing", action: "reanalyse" });
+    expect(uploadStatus({ state: "missing" }, null, { ...opts, at: "2026-12-05T14:50:00Z" })).toEqual({ status: "missing", action: null });
+    expect(uploadStatus(undefined, null, opts)).toEqual({ status: "loading", action: null });
+  });
+
+  it("says analysing only for a recent queued/processing result, then stuck with re-analyse", () => {
+    expect(uploadStatus(ok({ processing_status: "processing", updated_at: "2026-12-05T14:40:00+00:00" }), null, opts))
+      .toEqual({ status: "analysing", action: null });
+    expect(uploadStatus(ok({ processing_status: "queued", updated_at: "2026-12-05T14:30:00+00:00" }), null, opts))
+      .toEqual({ status: "stuck", action: "reanalyse" });
+    expect(uploadStatus(ok({ processing_status: "queued" }), null, opts)).toEqual({ status: "stuck", action: "reanalyse" });
+  });
+
+  it("offers no re-analyse on a deleted video or a bowling row", () => {
+    expect(uploadStatus(ok({ processing_status: "failed" }), null, opts)).toEqual({ status: "failed", action: "reanalyse" });
+    expect(uploadStatus(ok({ processing_status: "failed" }), null, { ...opts, videoDeleted: true })).toEqual({ status: "failed", action: null });
+    expect(uploadStatus({ state: "missing" }, null, { ...opts, liftType: "Bowling" })).toEqual({ status: "missing", action: null });
+  });
+
+  it("gives a completed row without lifts a terminal label", () => {
+    expect(uploadStatus(ok({ report: { lift_type: "auto" } as LiftingResult["report"] }), null, opts).status).toBe("pick-lift");
+    expect(uploadStatus(ok({ needs_lift_type: true }), null, opts).status).toBe("pick-lift");
+    expect(uploadStatus(ok({}), null, opts).status).toBe("uncounted");
+    expect(uploadStatus(ok({}), 12, opts)).toEqual({ status: "counted", action: null });
   });
 });

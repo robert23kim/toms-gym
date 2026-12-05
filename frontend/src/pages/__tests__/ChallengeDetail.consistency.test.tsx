@@ -435,7 +435,7 @@ describe("ChallengeDetail on a 100 Club board", () => {
         return { processing_status: "completed", report: { lift_type: "Situp", total_reps: 4, rep_metrics: [{ form_score: 90 }, { form_score: 80 }, { form_score: 40 }, { form_score: 30 }] } };
       if (attemptId === "w3-plank") return { processing_status: "completed", report: { lift_type: "Plank", total_in_plank_s: 82.79 } };
       if (attemptId === "w2-old") return { processing_status: "completed", report: { lift_type: "Pushup", total_reps: 30 } };
-      return { processing_status: "processing" };
+      return { processing_status: "processing", updated_at: new Date().toISOString() };
     });
     setup(consistencyLeaderboard, "a1", competition, lifts);
     const toggle = await screen.findByTestId("consistency-uploads-toggle");
@@ -451,5 +451,128 @@ describe("ChallengeDetail on a 100 Club board", () => {
       "href",
       `/challenges/${ID}/participants/a1/video/w3-situp`,
     );
+  });
+
+  describe("when result fetches fail", () => {
+    const lift = (id: string, created_at: string, lift_type: string, participant_id = "a1"): LiftRow => ({
+      id, participant_id, lift_type, created_at, video_url: `https://storage.example/${id}.mp4`, status: "completed",
+    });
+    const http = (status: number) => Object.assign(new Error(`HTTP ${status}`), { response: { status } });
+    const situpDone = { processing_status: "completed", report: { lift_type: "Situp", total_reps: 2, rep_metrics: [{ form_score: 90 }, { form_score: 90 }] } };
+    const openList = async () => {
+      fireEvent.click(await screen.findByTestId("consistency-uploads-toggle"));
+      return screen.findByTestId("consistency-uploads");
+    };
+
+    it("says couldn't load with a retry instead of analysing, and the retry brings the result back", async () => {
+      let down = true;
+      (api.getLiftingResult as jest.Mock).mockImplementation(async (attemptId: string) => {
+        if (attemptId === "w3-situp" && down) throw http(500);
+        return situpDone;
+      });
+      setup(consistencyLeaderboard, "a1", competition, [lift("w3-situp", "2026-11-17T18:24:00+00:00", "Situp")]);
+      const list = await openList();
+      const row = within(list).getByTestId("consistency-upload-w3-situp");
+      await waitFor(() => expect(row).toHaveTextContent("couldn't load"), { timeout: 5000 });
+      expect(row).not.toHaveTextContent(/analysing/);
+      expect((api.getLiftingResult as jest.Mock).mock.calls.filter(([a]) => a === "w3-situp")).toHaveLength(3);
+      down = false;
+      fireEvent.click(within(list).getByTestId("consistency-upload-action-w3-situp"));
+      await waitFor(() => expect(within(list).getByTestId("consistency-upload-w3-situp")).toHaveTextContent("+2"));
+    });
+
+    it("fetches only the viewer's results, at most four at a time", async () => {
+      let inFlight = 0;
+      let peak = 0;
+      (api.getLiftingResult as jest.Mock).mockImplementation(async () => {
+        inFlight++;
+        peak = Math.max(peak, inFlight);
+        await new Promise((r) => setTimeout(r, 5));
+        inFlight--;
+        return situpDone;
+      });
+      const mine = Array.from({ length: 10 }, (_, i) => lift(`m${i}`, `2026-11-17T1${i}:00:00+00:00`, "Situp"));
+      const others = Array.from({ length: 20 }, (_, i) => lift(`o${i}`, "2026-11-17T12:00:00+00:00", "Situp", "b1"));
+      setup(consistencyLeaderboard, "a1", competition, [...mine, ...others]);
+      await waitFor(() => expect(api.getLiftingResult).toHaveBeenCalledTimes(10));
+      const asked = (api.getLiftingResult as jest.Mock).mock.calls.map(([a]) => a);
+      expect(asked.every((a: string) => a.startsWith("m"))).toBe(true);
+      expect(peak).toBeLessThanOrEqual(4);
+    });
+
+    it("Refresh re-pulls this week's rows and keeps a good result when a re-pull fails", async () => {
+      let call = 0;
+      (api.getLiftingResult as jest.Mock).mockImplementation(async (attemptId: string) => {
+        call++;
+        if (attemptId === "w3-plank") return { processing_status: "completed", report: { lift_type: "Plank", total_in_plank_s: 82.79 } };
+        if (call <= 4) throw http(500);
+        return situpDone;
+      });
+      setup(consistencyLeaderboard, "a1", competition, [
+        lift("w3-situp", "2026-11-17T18:24:00+00:00", "Situp"),
+        lift("w3-plank", "2026-11-16T12:21:00+00:00", "Plank"),
+      ]);
+      const list = await openList();
+      await waitFor(() => expect(within(list).getByTestId("consistency-upload-w3-situp")).toHaveTextContent("couldn't load"), { timeout: 5000 });
+      expect(within(list).getByTestId("consistency-upload-w3-plank")).toHaveTextContent("+8");
+      (api.getLiftingResult as jest.Mock).mockImplementation(async (attemptId: string) => {
+        if (attemptId === "w3-plank") throw http(500);
+        return situpDone;
+      });
+      const leaderboardCalls = (api.getChallengeLeaderboard as jest.Mock).mock.calls.length;
+      (api.getLiftingResult as jest.Mock).mockClear();
+      fireEvent.click(within(list).getByTestId("consistency-uploads-refresh"));
+      expect(within(list).getByTestId("consistency-uploads-refresh")).toHaveTextContent("Refreshing…");
+      await waitFor(() => expect(within(list).getByTestId("consistency-uploads-refresh")).toHaveTextContent("Updated"), { timeout: 5000 });
+      expect(within(list).getByTestId("consistency-upload-w3-situp")).toHaveTextContent("+2");
+      expect(within(list).getByTestId("consistency-upload-w3-plank")).toHaveTextContent("+8");
+      expect((api.getChallengeLeaderboard as jest.Mock).mock.calls.length).toBeGreaterThan(leaderboardCalls);
+      expect((api.getLiftingResult as jest.Mock).mock.calls.filter(([a]) => a === "w3-plank")).toHaveLength(3);
+    });
+
+    it("re-pulls rows that are not settled when the app comes back to the foreground", async () => {
+      let down = true;
+      (api.getLiftingResult as jest.Mock).mockImplementation(async (attemptId: string) => {
+        if (attemptId === "w3-situp" && down) throw http(503);
+        return { processing_status: "completed", report: { lift_type: "Plank", total_in_plank_s: 82.79 } };
+      });
+      setup(consistencyLeaderboard, "a1", competition, [
+        lift("w3-situp", "2026-11-17T18:24:00+00:00", "Situp"),
+        lift("w3-plank", "2026-11-16T12:21:00+00:00", "Plank"),
+      ]);
+      const list = await openList();
+      await waitFor(() => expect(within(list).getByTestId("consistency-upload-w3-situp")).toHaveTextContent("couldn't load"), { timeout: 5000 });
+      down = false;
+      (api.getLiftingResult as jest.Mock).mockClear();
+      (api.getLiftingResult as jest.Mock).mockImplementation(async () => situpDone);
+      act(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      await waitFor(() => expect(within(list).getByTestId("consistency-upload-w3-situp")).toHaveTextContent("+2"));
+      expect((api.getLiftingResult as jest.Mock).mock.calls.map(([a]) => a)).toEqual(["w3-situp"]);
+    });
+
+    it("offers re-analyse on a stuck row and handles a deleted video", async () => {
+      (api.getLiftingResult as jest.Mock).mockResolvedValue({ processing_status: "processing", updated_at: "2026-11-17T18:30:00+00:00" });
+      (api.triggerLiftingAnalysis as jest.Mock).mockRejectedValue(http(409));
+      setup(consistencyLeaderboard, "a1", competition, [lift("w3-situp", "2026-11-17T18:24:00+00:00", "Situp")]);
+      const list = await openList();
+      await waitFor(() => expect(within(list).getByTestId("consistency-upload-w3-situp")).toHaveTextContent("stuck"));
+      fireEvent.click(within(list).getByTestId("consistency-upload-action-w3-situp"));
+      await waitFor(() => expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ title: "Video was deleted" })));
+      expect(api.triggerLiftingAnalysis).toHaveBeenCalledWith("w3-situp");
+      expect(within(list).queryByTestId("consistency-upload-action-w3-situp")).toBeNull();
+    });
+
+    it("re-analyse of a stuck row requeues it and reads analysing again", async () => {
+      (api.getLiftingResult as jest.Mock).mockResolvedValue({ processing_status: "processing", updated_at: "2026-11-17T18:30:00+00:00" });
+      (api.triggerLiftingAnalysis as jest.Mock).mockResolvedValue({ lifting_result_id: "r1", status: "queued" });
+      setup(consistencyLeaderboard, "a1", competition, [lift("w3-situp", "2026-11-17T18:24:00+00:00", "Situp")]);
+      const list = await openList();
+      await waitFor(() => expect(within(list).getByTestId("consistency-upload-w3-situp")).toHaveTextContent("stuck"));
+      fireEvent.click(within(list).getByTestId("consistency-upload-action-w3-situp"));
+      await waitFor(() => expect(within(list).getByTestId("consistency-upload-w3-situp")).toHaveTextContent("analysing"));
+      expect(within(list).queryByTestId("consistency-upload-action-w3-situp")).toBeNull();
+    });
   });
 });

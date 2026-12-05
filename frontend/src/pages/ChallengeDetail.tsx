@@ -23,7 +23,8 @@ import YouRow from "../components/challenge/YouRow";
 import AttemptHistory from "../components/challenge/AttemptHistory";
 import ConsistencyHero, { finalDayLabel } from "../components/challenge/ConsistencyHero";
 import { attemptLifts, attemptWeek, type ConsistencyReport } from "../components/challenge/ConsistencyResult";
-import type { ClubUpload } from "../components/challenge/clubBreakdown";
+import { uploadStatus, type ClubUpload } from "../components/challenge/clubBreakdown";
+import { fetchResults, httpStatusOf, instantMs, isSettled, mergeOutcomes, type ResultOutcome } from "../lib/resultFetch";
 import ConsistencyWeekTable from "../components/challenge/ConsistencyWeekTable";
 import { hasWeeks, tieLine } from "../components/challenge/ConsistencyMeta";
 import MomentumLine from "../components/challenge/MomentumLine";
@@ -49,6 +50,7 @@ interface Attempt {
   weight: number;
   status: string;
   video_url: string | null;
+  video_deleted?: boolean;
   timestamp?: string;
   created_at?: string;
 }
@@ -81,6 +83,7 @@ function isBodyweightLift(liftType: string): boolean {
 }
 
 const readStoredUserId = getUserId;
+const VISIBLE_REFRESH_GAP_MS = 5000;
 
 const ChallengeDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -99,7 +102,15 @@ const ChallengeDetail: React.FC = () => {
   const [showUpload, setShowUpload] = useState(false);
   const [autoOffered, setAutoOffered] = useState(false);
   const uploadRef = useRef<HTMLDivElement>(null);
-  const [liftingResults, setLiftingResults] = useState<Record<string, LiftingResult>>({});
+  const [resultOutcomes, setResultOutcomes] = useState<Record<string, ResultOutcome>>({});
+  const outcomesRef = useRef(resultOutcomes);
+  outcomesRef.current = resultOutcomes;
+  const liftingResults = useMemo(() => {
+    const ok: Record<string, LiftingResult> = {};
+    for (const [attemptId, o] of Object.entries(resultOutcomes)) if (o.state === "ok") ok[attemptId] = o.result;
+    return ok;
+  }, [resultOutcomes]);
+  const [deletedIds, setDeletedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [leaderboard, setLeaderboard] = useState<ChallengeLeaderboard | null>(null);
   const [leaderboardError, setLeaderboardError] = useState<string | null>(null);
   const [viewerId, setViewerId] = useState<string | null>(readStoredUserId);
@@ -136,7 +147,9 @@ const ChallengeDetail: React.FC = () => {
   // Analysis poll timer — a ref so unmount can cancel it (a dead analysis must
   // not keep the tab polling forever).
   const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const unmountedRef = useRef(false);
   useEffect(() => () => {
+    unmountedRef.current = true;
     if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
   }, []);
 
@@ -147,6 +160,7 @@ const ChallengeDetail: React.FC = () => {
     const startedAt = Date.now();
     let delay = 3000;
     const tick = async () => {
+      if (unmountedRef.current) return;
       if (Date.now() - startedAt > 10 * 60 * 1000) {
         toast({
           title: "Analysis still running",
@@ -158,7 +172,7 @@ const ChallengeDetail: React.FC = () => {
       try {
         const result = await getLiftingResult(attemptId);
         if (result.processing_status === 'completed' || result.processing_status === 'failed') {
-          setLiftingResults(prev => ({ ...prev, [attemptId]: result }));
+          setResultOutcomes(prev => ({ ...prev, [attemptId]: { state: "ok", result } }));
           fetchLeaderboard();
           const isPlank = result.report?.lift_type === 'plank';
           if (isAutoLiftType(result.report?.lift_type)) {
@@ -318,7 +332,7 @@ const ChallengeDetail: React.FC = () => {
         setShowUpload(false);
 
         // Refresh videos + leaderboard to show the new upload
-        await fetchVideos();
+        await fetchVideos({ viewer: otherProfile ? storedId : adoptedId ?? storedId });
         fetchLeaderboard();
 
         // Update hasJoined status
@@ -341,26 +355,21 @@ const ChallengeDetail: React.FC = () => {
     }
   };
 
-  // Fetch lifting analysis results for all videos. Every status is kept —
-  // in-flight (queued/processing) results drive the "still processing" banner
-  // so a fresh upload doesn't look like it vanished from the leaderboard.
-  const fetchLiftingResults = async (videos: VideoData[]) => {
-    const results: Record<string, LiftingResult> = {};
-    await Promise.all(
-      videos.map(async (v) => {
-        try {
-          const result = await getLiftingResult(v.attempt_id);
-          if (result) {
-            results[v.attempt_id] = result;
-          }
-        } catch { /* no result yet */ }
-      })
-    );
-    setLiftingResults(results);
+  // Only the viewer's own results are read on this page; fetch those, a few at a time.
+  const syncResults = async (videos: VideoData[], viewer: string | null, force: string[] = []) => {
+    if (!viewer) return;
+    const ids = videos
+      .filter((v) => String(v.user_id) === String(viewer))
+      .sort((a, b) => (instantMs(b.created_at) ?? 0) - (instantMs(a.created_at) ?? 0))
+      .map((v) => v.attempt_id)
+      .filter((attemptId) => force.includes(attemptId) || !isSettled(outcomesRef.current[attemptId]));
+    if (ids.length === 0) return;
+    const got = await fetchResults(ids, getLiftingResult);
+    setResultOutcomes((prev) => mergeOutcomes(prev, got));
   };
 
   // Function to fetch videos - can be called to refresh after deletion
-  const fetchVideos = async () => {
+  const fetchVideos = async ({ viewer = readStoredUserId(), force = [] }: { viewer?: string | null; force?: string[] } = {}) => {
     try {
       const liftsResponse = await axios.get(`${COMPETITIONS_API_URL}/competitions/${id}/lifts`);
       const liftsDataBackend = liftsResponse.data.lifts || [];
@@ -383,8 +392,7 @@ const ChallengeDetail: React.FC = () => {
         }));
 
       setVideoData(processedVideoData);
-      fetchLiftingResults(processedVideoData);
-      console.log("Refreshed video data:", processedVideoData);
+      await syncResults(processedVideoData, viewer, force);
     } catch (err) {
       console.error("Error fetching videos:", err);
     }
@@ -466,7 +474,7 @@ const ChallengeDetail: React.FC = () => {
           }));
 
         setVideoData(processedVideoData);
-        fetchLiftingResults(processedVideoData);
+        void syncResults(processedVideoData, userId);
 
         // Debug logging
         console.log("Processed video data:", processedVideoData);
@@ -682,23 +690,90 @@ const ChallengeDetail: React.FC = () => {
   const clubUploads = useMemo<ClubUpload[]>(() => {
     const block = leaderboard?.metric === "consistency" ? leaderboard.consistency : null;
     if (!block || block.status !== "live" || !viewerId) return [];
+    const now = Date.now();
     return attempts
       .filter((a) => String(a.participant_id) === String(viewerId) && a.created_at)
       .filter((a) => attemptWeek(a.created_at, block.rules) === block.week_index)
       .map((a) => {
-        const result = liftingResults[String(a.id)];
+        const outcome = resultOutcomes[String(a.id)];
+        const result = outcome?.state === "ok" ? outcome.result : undefined;
         const report = result?.report as ConsistencyReport | undefined;
+        const lifts = result?.processing_status === "completed" && report ? attemptLifts(report, block.rules) : null;
+        const { status, action } = uploadStatus(outcome, lifts, {
+          at: a.created_at!,
+          liftType: a.lift_type,
+          videoDeleted: !!a.video_deleted || deletedIds.has(String(a.id)),
+          now,
+        });
         return {
           id: String(a.id),
           liftType: a.lift_type,
           at: a.created_at!,
-          lifts: report ? attemptLifts(report, block.rules) : null,
+          lifts,
           seconds: report?.total_in_plank_s ?? null,
-          failed: result?.processing_status === "failed",
+          status,
+          action,
           href: `/challenges/${id}/participants/${viewerId}/video/${a.id}`,
         };
       });
-  }, [attempts, liftingResults, leaderboard, viewerId, id]);
+  }, [attempts, resultOutcomes, deletedIds, leaderboard, viewerId, id]);
+
+  const refreshUploads = async () => {
+    await Promise.all([fetchLeaderboard(), fetchVideos({ viewer: viewerId, force: clubUploads.map((u) => u.id) })]);
+  };
+
+  const handleUploadAction = async (attemptId: string, action: "retry" | "reanalyse") => {
+    if (action === "retry") {
+      const got = await fetchResults([attemptId], getLiftingResult);
+      setResultOutcomes((prev) => mergeOutcomes(prev, got));
+      return;
+    }
+    try {
+      const res = await triggerLiftingAnalysis(attemptId);
+      if (res?.status !== "queued") {
+        toast({ title: "Still analysing", description: "The server is still working on this video. Check back in a few minutes.", duration: 5000 });
+        return;
+      }
+      const at = new Date().toISOString();
+      setResultOutcomes((prev) => {
+        const o = prev[attemptId];
+        const base: LiftingResult = o?.state === "ok" ? o.result : { id: res.lifting_result_id, attempt_id: attemptId, processing_status: "queued" };
+        return { ...prev, [attemptId]: { state: "ok", result: { ...base, processing_status: "queued", report: undefined, updated_at: at } } };
+      });
+      pollAnalysis(attemptId);
+      toast({ title: "Re-analysing", description: "This row updates when the analysis finishes.", duration: 4000 });
+    } catch (err) {
+      const code = httpStatusOf(err);
+      if (code === 409) setDeletedIds((prev) => new Set(prev).add(attemptId));
+      toast({
+        title: code === 409 ? "Video was deleted" : "Couldn't start the analysis",
+        description:
+          code === 409
+            ? "This video was deleted after analysis, so it can't be analysed again."
+            : code === 400
+              ? "This upload has no video to analyse."
+              : "Try again in a moment.",
+        duration: 5000,
+      });
+    }
+  };
+
+  const softRefresh = useRef<() => void>(() => undefined);
+  softRefresh.current = () => {
+    if (uploadInFlight.current) return;
+    void fetchLeaderboard();
+    void fetchVideos({ viewer: viewerId });
+  };
+  useEffect(() => {
+    let last = 0;
+    const onVisible = () => {
+      if (document.visibilityState !== "visible" || Date.now() - last < VISIBLE_REFRESH_GAP_MS) return;
+      last = Date.now();
+      softRefresh.current();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
 
   // The video player route is keyed by attempt id, which each leaderboard row
   // now carries. Fall back to matching the row's clip URL against the fetched
@@ -891,6 +966,8 @@ const ChallengeDetail: React.FC = () => {
               liftTypes={leaderboard.lift_types}
               viewerRow={viewerBoardRow}
               uploads={clubUploads}
+              onRefreshUploads={refreshUploads}
+              onUploadAction={handleUploadAction}
             />
           )}
 
