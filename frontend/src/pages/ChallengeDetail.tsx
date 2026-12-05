@@ -24,11 +24,11 @@ import AttemptHistory from "../components/challenge/AttemptHistory";
 import ConsistencyHero, { finalDayLabel } from "../components/challenge/ConsistencyHero";
 import { attemptLifts, attemptWeek, type ConsistencyReport } from "../components/challenge/ConsistencyResult";
 import { uploadStatus, type ClubUpload } from "../components/challenge/clubBreakdown";
-import { fetchResults, httpStatusOf, instantMs, isSettled, mergeOutcomes, type ResultOutcome } from "../lib/resultFetch";
+import { createResultLoader, httpStatusOf, instantMs, isSettled, mergeOutcomes, type ResultOutcome } from "../lib/resultFetch";
 import ConsistencyWeekTable from "../components/challenge/ConsistencyWeekTable";
 import { hasWeeks, tieLine } from "../components/challenge/ConsistencyMeta";
 import MomentumLine from "../components/challenge/MomentumLine";
-import { viewerProcessingAttempts } from "../components/challenge/processing";
+import { viewerProcessingAttempts, viewerStuckAttempts } from "../components/challenge/processing";
 import StandingCard from "../components/challenge/StandingCard";
 import RankChangeBanner from "../components/challenge/RankChangeBanner";
 import { scoreColumnLabel, scoringNote } from "../components/challenge/metric";
@@ -84,6 +84,7 @@ function isBodyweightLift(liftType: string): boolean {
 
 const readStoredUserId = getUserId;
 const VISIBLE_REFRESH_GAP_MS = 5000;
+const CLOCK_TICK_MS = 60_000;
 
 const ChallengeDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -104,6 +105,7 @@ const ChallengeDetail: React.FC = () => {
   const uploadRef = useRef<HTMLDivElement>(null);
   const [resultOutcomes, setResultOutcomes] = useState<Record<string, ResultOutcome>>({});
   const outcomesRef = useRef(resultOutcomes);
+  const [loadResults] = useState(() => createResultLoader((attemptId) => getLiftingResult(attemptId)));
   outcomesRef.current = resultOutcomes;
   const liftingResults = useMemo(() => {
     const ok: Record<string, LiftingResult> = {};
@@ -111,6 +113,11 @@ const ChallengeDetail: React.FC = () => {
     return ok;
   }, [resultOutcomes]);
   const [deletedIds, setDeletedIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setClock(Date.now()), CLOCK_TICK_MS);
+    return () => clearInterval(t);
+  }, []);
   const [leaderboard, setLeaderboard] = useState<ChallengeLeaderboard | null>(null);
   const [leaderboardError, setLeaderboardError] = useState<string | null>(null);
   const [viewerId, setViewerId] = useState<string | null>(readStoredUserId);
@@ -367,7 +374,7 @@ const ChallengeDetail: React.FC = () => {
       .map((v) => v.attempt_id)
       .filter((attemptId) => force.includes(attemptId) || !isSettled(outcomesRef.current[attemptId]));
     if (ids.length === 0) return {};
-    const got = await fetchResults(ids, getLiftingResult);
+    const got = await loadResults(ids);
     setResultOutcomes((prev) => mergeOutcomes(prev, got));
     return got;
   };
@@ -699,9 +706,9 @@ const ChallengeDetail: React.FC = () => {
   const clubUploads = useMemo<ClubUpload[]>(() => {
     const block = leaderboard?.metric === "consistency" ? leaderboard.consistency : null;
     if (!block || block.status !== "live" || !viewerId) return [];
-    const now = Date.now();
+    const now = Math.max(clock, Date.now());
     return attempts
-      .filter((a) => String(a.participant_id) === String(viewerId) && a.created_at)
+      .filter((a) => String(a.participant_id) === String(viewerId) && a.created_at && (a.video_url || a.video_deleted))
       .filter((a) => attemptWeek(a.created_at, block.rules) === block.week_index)
       .map((a) => {
         const outcome = resultOutcomes[String(a.id)];
@@ -725,7 +732,16 @@ const ChallengeDetail: React.FC = () => {
           href: `/challenges/${id}/participants/${viewerId}/video/${a.id}`,
         };
       });
-  }, [attempts, resultOutcomes, deletedIds, leaderboard, viewerId, id]);
+  }, [attempts, resultOutcomes, deletedIds, leaderboard, viewerId, id, clock]);
+
+  const bannerNow = Math.max(clock, Date.now());
+  const viewerAnalysing = viewerProcessingAttempts(videoData, liftingResults, viewerId, bannerNow).length > 0;
+  const viewerStuck = viewerStuckAttempts(
+    [...videoData].sort((a, b) => (instantMs(b.created_at) ?? 0) - (instantMs(a.created_at) ?? 0)),
+    liftingResults,
+    viewerId,
+    bannerNow,
+  );
 
   const refreshUploads = async () => {
     const [boardOk, got] = await Promise.all([
@@ -737,7 +753,7 @@ const ChallengeDetail: React.FC = () => {
 
   const handleUploadAction = async (attemptId: string, action: "retry" | "reanalyse") => {
     if (action === "retry") {
-      const got = await fetchResults([attemptId], getLiftingResult);
+      const got = await loadResults([attemptId]);
       setResultOutcomes((prev) => mergeOutcomes(prev, got));
       return;
     }
@@ -960,7 +976,7 @@ const ChallengeDetail: React.FC = () => {
 
           {/* A fresh upload has no leaderboard row until analysis completes —
               without this banner it looks like the upload vanished. */}
-          {viewerProcessingAttempts(videoData, liftingResults, viewerId).length > 0 && (
+          {viewerAnalysing && (
             <div
               data-testid="processing-banner"
               className="flex items-center gap-3 rounded-xl border border-[#2f7bf6]/30 bg-[#2f7bf6]/10 p-4 text-sm text-white/85"
@@ -971,6 +987,20 @@ const ChallengeDetail: React.FC = () => {
                 board when analysis finishes (usually a few minutes).
               </p>
             </div>
+          )}
+          {viewerStuck.length > 0 && (
+            <Link
+              data-testid="stuck-banner"
+              to={`/lift/status/${viewerStuck[0]}?challenge=${encodeURIComponent(id || "")}`}
+              className="flex min-h-[44px] items-center gap-3 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-white/85 hover:bg-amber-400/15"
+            >
+              <p>
+                {viewerStuck.length === 1
+                  ? "One of your uploads looks stuck in analysis."
+                  : `${viewerStuck.length} of your uploads look stuck in analysis.`}{" "}
+                <span className="font-semibold underline">Open it to refresh or re-analyse</span>
+              </p>
+            </Link>
           )}
 
           {leaderboard && consistencyBlock && (
@@ -1200,7 +1230,7 @@ const ChallengeDetail: React.FC = () => {
                           <YouRow
                             entered={false}
                             onUpload={openUpload}
-                            analysing={viewerProcessingAttempts(videoData, liftingResults, viewerId).length > 0}
+                            analysing={viewerAnalysing}
                           />
                         ) : (
                           <YouRow findProfileHref={`/find-profile?next=${encodeURIComponent(`/challenges/${id}`)}`} />

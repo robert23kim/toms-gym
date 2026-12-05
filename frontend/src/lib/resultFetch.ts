@@ -67,6 +67,54 @@ export async function fetchResults(
   return out;
 }
 
+/** One pool per page: at most `concurrency` fetches in flight across overlapping loads; an id already queued or in flight is joined, not refetched. */
+export function createResultLoader(
+  fetcher: (id: string) => Promise<LiftingResult | undefined>,
+  {
+    concurrency = RESULT_FETCH_CONCURRENCY,
+    delays = RESULT_RETRY_DELAYS_MS,
+  }: {
+    concurrency?: number;
+    delays?: number[];
+  } = {},
+): (ids: string[]) => Promise<Record<string, ResultOutcome>> {
+  const pending = new Map<string, Promise<ResultOutcome>>();
+  const waiting: Array<() => void> = [];
+  let active = 0;
+  const acquire = (): Promise<void> => {
+    if (active < concurrency) {
+      active++;
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => waiting.push(resolve));
+  };
+  const release = () => {
+    const next = waiting.shift();
+    if (next) next();
+    else active--;
+  };
+  const one = (id: string): Promise<ResultOutcome> => {
+    const existing = pending.get(id);
+    if (existing) return existing;
+    const p = (async () => {
+      await acquire();
+      try {
+        return await fetchOneResult(id, fetcher, delays);
+      } finally {
+        release();
+        pending.delete(id);
+      }
+    })();
+    pending.set(id, p);
+    return p;
+  };
+  return async (ids) => {
+    const unique = [...new Set(ids)];
+    const outcomes = await Promise.all(unique.map(one));
+    return Object.fromEntries(unique.map((id, i) => [id, outcomes[i]]));
+  };
+}
+
 /** A failed or missing re-pull never replaces a result we already have. */
 export function mergeOutcomes(
   prev: Record<string, ResultOutcome>,

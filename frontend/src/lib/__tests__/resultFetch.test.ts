@@ -1,4 +1,4 @@
-import { fetchResults, isSettled, mergeOutcomes, type ResultOutcome } from "../resultFetch";
+import { createResultLoader, fetchResults, isSettled, mergeOutcomes, type ResultOutcome } from "../resultFetch";
 import type { LiftingResult } from "../types";
 
 const done = (id: string): LiftingResult => ({ id: `r-${id}`, attempt_id: id, processing_status: "completed" });
@@ -43,6 +43,38 @@ describe("fetchResults", () => {
     expect(out).toEqual({ busy: { state: "error" }, gone: { state: "missing" } });
     expect(calls.filter((c) => c === "busy")).toHaveLength(3);
     expect(calls.filter((c) => c === "gone")).toHaveLength(1);
+  });
+});
+
+describe("createResultLoader", () => {
+  it("overlapping loads share one cap and one request per id", async () => {
+    let inFlight = 0;
+    let peak = 0;
+    const calls: string[] = [];
+    const fetcher = async (id: string) => {
+      calls.push(id);
+      inFlight++;
+      peak = Math.max(peak, inFlight);
+      await new Promise((r) => setTimeout(r, 2));
+      inFlight--;
+      return done(id);
+    };
+    const load = createResultLoader(fetcher, { concurrency: 4, delays: [] });
+    const ids = Array.from({ length: 12 }, (_, i) => `a${i}`);
+    const [x, y, z] = await Promise.all([load(ids), load([...ids].reverse()), load(ids.slice(0, 3))]);
+    expect(peak).toBeLessThanOrEqual(4);
+    expect(calls.sort()).toEqual([...ids].sort());
+    expect(Object.keys(x)).toHaveLength(12);
+    expect(y.a0).toEqual({ state: "ok", result: done("a0") });
+    expect(z.a2).toEqual({ state: "ok", result: done("a2") });
+  });
+
+  it("refetches an id once its earlier load has finished", async () => {
+    const calls: string[] = [];
+    const load = createResultLoader(async (id: string) => { calls.push(id); return done(id); }, { delays: [] });
+    await load(["a"]);
+    await load(["a"]);
+    expect(calls).toEqual(["a", "a"]);
   });
 });
 

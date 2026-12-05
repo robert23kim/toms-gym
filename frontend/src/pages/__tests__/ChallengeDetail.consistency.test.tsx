@@ -168,7 +168,7 @@ describe("ChallengeDetail on a 100 Club board", () => {
   });
 
   it("says the upload is analysing for a known viewer with no row and a processing attempt", async () => {
-    (api.getLiftingResult as jest.Mock).mockResolvedValue({ processing_status: "processing" });
+    (api.getLiftingResult as jest.Mock).mockResolvedValue({ processing_status: "processing", updated_at: new Date().toISOString() });
     const lifts: LiftRow[] = [
       { id: "new-1", participant_id: "someone-new", lift_type: "Squat", created_at: "2026-11-13T12:00:00+00:00", video_url: "https://storage.example/new-1.mp4", status: "pending" },
     ];
@@ -184,7 +184,7 @@ describe("ChallengeDetail on a 100 Club board", () => {
       return { url: "https://storage.example/new-1.mp4", attempt_id: "new-1", user_id: "u-new" };
     });
     (api.triggerLiftingAnalysis as jest.Mock).mockResolvedValue({});
-    (api.getLiftingResult as jest.Mock).mockResolvedValue({ processing_status: "processing" });
+    (api.getLiftingResult as jest.Mock).mockResolvedValue({ processing_status: "processing", updated_at: new Date().toISOString() });
     setup(liveClubBoard, null, competition, lifts);
     await screen.findByTestId("you-row-unknown");
     fireEvent.click(screen.getAllByText("Log this week's lifts")[0]);
@@ -602,6 +602,97 @@ describe("ChallengeDetail on a 100 Club board", () => {
       fireEvent.click(within(list).getByTestId("consistency-upload-action-w3-situp"));
       await waitFor(() => expect(within(list).getByTestId("consistency-upload-w3-situp")).toHaveTextContent("analysing"));
       expect(within(list).queryByTestId("consistency-upload-action-w3-situp")).toBeNull();
+    });
+
+    const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+
+    it("a job stuck for days drops the being-analysed banner and links its status page instead", async () => {
+      (api.getLiftingResult as jest.Mock).mockResolvedValue({ processing_status: "processing", updated_at: ago(3 * 86400e3) });
+      setup(consistencyLeaderboard, "a1", competition, [lift("old", "2026-11-18T18:24:00+00:00", "Situp")]);
+      const banner = await screen.findByTestId("stuck-banner");
+      expect(banner).toHaveAttribute("href", `/lift/status/old?challenge=${ID}`);
+      expect(screen.queryByTestId("processing-banner")).toBeNull();
+    });
+
+    it("a job queued 10 min ago keeps the being-analysed banner and no stuck banner", async () => {
+      (api.getLiftingResult as jest.Mock).mockResolvedValue({ processing_status: "queued", updated_at: ago(10 * 60e3) });
+      setup(consistencyLeaderboard, "a1", competition, [lift("new", "2026-11-18T18:24:00+00:00", "Situp")]);
+      await screen.findByTestId("processing-banner");
+      expect(screen.queryByTestId("stuck-banner")).toBeNull();
+    });
+
+    it("load, Refresh and app resume overlapping never put more than four result fetches in flight", async () => {
+      let inFlight = 0;
+      let peak = 0;
+      const per: Record<string, number> = {};
+      (api.getLiftingResult as jest.Mock).mockImplementation(async (a: string) => {
+        inFlight++;
+        peak = Math.max(peak, inFlight);
+        per[a] = (per[a] ?? 0) + 1;
+        await new Promise((r) => setTimeout(r, 30));
+        inFlight--;
+        return situpDone;
+      });
+      const mine = Array.from({ length: 24 }, (_, i) => lift(`m${i}`, `2026-11-17T${String(i).padStart(2, "0")}:00:00+00:00`, "Situp"));
+      setup(consistencyLeaderboard, "a1", competition, mine);
+      const list = await openList();
+      fireEvent.click(within(list).getByTestId("consistency-uploads-refresh"));
+      act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+      await waitFor(() => expect(within(list).getByTestId("consistency-uploads-refresh")).toHaveTextContent("Updated"), { timeout: 8000 });
+      await act(async () => { await new Promise((r) => setTimeout(r, 200)); });
+      expect(peak).toBeLessThanOrEqual(4);
+      expect(Object.keys(per)).toHaveLength(24);
+    }, 15000);
+
+    it("an attempt with no video and not deleted is left out of the uploads list", async () => {
+      (api.getLiftingResult as jest.Mock).mockResolvedValue(situpDone);
+      const novideo = { ...lift("nov", "2026-11-17T18:24:00+00:00", "Situp"), video_url: null as unknown as string };
+      setup(consistencyLeaderboard, "a1", competition, [novideo, lift("ok", "2026-11-17T19:24:00+00:00", "Situp")]);
+      const list = await openList();
+      await waitFor(() => expect(within(list).getByTestId("consistency-upload-ok")).toHaveTextContent("+2"));
+      expect(within(list).queryByTestId("consistency-upload-nov")).toBeNull();
+      expect(screen.getByTestId("consistency-uploads-toggle")).toHaveTextContent("· 1");
+    });
+
+    it("two app resumes within five seconds re-pull once", async () => {
+      (api.getLiftingResult as jest.Mock).mockResolvedValue(situpDone);
+      setup(consistencyLeaderboard, "a1", competition, [lift("v1", "2026-11-17T18:24:00+00:00", "Situp")]);
+      await screen.findByTestId("consistency-hero");
+      const liftsCalls = () => mockGet.mock.calls.filter(([u]) => String(u).endsWith("/lifts")).length;
+      await waitFor(() => expect(liftsCalls()).toBe(1));
+      act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+      act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+      await waitFor(() => expect(liftsCalls()).toBe(2));
+      await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
+      expect(liftsCalls()).toBe(2);
+    });
+
+    it("a second row action while one is running does nothing", async () => {
+      (api.getLiftingResult as jest.Mock).mockResolvedValue({ processing_status: "failed" });
+      (api.triggerLiftingAnalysis as jest.Mock).mockReturnValue(new Promise(() => {}));
+      setup(consistencyLeaderboard, "a1", competition, [lift("f1", "2026-11-17T18:24:00+00:00", "Situp"), lift("f2", "2026-11-17T19:24:00+00:00", "Situp")]);
+      const list = await openList();
+      await waitFor(() => expect(within(list).getByTestId("consistency-upload-action-f2")).toBeInTheDocument());
+      fireEvent.click(within(list).getByTestId("consistency-upload-action-f1"));
+      fireEvent.click(within(list).getByTestId("consistency-upload-action-f2"));
+      expect(api.triggerLiftingAnalysis).toHaveBeenCalledTimes(1);
+      expect(api.triggerLiftingAnalysis).toHaveBeenCalledWith("f1");
+    });
+
+    it("a row queued 29 min ago turns stuck a minute later without any refetch", async () => {
+      jest.useFakeTimers({ now: Date.parse("2026-11-18T19:00:00Z"), doNotFake: ["queueMicrotask", "nextTick", "setImmediate"] });
+      try {
+        (api.getLiftingResult as jest.Mock).mockResolvedValue({ processing_status: "queued", updated_at: "2026-11-18T18:31:00Z" });
+        setup(consistencyLeaderboard, "a1", competition, [lift("q29", "2026-11-17T18:24:00+00:00", "Situp")]);
+        const list = await openList();
+        await waitFor(() => expect(within(list).getByTestId("consistency-upload-q29")).toHaveTextContent("analysing"));
+        const calls = (api.getLiftingResult as jest.Mock).mock.calls.length;
+        act(() => { jest.advanceTimersByTime(61_000); });
+        await waitFor(() => expect(within(list).getByTestId("consistency-upload-q29")).toHaveTextContent("stuck"));
+        expect((api.getLiftingResult as jest.Mock).mock.calls.length).toBe(calls);
+      } finally {
+        jest.useRealTimers();
+      }
     });
   });
 });

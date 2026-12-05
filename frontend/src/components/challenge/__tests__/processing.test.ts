@@ -1,4 +1,4 @@
-import { viewerProcessingAttempts } from "../processing";
+import { viewerProcessingAttempts, viewerStuckAttempts } from "../processing";
 import type { LiftingResult } from "../../../lib/types";
 
 const result = (status: LiftingResult["processing_status"]): LiftingResult =>
@@ -44,5 +44,36 @@ describe("viewerProcessingAttempts", () => {
     expect(
       viewerProcessingAttempts(videos, { a9: result("processing") }, "42")
     ).toEqual(["a9"]);
+  });
+});
+
+describe("stale analysis", () => {
+  const NOW = Date.parse("2026-12-05T15:00:00Z");
+  const videos = [
+    { attempt_id: "fresh", user_id: "u1", created_at: "2026-12-05T14:50:00Z" },
+    { attempt_id: "old", user_id: "u1", created_at: "2026-12-01T10:00:00Z" },
+    { attempt_id: "noclock", user_id: "u1", created_at: "2026-12-01T10:00:00Z" },
+  ];
+  const at = (status: LiftingResult["processing_status"], updated_at?: string): LiftingResult =>
+    ({ processing_status: status, updated_at } as Partial<LiftingResult> as LiftingResult);
+  const results = {
+    fresh: at("queued", "2026-12-05T14:50:00Z"),
+    old: at("processing", "2026-12-02T10:00:00Z"),
+    noclock: at("queued"),
+  };
+
+  test("a job untouched for 30 min is not processing, it is stuck", () => {
+    expect(viewerProcessingAttempts(videos, results, "u1", NOW)).toEqual(["fresh"]);
+    expect(viewerStuckAttempts(videos, results, "u1", NOW)).toEqual(["old", "noclock"]);
+  });
+
+  test("29 minutes is still processing", () => {
+    const r = { fresh: at("processing", "2026-12-05T14:31:00Z") };
+    expect(viewerProcessingAttempts(videos, r, "u1", NOW)).toEqual(["fresh"]);
+    expect(viewerStuckAttempts(videos, r, "u1", NOW)).toEqual([]);
+  });
+
+  test("someone else's stuck job is never the viewer's", () => {
+    expect(viewerStuckAttempts(videos, results, "u2", NOW)).toEqual([]);
   });
 });
