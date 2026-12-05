@@ -1,0 +1,64 @@
+{
+ "flag": "on",
+ "attempt_id": "2b616be1-881d-48f0-98d7-a9421b88fd13",
+ "gcs_original": [
+  [],
+  "CommandException: One or more URLs matched no objects."
+ ],
+ "gcs_prefix": [
+  [],
+  "CommandException: One or more URLs matched no objects."
+ ],
+ "http_original": 206,
+ "http_annotated": 404,
+ "http_summary": 404,
+ "result": {
+  "processing_status": "completed",
+  "video_deleted": true,
+  "delete_video_after_analysis": true,
+  "video_url": null,
+  "annotated_video_url": null,
+  "summary_url": null,
+  "total_in_plank_s": 6.0
+ },
+ "user_lifts_row": [
+  {
+   "delete_video_after_analysis": true,
+   "lift_type": "plank",
+   "video_deleted": true
+  }
+ ],
+ "board_row": [
+  {
+   "name": "toka778+deletecanary",
+   "score": 0,
+   "attempt_id": "3f6266df-ff54-4f7c-a1a4-ac2322a939ca",
+   "video_deleted": false,
+   "clip_url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/lifting/3f6266df-ff54-4f7c-a1a4-ac2322a939ca/annotated.mp4",
+   "attempt_count": 2,
+   "this_week": {
+    "lifts": 0,
+    "quota": 100,
+    "by_type": {
+     "Plank": 0,
+     "Pushup": 0,
+     "Situp": 0,
+     "Squat": 0
+    }
+   },
+   "history": [
+    {},
+    {}
+   ]
+  }
+ ],
+ "board_mentions_object": false,
+ "board_mentions_prefix": false,
+ "reanalyse": [
+  409,
+  {
+   "error": "Video was deleted after analysis",
+   "video_deleted": true
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "shortlink_columns": [
+  "id",
+  "short_code",
+  "target_url",
+  "created_by_user_id",
+  "created_at",
+  "og_title",
+  "og_description",
+  "og_stat",
+  "og_image_source",
+  "og_image_url"
+ ],
+ "foreign_keys": [
+  "Attempt.user_competition_id -> UserCompetition",
+  "BowlingGame.user_id -> User",
+  "BowlingPlayerLink.owner_user_id -> User",
+  "BowlingPlayerLink.user_id -> User",
+  "BowlingResult.attempt_id -> Attempt",
+  "BowlingScoreSheet.user_id -> User",
+  "HandicapSnapshot.user_id -> User",
+  "LiftingResult.attempt_id -> Attempt",
+  "MagicLinkToken.user_id -> User",
+  "Round.user_id -> User",
+  "SecurityAudit.user_id -> User",
+  "ShortLink.created_by_user_id -> User",
+  "Ticket.user_id -> User",
+  "TokenBlacklist.user_id -> User",
+  "UserCompetition.user_id -> User",
+  "UserSession.user_id -> User",
+  "WeeklyMaxLift.user_id -> User"
+ ],
+ "shortlink_deleted": 3,
+ "AnalysisNotification": 3,
+ "LiftingResult": 2,
+ "Attempt": 2,
+ "UserCompetition": 1,
+ "User": 1,
+ "outcome": "COMMITTED"
+}

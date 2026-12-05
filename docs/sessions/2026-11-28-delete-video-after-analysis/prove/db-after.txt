@@ -1,0 +1,91 @@
+{
+ "rowcount": 2,
+ "cols": [
+  "id",
+  "lift_type",
+  "flag",
+  "video_deleted_at",
+  "url_kept",
+  "processing_status",
+  "annotated_null",
+  "summary_null",
+  "held"
+ ],
+ "rows": [
+  [
+   "2b616be1-881d-48f0-98d7-a9421b88fd13",
+   "Plank",
+   true,
+   "2026-12-05 03:43:52.948252+00:00",
+   true,
+   "completed",
+   true,
+   true,
+   "6.0"
+  ],
+  [
+   "3f6266df-ff54-4f7c-a1a4-ac2322a939ca",
+   "Plank",
+   false,
+   null,
+   true,
+   "completed",
+   false,
+   false,
+   "6.0"
+  ]
+ ]
+}
+ROLLED BACK
+{
+ "rowcount": 3,
+ "cols": [
+  "result_type",
+  "attempt_id",
+  "email",
+  "short_code",
+  "created_at"
+ ],
+ "rows": [
+  [
+   "video-deleted",
+   "2b616be1-881d-48f0-98d7-a9421b88fd13",
+   "toka778+deletecanary@gmail.com",
+   null,
+   "2026-12-05 03:43:53.324066+00:00"
+  ],
+  [
+   "lifting",
+   "2b616be1-881d-48f0-98d7-a9421b88fd13",
+   "toka778+deletecanary@gmail.com",
+   null,
+   "2026-12-05 03:43:54.927451+00:00"
+  ],
+  [
+   "lifting",
+   "3f6266df-ff54-4f7c-a1a4-ac2322a939ca",
+   "toka778+deletecanary@gmail.com",
+   null,
+   "2026-12-05 03:43:59.258065+00:00"
+  ]
+ ]
+}
+ROLLED BACK
+{
+ "rowcount": 1,
+ "cols": [
+  "id",
+  "email",
+  "is_test",
+  "created_at"
+ ],
+ "rows": [
+  [
+   "af0470a9-e5b2-49a2-8701-af54d2f6a17f",
+   "toka778+deletecanary@gmail.com",
+   false,
+   "2026-12-05 03:43:26.801625+00:00"
+  ]
+ ]
+}
+ROLLED BACK

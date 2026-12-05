@@ -1,0 +1,17 @@
+--- before
+   6826224  2026-12-05T03:43:37Z  gs://jtr-lift-u-4ever-cool-bucket/videos/20261205_034336_delete-canary-off.mp4
+   3795822  2026-12-05T03:43:59Z  gs://jtr-lift-u-4ever-cool-bucket/lifting/3f6266df-ff54-4f7c-a1a4-ac2322a939ca/annotated.mp4
+      2111  2026-12-05T03:43:59Z  gs://jtr-lift-u-4ever-cool-bucket/lifting/3f6266df-ff54-4f7c-a1a4-ac2322a939ca/summary.json
+TOTAL: 3 objects, 10624157 bytes (10.13 MiB)
+gs://jtr-lift-u-4ever-cool-bucket/videos/20261205_034336_delete-canary-off.mp4
+--- rm
+Removing gs://jtr-lift-u-4ever-cool-bucket/videos/20261205_034336_delete-canary-off.mp4...
+/ [1 objects]                                                                   Removing gs://jtr-lift-u-4ever-cool-bucket/lifting/3f6266df-ff54-4f7c-a1a4-ac2322a939ca/annotated.mp4...
+/ [2 objects]                                                                   Removing gs://jtr-lift-u-4ever-cool-bucket/lifting/3f6266df-ff54-4f7c-a1a4-ac2322a939ca/summary.json...
+/ [3 objects]                                                                   
+Operation completed over 3 objects.                                              
+--- after
+CommandException: One or more URLs matched no objects.
+CommandException: One or more URLs matched no objects.
+CommandException: One or more URLs matched no objects.
+0
