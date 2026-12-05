@@ -181,3 +181,48 @@ def test_reanalysis_of_a_kept_video_still_queues(client):
         resp = client.post("/lifting/analyze/a1")
     assert resp.status_code == 200
     assert enqueued == [("lifting", "r1")]
+
+
+def _requeue_session(status, stale):
+    from types import SimpleNamespace
+    session = MagicMock()
+
+    def execute(statement, params=None):
+        sql = str(statement)
+        r = MagicMock()
+        if "FOR UPDATE" in sql:
+            r.fetchone.return_value = SimpleNamespace(video_deleted_at=None)
+        elif 'FROM "Attempt" WHERE id' in sql:
+            r.fetchone.return_value = SimpleNamespace(id="a1", video_url="v", video_deleted_at=None)
+        elif 'FROM "LiftingResult"' in sql:
+            r.fetchone.return_value = SimpleNamespace(id="r1", processing_status=status, stale=stale)
+        return r
+    session.execute.side_effect = execute
+    return session
+
+
+@pytest.mark.parametrize("status", ["queued", "processing"])
+def test_reanalysis_requeues_a_stuck_job(client, status):
+    session = _requeue_session(status, stale=True)
+    enqueued = []
+    with patch("toms_gym.routes.lifting_routes.get_db_connection", return_value=session), \
+         patch("toms_gym.routes.lifting_routes.enqueue_analysis_job",
+               side_effect=lambda *a: enqueued.append(a)):
+        resp = client.post("/lifting/analyze/a1")
+    assert resp.status_code == 200
+    assert resp.get_json()["status"] == "queued"
+    assert enqueued == [("lifting", "r1")]
+    select = next(str(c.args[0]) for c in session.execute.call_args_list if 'FROM "LiftingResult"' in str(c.args[0]))
+    assert "updated_at" in select and "make_interval" in select
+
+
+def test_reanalysis_leaves_a_recent_job_alone(client):
+    session = _requeue_session("processing", stale=False)
+    enqueued = []
+    with patch("toms_gym.routes.lifting_routes.get_db_connection", return_value=session), \
+         patch("toms_gym.routes.lifting_routes.enqueue_analysis_job",
+               side_effect=lambda *a: enqueued.append(a)):
+        resp = client.post("/lifting/analyze/a1")
+    assert resp.status_code == 200
+    assert resp.get_json()["message"] == "Analysis already in progress"
+    assert enqueued == []

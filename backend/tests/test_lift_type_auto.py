@@ -503,7 +503,7 @@ def _owner_row(**kw):
 def _change_session(row, lr=None):
     """lr: the (id, processing_status) the shared re-queue helper sees."""
     if lr is None and row is not None and row.processing_status is not None:
-        lr = SimpleNamespace(id=RESULT_ID, processing_status=row.processing_status)
+        lr = SimpleNamespace(id=RESULT_ID, processing_status=row.processing_status, stale=False)
 
     def lookup(r):
         r.fetchone.return_value = row
@@ -511,7 +511,7 @@ def _change_session(row, lr=None):
     def existing(r):
         r.fetchone.return_value = lr
     return _dispatch_session([(_ATTEMPT_LOCK, _kept), ('JOIN "Competition"', lookup),
-                              ('SELECT id, processing_status FROM "LiftingResult"', existing)])
+                              ('AS stale', existing)])
 
 
 @pytest.fixture
@@ -593,7 +593,7 @@ def test_change_400_on_a_board_without_automatic(client, monkeypatch, enqueued, 
 
 def test_change_409_when_the_shared_helper_finds_analysis_running(client, monkeypatch, enqueued):
     session = _change_session(_owner_row(processing_status="completed"),
-                              lr=SimpleNamespace(id=RESULT_ID, processing_status="processing"))
+                              lr=SimpleNamespace(id=RESULT_ID, processing_status="processing", stale=False))
     resp = _change(client, monkeypatch, session, lift_type="Situp")
     assert resp.status_code == 409
     assert enqueued == []
@@ -658,7 +658,7 @@ def test_analyze_route_still_uses_the_same_helper(client, monkeypatch, enqueued)
         ('FROM "Attempt" WHERE id', lambda r: setattr(r.fetchone, "return_value",
                                                       SimpleNamespace(id=ATTEMPT_ID, video_url="v",
                                                                       video_deleted_at=None))),
-        ('SELECT id, processing_status FROM "LiftingResult"',
+        ('AS stale',
          lambda r: setattr(r.fetchone, "return_value",
                            SimpleNamespace(id=RESULT_ID, processing_status="completed"))),
     ])

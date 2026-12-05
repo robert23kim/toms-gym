@@ -10,6 +10,7 @@ from toms_gym.services.lift_type_auto import needs_lift_type
 from toms_gym.services.video_retention import mask_deleted_video
 
 VIDEO_DELETED_ERROR = {"error": "Video was deleted after analysis", "video_deleted": True}
+STUCK_AFTER_MIN = 30
 
 lifting_bp = Blueprint('lifting', __name__, url_prefix='/lifting')
 logger = logging.getLogger(__name__)
@@ -18,6 +19,7 @@ logger = logging.getLogger(__name__)
 def queue_lifting_analysis(session, attempt_id):
     """Create or re-queue the attempt's LiftingResult and enqueue the job.
 
+    A queued/processing row untouched for STUCK_AFTER_MIN is treated as dead and requeued.
     Returns (result_id, processing_status, outcome), outcome one of
     'created' | 'requeued' | 'in_progress' | 'video_deleted'. Commits the caller's session,
     except on 'video_deleted', where the caller must roll back.
@@ -32,14 +34,14 @@ def queue_lifting_analysis(session, attempt_id):
 
     existing = session.execute(
         sqlalchemy.text("""
-            SELECT id, processing_status FROM "LiftingResult"
-            WHERE attempt_id = :attempt_id
+            SELECT id, processing_status, updated_at < now() - make_interval(mins => :stuck_after_min) AS stale
+            FROM "LiftingResult" WHERE attempt_id = :attempt_id
         """),
-        {"attempt_id": attempt_id}
+        {"attempt_id": attempt_id, "stuck_after_min": STUCK_AFTER_MIN}
     ).fetchone()
 
     if existing:
-        if existing.processing_status not in ('completed', 'failed'):
+        if existing.processing_status not in ('completed', 'failed') and not existing.stale:
             return str(existing.id), existing.processing_status, "in_progress"
         session.execute(
             sqlalchemy.text("""
