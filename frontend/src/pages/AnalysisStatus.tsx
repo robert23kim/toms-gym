@@ -5,7 +5,8 @@ import { ArrowLeft, CheckCircle2, Loader2, Mail, XCircle } from "lucide-react";
 import axios from "axios";
 import Layout from "../components/Layout";
 import { API_URL } from "../config";
-import { getChallengeLeaderboard } from "../lib/api";
+import { getChallengeLeaderboard, triggerLiftingAnalysis } from "../lib/api";
+import { httpStatusOf, isOlderThan, STUCK_AFTER_MS } from "../lib/resultFetch";
 import type { ChallengeLeaderboard } from "../lib/types";
 import { deriveStanding, personalBest, attemptScore, metricForLift, formatWithUnit } from "../lib/standing";
 import ResultLadder from "../components/challenge/ResultLadder";
@@ -30,6 +31,8 @@ interface StatusResult extends LiftTypeFields {
   user_id?: string | null;
   competition_id?: string | null;
   attempt_created_at?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
   report?: {
     total_reps?: number | null;
     total_in_plank_s?: number | null;
@@ -78,6 +81,10 @@ const KIND_CONFIG: Record<AnalysisKind, KindConfig> = {
 };
 
 const POLL_INTERVAL_MS = 4000;
+export const MISSING_GIVE_UP_POLLS = 5;
+
+type FetchFailure = { kind: "missing" | "error"; count: number };
+type RefreshState = "idle" | "loading" | "done";
 
 interface AnalysisStatusProps {
   kind: AnalysisKind;
@@ -87,6 +94,10 @@ const AnalysisStatus: React.FC<AnalysisStatusProps> = ({ kind }) => {
   const { attemptId } = useParams<{ attemptId: string }>();
   const config = KIND_CONFIG[kind];
   const [result, setResult] = useState<StatusResult | null>(null);
+  const [failure, setFailure] = useState<FetchFailure | null>(null);
+  const [refreshState, setRefreshState] = useState<RefreshState>("idle");
+  const [reanalyseError, setReanalyseError] = useState<string | null>(null);
+  const [reanalysing, setReanalysing] = useState(false);
   const [elapsedS, setElapsedS] = useState(0);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const startedAtRef = useRef<number>(Date.now());
@@ -98,16 +109,17 @@ const AnalysisStatus: React.FC<AnalysisStatusProps> = ({ kind }) => {
     try {
       const response = await axios.get<StatusResult>(config.resultEndpoint(attemptId));
       setResult(response.data);
+      setFailure(null);
       if (isDone(response.data.processing_status) && pollRef.current) {
         clearInterval(pollRef.current);
         pollRef.current = null;
+      } else if (!isDone(response.data.processing_status) && !pollRef.current) {
+        pollRef.current = setInterval(poll, POLL_INTERVAL_MS);
       }
     } catch (err) {
-      // A 404 just means the result row isn't created yet — keep polling and
-      // keep showing the "queued" state. Any other transient error: keep going.
-      if (!axios.isAxiosError(err) || err.response?.status !== 404) {
-        console.error("Error polling analysis status:", err);
-      }
+      const kind = httpStatusOf(err) === 404 ? "missing" : "error";
+      if (kind === "error") console.error("Error polling analysis status:", err);
+      setFailure((f) => (f?.kind === kind ? { kind, count: f.count + 1 } : { kind, count: 1 }));
     }
   }, [attemptId, config]);
 
@@ -126,6 +138,16 @@ const AnalysisStatus: React.FC<AnalysisStatusProps> = ({ kind }) => {
   }, [poll]);
 
   const status: ProcessingStatus = result?.processing_status ?? "queued";
+  const noResult = !result && failure?.kind === "missing" && failure.count >= MISSING_GIVE_UP_POLLS;
+  const unreachable = !result && failure?.kind === "error";
+  const stuck = !!result && !isDone(result.processing_status) &&
+    isOlderThan(result.updated_at ?? result.created_at, STUCK_AFTER_MS, Date.now());
+  useEffect(() => {
+    if (noResult && pollRef.current) {
+      clearInterval(pollRef.current);
+      pollRef.current = null;
+    }
+  }, [noResult]);
   const userId = getUserId();
   const [searchParams] = useSearchParams();
   const challengeParam = searchParams.get("challenge");
@@ -168,6 +190,64 @@ const AnalysisStatus: React.FC<AnalysisStatusProps> = ({ kind }) => {
     setElapsedS(0);
     if (!pollRef.current) pollRef.current = setInterval(poll, POLL_INTERVAL_MS);
   };
+  const refreshNow = async () => {
+    if (refreshState === "loading") return;
+    setRefreshState("loading");
+    try {
+      await poll();
+    } finally {
+      setRefreshState("done");
+    }
+  };
+  const canReanalyse = kind === "lifting" && !!attemptId && !result?.video_deleted;
+  const reanalyse = async () => {
+    if (!attemptId || reanalysing) return;
+    setReanalysing(true);
+    setReanalyseError(null);
+    try {
+      const res = await triggerLiftingAnalysis(attemptId);
+      const at = new Date().toISOString();
+      setResult((r) => ({ ...(r ?? {}), processing_status: res.status === "processing" ? "processing" : "queued", report: null, updated_at: res.status === "queued" ? at : r?.updated_at ?? at }));
+      setFailure(null);
+      restartPolling();
+    } catch (err) {
+      const code = httpStatusOf(err);
+      setReanalyseError(
+        code === 409
+          ? "This video was deleted after analysis, so it can't be analysed again."
+          : code === 400
+            ? "This upload has no video to analyse."
+            : "Couldn't start the analysis. Try again in a moment.",
+      );
+    } finally {
+      setReanalysing(false);
+    }
+  };
+  const renderRefresh = () => (
+    <button
+      type="button"
+      data-testid="status-refresh"
+      onClick={refreshNow}
+      disabled={refreshState === "loading"}
+      aria-busy={refreshState === "loading"}
+      className="min-h-[44px] w-full rounded-lg border border-border px-4 text-sm font-semibold hover:bg-muted disabled:opacity-60"
+    >
+      {refreshState === "loading" ? "Refreshing…" : refreshState === "done" ? "Updated · Refresh again" : "Refresh"}
+    </button>
+  );
+  const renderReanalyse = (label: string) =>
+    canReanalyse ? (
+      <button
+        type="button"
+        data-testid="status-reanalyse"
+        onClick={reanalyse}
+        disabled={reanalysing}
+        className="min-h-[44px] w-full rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+      >
+        {reanalysing ? "Starting…" : label}
+      </button>
+    ) : null;
+
   const handleLiftTypeRequeued = (liftType: string) => {
     setResult((r) =>
       r
@@ -301,7 +381,26 @@ const AnalysisStatus: React.FC<AnalysisStatusProps> = ({ kind }) => {
 
           <div className="bg-card rounded-lg shadow-lg overflow-hidden">
             <div className="p-6 sm:p-8">
-              {status === "failed" ? (
+              {noResult || unreachable || stuck ? (
+                <div className="text-center" data-testid="status-attention">
+                  <XCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                  <h1 className="text-2xl font-bold mb-2">
+                    {noResult ? "No analysis found" : unreachable ? "Couldn't reach the server" : "This analysis looks stuck"}
+                  </h1>
+                  <p className="text-muted-foreground mb-6">
+                    {noResult
+                      ? `We have no analysis for ${config.label}.`
+                      : unreachable
+                        ? "Retrying every few seconds."
+                        : `It has not finished in ${STUCK_AFTER_MS / 60000} minutes.`}
+                  </p>
+                  {reanalyseError && <p className="text-sm text-red-500 mb-4" role="alert">{reanalyseError}</p>}
+                  <div className="flex flex-col gap-3">
+                    {!unreachable && renderReanalyse(noResult ? "Analyse this video" : "Re-analyse")}
+                    {renderRefresh()}
+                  </div>
+                </div>
+              ) : status === "failed" ? (
                 <div className="text-center">
                   <XCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
                   <h1 className="text-2xl font-bold mb-2">Analysis failed</h1>
@@ -422,9 +521,10 @@ const AnalysisStatus: React.FC<AnalysisStatusProps> = ({ kind }) => {
                     </p>
                   </div>
 
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-muted-foreground mb-4">
                     Elapsed: {renderElapsed()} · checking every few seconds…
                   </p>
+                  {renderRefresh()}
                 </div>
               )}
             </div>

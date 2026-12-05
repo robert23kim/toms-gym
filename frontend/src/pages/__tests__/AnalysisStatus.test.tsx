@@ -1,6 +1,6 @@
 import React from "react";
 import "@testing-library/jest-dom";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import axios from "axios";
 import AnalysisStatus from "../AnalysisStatus";
@@ -19,7 +19,7 @@ jest.mock("../../components/Layout", () => ({
 
 jest.mock("axios", () => {
   const actual = jest.requireActual("axios");
-  const mocked = { ...actual, get: jest.fn(), isAxiosError: actual.isAxiosError };
+  const mocked = { ...actual, get: jest.fn(), post: jest.fn(), isAxiosError: actual.isAxiosError };
   return { ...mocked, default: mocked };
 });
 
@@ -268,5 +268,64 @@ describe("AnalysisStatus", () => {
     expect(old).toHaveTextContent("+11.5 lifts banked in week 1");
     expect(old).not.toHaveTextContent("this week");
     (localStorage.getItem as jest.Mock).mockReset();
+  });
+
+  describe("when the result cannot be read", () => {
+    const http = (status: number) => Object.assign(new Error(`HTTP ${status}`), { isAxiosError: true, response: { status } });
+    afterEach(() => jest.useRealTimers());
+
+    it("stops saying queued after repeated 404s and offers analyse and refresh", async () => {
+      jest.useFakeTimers();
+      (axios.get as jest.Mock).mockRejectedValue(http(404));
+      (axios.post as jest.Mock).mockResolvedValue({ data: { lifting_result_id: "r1", status: "queued" } });
+      renderAt("lifting", "old-1");
+      for (let i = 0; i < 5; i++) {
+        await act(async () => {
+          jest.advanceTimersByTime(4000);
+        });
+      }
+      expect(screen.getByText("No analysis found")).toBeInTheDocument();
+      expect(screen.queryByText(/Queued for analysis/i)).toBeNull();
+      const getsWhenStopped = (axios.get as jest.Mock).mock.calls.length;
+      await act(async () => {
+        jest.advanceTimersByTime(20000);
+      });
+      expect((axios.get as jest.Mock).mock.calls.length).toBe(getsWhenStopped);
+      expect(screen.getByTestId("status-refresh")).toBeInTheDocument();
+      (axios.get as jest.Mock).mockResolvedValue({ data: { processing_status: "queued", updated_at: new Date().toISOString() } });
+      await act(async () => {
+        fireEvent.click(screen.getByTestId("status-reanalyse"));
+      });
+      expect(axios.post).toHaveBeenCalledWith("https://test-api.example/lifting/analyze/old-1");
+      expect(await screen.findByText(/Queued for analysis/i)).toBeInTheDocument();
+    });
+
+    it("says it couldn't reach the server on a 5xx instead of queued, and Refresh re-pulls", async () => {
+      (axios.get as jest.Mock).mockRejectedValue(http(500));
+      renderAt("lifting", "a5");
+      expect(await screen.findByText("Couldn't reach the server")).toBeInTheDocument();
+      expect(screen.queryByText(/Queued for analysis/i)).toBeNull();
+      expect(screen.queryByTestId("status-reanalyse")).toBeNull();
+      (axios.get as jest.Mock).mockResolvedValue({ data: { processing_status: "completed" } });
+      fireEvent.click(screen.getByTestId("status-refresh"));
+      expect(await screen.findByText(/Analysis complete/i)).toBeInTheDocument();
+    });
+
+    it("calls a long-queued analysis stuck and handles a deleted video on re-analyse", async () => {
+      (axios.get as jest.Mock).mockResolvedValue({ data: { processing_status: "queued", updated_at: "2026-01-30T12:00:00+00:00" } });
+      (axios.post as jest.Mock).mockRejectedValue(http(409));
+      renderAt("lifting", "a6");
+      expect(await screen.findByText("This analysis looks stuck")).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId("status-reanalyse"));
+      expect(await screen.findByRole("alert")).toHaveTextContent("deleted after analysis");
+    });
+
+    it("never offers re-analyse for bowling", async () => {
+      (axios.get as jest.Mock).mockResolvedValue({ data: { processing_status: "processing", updated_at: "2026-01-30T12:00:00+00:00" } });
+      renderAt("bowling", "b1");
+      expect(await screen.findByText("This analysis looks stuck")).toBeInTheDocument();
+      expect(screen.queryByTestId("status-reanalyse")).toBeNull();
+      expect(screen.getByTestId("status-refresh")).toBeInTheDocument();
+    });
   });
 });
