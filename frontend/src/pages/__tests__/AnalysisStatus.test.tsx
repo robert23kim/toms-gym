@@ -337,5 +337,42 @@ describe("AnalysisStatus", () => {
       expect(screen.queryByTestId("status-reanalyse")).toBeNull();
       expect(screen.getByTestId("status-refresh")).toBeInTheDocument();
     });
+
+    const stuckFor = (extra: object) => ({ data: { processing_status: "queued", updated_at: "2026-01-30T12:00:00+00:00", ...extra } });
+
+    it("says Couldn't refresh when the Refresh pull fails", async () => {
+      (axios.get as jest.Mock).mockResolvedValue(stuckFor({}));
+      renderAt("lifting", "a8");
+      expect(await screen.findByText("This analysis looks stuck")).toBeInTheDocument();
+      (axios.get as jest.Mock).mockRejectedValue(http(500));
+      fireEvent.click(screen.getByTestId("status-refresh"));
+      await waitFor(() => expect(screen.getByTestId("status-refresh")).toHaveTextContent("Couldn't refresh"));
+      expect(screen.getByTestId("status-refresh")).not.toHaveTextContent("Updated");
+      (axios.get as jest.Mock).mockResolvedValue(stuckFor({}));
+      fireEvent.click(screen.getByTestId("status-refresh"));
+      await waitFor(() => expect(screen.getByTestId("status-refresh")).toHaveTextContent("Updated"));
+    });
+
+    it("offers re-analyse on a stuck job to its owner, not to a visitor", async () => {
+      (localStorage.getItem as jest.Mock).mockImplementation((k: string) => (k === "userId" ? "visitor" : null));
+      (axios.get as jest.Mock).mockResolvedValue(stuckFor({ user_id: "owner" }));
+      const { unmount } = renderAt("lifting", "a9");
+      expect(await screen.findByText("This analysis looks stuck")).toBeInTheDocument();
+      expect(screen.queryByTestId("status-reanalyse")).toBeNull();
+      unmount();
+      (localStorage.getItem as jest.Mock).mockImplementation((k: string) => (k === "userId" ? "owner" : null));
+      renderAt("lifting", "a9");
+      expect(await screen.findByText("This analysis looks stuck")).toBeInTheDocument();
+      expect(screen.getByTestId("status-reanalyse")).toBeInTheDocument();
+      (localStorage.getItem as jest.Mock).mockReset();
+    });
+
+    it("never offers re-analyse on a stuck job whose video was deleted", async () => {
+      (axios.get as jest.Mock).mockResolvedValue(stuckFor({ video_deleted: true }));
+      renderAt("lifting", "a10");
+      expect(await screen.findByText("This analysis looks stuck")).toBeInTheDocument();
+      expect(screen.queryByTestId("status-reanalyse")).toBeNull();
+      expect(screen.getByTestId("status-refresh")).toBeInTheDocument();
+    });
   });
 });

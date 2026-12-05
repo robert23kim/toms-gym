@@ -84,7 +84,7 @@ const POLL_INTERVAL_MS = 4000;
 export const MISSING_GIVE_UP_POLLS = 5;
 
 type FetchFailure = { kind: "missing" | "error"; count: number };
-type RefreshState = "idle" | "loading" | "done";
+type RefreshState = "idle" | "loading" | "done" | "failed";
 
 interface AnalysisStatusProps {
   kind: AnalysisKind;
@@ -104,8 +104,8 @@ const AnalysisStatus: React.FC<AnalysisStatusProps> = ({ kind }) => {
 
   const isDone = (s?: ProcessingStatus) => s === "completed" || s === "failed";
 
-  const poll = useCallback(async () => {
-    if (!attemptId) return;
+  const poll = useCallback(async (): Promise<boolean> => {
+    if (!attemptId) return false;
     try {
       const response = await axios.get<StatusResult>(config.resultEndpoint(attemptId));
       setResult(response.data);
@@ -116,10 +116,12 @@ const AnalysisStatus: React.FC<AnalysisStatusProps> = ({ kind }) => {
       } else if (!isDone(response.data.processing_status) && !pollRef.current) {
         pollRef.current = setInterval(poll, POLL_INTERVAL_MS);
       }
+      return true;
     } catch (err) {
       const kind = httpStatusOf(err) === 404 ? "missing" : "error";
       if (kind === "error") console.error("Error polling analysis status:", err);
       setFailure((f) => (f?.kind === kind ? { kind, count: f.count + 1 } : { kind, count: 1 }));
+      return kind === "missing";
     }
   }, [attemptId, config]);
 
@@ -193,13 +195,9 @@ const AnalysisStatus: React.FC<AnalysisStatusProps> = ({ kind }) => {
   const refreshNow = async () => {
     if (refreshState === "loading") return;
     setRefreshState("loading");
-    try {
-      await poll();
-    } finally {
-      setRefreshState("done");
-    }
+    setRefreshState((await poll()) ? "done" : "failed");
   };
-  const canReanalyse = kind === "lifting" && !!attemptId && !result?.video_deleted;
+  const canReanalyse = kind === "lifting" && !!attemptId && !result?.video_deleted && (!result?.user_id || viewerOwns);
   const reanalyse = async () => {
     if (!attemptId || reanalysing) return;
     setReanalysing(true);
@@ -236,7 +234,13 @@ const AnalysisStatus: React.FC<AnalysisStatusProps> = ({ kind }) => {
       aria-busy={refreshState === "loading"}
       className="min-h-[44px] w-full rounded-lg border border-border px-4 text-sm font-semibold hover:bg-muted disabled:opacity-60"
     >
-      {refreshState === "loading" ? "Refreshing…" : refreshState === "done" ? "Updated · Refresh again" : "Refresh"}
+      {refreshState === "loading"
+        ? "Refreshing…"
+        : refreshState === "done"
+          ? "Updated · Refresh again"
+          : refreshState === "failed"
+            ? "Couldn't refresh · Try again"
+            : "Refresh"}
     </button>
   );
   const renderReanalyse = (label: string) =>
