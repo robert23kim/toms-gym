@@ -10,6 +10,8 @@ import { uploadVideo } from "../../lib/resumableUpload";
 import { useUploadGuard } from "../../lib/useUploadGuard";
 import { reportUploadError } from "../../lib/telemetry";
 import { DELETE_AFTER_ANALYSIS_LABEL, getDeleteAfterAnalysis } from "../../lib/videoRetention";
+import { canRecordInApp } from "../../lib/inAppRecorder";
+import InAppRecorder from "../InAppRecorder";
 
 interface Props {
   prompts: Prompt[];
@@ -47,7 +49,7 @@ interface ActionRowProps {
   status: string | null;
   error: string | null;
   busy: boolean;
-  inputs: { id: string; label: string; icon: React.ReactNode; accept: string; capture?: "environment" | "user"; primary: boolean }[];
+  inputs: { id: string; label: string; icon: React.ReactNode; accept: string; capture?: "environment" | "user"; primary: boolean; onPress?: () => void }[];
   onFile: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
@@ -65,14 +67,28 @@ const ActionRow: React.FC<ActionRowProps> = ({ icon, title, pill, status, error,
     </span>
     {inputs.map((input) => (
       <Fragment key={input.id}>
-        <label
-          htmlFor={input.id}
-          aria-label={input.label}
-          title={input.label}
-          className={`${input.primary ? primaryAction : secondaryAction} ${busy ? "opacity-50 pointer-events-none" : ""}`}
-        >
-          {input.icon}
-        </label>
+        {input.onPress ? (
+          <button
+            type="button"
+            data-testid={`${input.id}-in-app`}
+            aria-label={input.label}
+            title={input.label}
+            disabled={busy}
+            onClick={input.onPress}
+            className={`${input.primary ? primaryAction : secondaryAction} ${busy ? "opacity-50 pointer-events-none" : ""}`}
+          >
+            {input.icon}
+          </button>
+        ) : (
+          <label
+            htmlFor={input.id}
+            aria-label={input.label}
+            title={input.label}
+            className={`${input.primary ? primaryAction : secondaryAction} ${busy ? "opacity-50 pointer-events-none" : ""}`}
+          >
+            {input.icon}
+          </label>
+        )}
         <input
           id={input.id}
           data-testid={input.id}
@@ -135,10 +151,10 @@ const ChallengeVideoRow: React.FC<{ prompt: Extract<Prompt, { kind: "video" }>; 
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   useUploadGuard(busy);
+  const [inApp] = useState(canRecordInApp);
+  const [recorderOpen, setRecorderOpen] = useState(false);
 
-  const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const uploadFile = async (file: File) => {
     setBusy(true);
     setProgress(0);
     setError(null);
@@ -168,6 +184,15 @@ const ChallengeVideoRow: React.FC<{ prompt: Extract<Prompt, { kind: "video" }>; 
       setError(uploadErrorMessage(err));
     } finally {
       setBusy(false);
+    }
+  };
+
+  const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      await uploadFile(file);
+    } finally {
       e.target.value = "";
     }
   };
@@ -186,7 +211,7 @@ const ChallengeVideoRow: React.FC<{ prompt: Extract<Prompt, { kind: "video" }>; 
       busy={busy}
       onFile={onFile}
       inputs={[
-        { id: `${idBase}-record`, label: `Record your ${prompt.liftType.toLowerCase()}s now`, icon: <Video className="w-5 h-5" />, accept: "video/*", capture: "user", primary: true },
+        { id: `${idBase}-record`, label: `Record your ${prompt.liftType.toLowerCase()}s now`, icon: <Video className="w-5 h-5" />, accept: "video/*", capture: "user", primary: true, onPress: inApp ? () => setRecorderOpen(true) : undefined },
         { id: `${idBase}-upload`, label: `Upload a ${prompt.liftType.toLowerCase()} video`, icon: <FolderOpen className="w-5 h-5" />, accept: "video/*", primary: false },
       ]}
     />
@@ -194,6 +219,19 @@ const ChallengeVideoRow: React.FC<{ prompt: Extract<Prompt, { kind: "video" }>; 
       <p data-testid="delete-after-analysis-on" className="-mt-1 px-3 text-xs text-muted-foreground">
         {DELETE_AFTER_ANALYSIS_LABEL}: on. Only your score is kept.
       </p>
+    )}
+    {recorderOpen && (
+      <InAppRecorder
+        onCapture={(file) => {
+          setRecorderOpen(false);
+          void uploadFile(file);
+        }}
+        onClose={() => setRecorderOpen(false)}
+        onUseCameraApp={() => {
+          setRecorderOpen(false);
+          document.getElementById(`${idBase}-record`)?.click();
+        }}
+      />
     )}
     </>
   );

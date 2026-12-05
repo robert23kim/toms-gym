@@ -32,7 +32,7 @@ const drop = (key: string) => {
   }
 };
 
-const isNative = (): boolean => {
+export const isNative = (): boolean => {
   try {
     return Capacitor.isNativePlatform();
   } catch {
