@@ -704,7 +704,7 @@ export const endedConsistencyLeaderboard: ChallengeLeaderboard = {
             Plank: 10
           },
           plank_seconds: 100,
-          pending: 1
+          pending: 0
         },
         {
           index: 4,
