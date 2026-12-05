@@ -19,9 +19,11 @@ jest.mock("../../lib/resumableUpload", () => ({ uploadVideo: jest.fn() }));
 jest.mock("../../lib/telemetry", () => ({ reportUploadError: jest.fn() }));
 
 const mockCanRecordInApp = jest.fn(() => false);
-jest.mock("../../lib/inAppRecorder", () => ({ canRecordInApp: () => mockCanRecordInApp() }));
-
 const recorded = new File(["frames"], "recording-20261204-090507.mp4", { type: "video/mp4" });
+jest.mock("../../lib/inAppRecorder", () => ({
+  canRecordInApp: () => mockCanRecordInApp(),
+  isRecorderTake: (file: File) => file.name.startsWith("recording-"),
+}));
 jest.mock("../InAppRecorder", () => ({
   __esModule: true,
   default: ({ onCapture, onClose, onUseCameraApp }: { onCapture: (f: File) => void; onClose: () => void; onUseCameraApp: () => void }) => (
@@ -119,7 +121,17 @@ describe("Record now in the Android app", () => {
     expect(fields.competition_id).toBe("c1");
     expect(fields.lift_type).toBe("Situp");
     expect(fields.user_id).toBe("u1");
+    expect((resumable.uploadVideo as jest.Mock).mock.calls[0][3]).toEqual({ compression: "off" });
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/lift/status/a1?challenge=c1"));
+  });
+
+  it("home row: a library pick still goes through the compressor", async () => {
+    (resumable.uploadVideo as jest.Mock).mockResolvedValue({ attempt_id: "a1", url: "u" });
+    renderHome();
+    const picked = new File(["mp4"], "situps.mp4", { type: "video/mp4" });
+    fireEvent.change(screen.getByTestId("home-challenge-c1-upload"), { target: { files: [picked] } });
+    await waitFor(() => expect(resumable.uploadVideo).toHaveBeenCalledTimes(1));
+    expect((resumable.uploadVideo as jest.Mock).mock.calls[0][3]).toEqual({ compression: "auto" });
   });
 
   it("home row: the library button is still a picker label", () => {

@@ -6,6 +6,7 @@ jest.mock("@capacitor/core", () => ({ Capacitor: { isNativePlatform: () => true 
 jest.mock("@capacitor/preferences", () => ({ Preferences: { get: jest.fn(), set: jest.fn(), remove: jest.fn() } }));
 
 import InAppRecorder from "../InAppRecorder";
+import { isRecorderTake } from "../../lib/inAppRecorder";
 
 class FakeRecorder {
   static instances: FakeRecorder[] = [];
@@ -74,6 +75,7 @@ describe("InAppRecorder", () => {
     expect(file.name).toMatch(/^recording-\d{8}-\d{6}\.mp4$/);
     expect(file.type).toBe("video/mp4");
     expect(file.size).toBeGreaterThan(0);
+    expect(isRecorderTake(file)).toBe(true);
     expect(track.stop).toHaveBeenCalled();
   });
 

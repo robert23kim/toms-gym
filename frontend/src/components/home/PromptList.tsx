@@ -10,7 +10,7 @@ import { uploadVideo } from "../../lib/resumableUpload";
 import { useUploadGuard } from "../../lib/useUploadGuard";
 import { reportUploadError } from "../../lib/telemetry";
 import { DELETE_AFTER_ANALYSIS_LABEL, getDeleteAfterAnalysis } from "../../lib/videoRetention";
-import { canRecordInApp } from "../../lib/inAppRecorder";
+import { canRecordInApp, isRecorderTake } from "../../lib/inAppRecorder";
 import InAppRecorder from "../InAppRecorder";
 
 interface Props {
@@ -169,7 +169,7 @@ const ChallengeVideoRow: React.FC<{ prompt: Extract<Prompt, { kind: "video" }>; 
           delete_video_after_analysis: getDeleteAfterAnalysis(),
         },
         setProgress,
-        { compression: prompt.liftType === "Plank" ? "fast-only" : "auto" },
+        { compression: isRecorderTake(file) ? "off" : prompt.liftType === "Plank" ? "fast-only" : "auto" },
       );
       if (!data.attempt_id) throw new Error("Upload finished without an attempt id");
       localStorage.setItem("last_attempt_id", data.attempt_id);

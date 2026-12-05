@@ -2,7 +2,7 @@ const mockIsNative = jest.fn(() => false);
 jest.mock("@capacitor/core", () => ({ Capacitor: { isNativePlatform: () => mockIsNative() } }));
 jest.mock("@capacitor/preferences", () => ({ Preferences: { get: jest.fn(), set: jest.fn(), remove: jest.fn() } }));
 
-import { canRecordInApp, pickRecorderMimeType, recordingFileName } from "../inAppRecorder";
+import { canRecordInApp, isRecorderTake, markRecorderTake, pickRecorderMimeType, recordingFileName } from "../inAppRecorder";
 
 type Global = { MediaRecorder?: unknown };
 const g = globalThis as unknown as Global;
@@ -62,6 +62,16 @@ describe("pickRecorderMimeType", () => {
     expect(pickRecorderMimeType()).toBe("video/mp4");
     installRecorder(["video/webm"]);
     expect(pickRecorderMimeType()).toBeNull();
+  });
+});
+
+describe("isRecorderTake", () => {
+  it("knows a take it marked and nothing else", () => {
+    const take = new File(["x"], "recording-1.mp4", { type: "video/mp4" });
+    const picked = new File(["x"], "recording-1.mp4", { type: "video/mp4" });
+    expect(markRecorderTake(take)).toBe(take);
+    expect(isRecorderTake(take)).toBe(true);
+    expect(isRecorderTake(picked)).toBe(false);
   });
 });
 

@@ -4,6 +4,7 @@ import { RefreshCw, X } from "lucide-react";
 import {
   MAX_RECORDING_MS,
   RECORDER_VIDEO_BITRATE,
+  markRecorderTake,
   pickRecorderMimeType,
   recordingFileName,
 } from "../lib/inAppRecorder";
@@ -130,7 +131,7 @@ const InAppRecorder: React.FC<Props> = ({ onCapture, onClose, onUseCameraApp }) 
       stopTracks(streamRef.current);
       streamRef.current = null;
       if (discardRef.current || chunksRef.current.length === 0) return;
-      onCapture(new File(chunksRef.current, recordingFileName(new Date()), { type: "video/mp4" }));
+      onCapture(markRecorderTake(new File(chunksRef.current, recordingFileName(new Date()), { type: "video/mp4" })));
     };
     recorderRef.current = recorder;
     recorder.start(1000);

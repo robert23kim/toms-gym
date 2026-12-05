@@ -18,6 +18,16 @@ export const canRecordInApp = (): boolean => {
   return pickRecorderMimeType() !== null;
 };
 
+const recorderTakes = new WeakSet<File>();
+
+export const markRecorderTake = (file: File): File => {
+  recorderTakes.add(file);
+  return file;
+};
+
+/** A take from the in-app recorder is already 720p at the compressor's bitrate, so uploads skip compression. */
+export const isRecorderTake = (file: File): boolean => recorderTakes.has(file);
+
 const two = (n: number): string => String(n).padStart(2, "0");
 
 export const recordingFileName = (now: Date): string =>

@@ -6,6 +6,7 @@ import axios from "axios";
 import ChallengeDetail from "../ChallengeDetail";
 import * as api from "../../lib/api";
 import { uploadVideo } from "../../lib/resumableUpload";
+import { markRecorderTake } from "../../lib/inAppRecorder";
 import { CONSISTENCY_COMPETITION_ID, consistencyRules } from "../../__fixtures__/consistencyLeaderboard";
 import { liveClubBoard } from "../../__fixtures__/liveClubBoard";
 
@@ -101,6 +102,24 @@ describe("Record now uploads the clip as soon as it is captured", () => {
       delete_video_after_analysis: false,
     });
     await waitFor(() => expect(api.triggerLiftingAnalysis).toHaveBeenCalledWith("a-1"));
+  });
+
+  it("skips compression for a take from the in-app recorder, and only for that", async () => {
+    mockUpload.mockResolvedValue({ url: "https://storage.example/a.mp4", attempt_id: "a-1", user_id: "u-1" });
+    setup("sam@example.com");
+    const f = await settledForm();
+    fireEvent.change(f.camera, { target: { files: [markRecorderTake(clip())] } });
+    await waitFor(() => expect(mockUpload).toHaveBeenCalledTimes(1));
+    expect(mockUpload.mock.calls[0][3]).toEqual({ compression: "off" });
+  });
+
+  it("keeps the compressor on for a clip from the camera app", async () => {
+    mockUpload.mockResolvedValue({ url: "https://storage.example/a.mp4", attempt_id: "a-1", user_id: "u-1" });
+    setup("sam@example.com");
+    const f = await settledForm();
+    fireEvent.change(f.camera, { target: { files: [clip()] } });
+    await waitFor(() => expect(mockUpload).toHaveBeenCalledTimes(1));
+    expect(mockUpload.mock.calls[0][3].compression).not.toBe("off");
   });
 
   it("does not upload a clip picked with Choose existing video until Submit", async () => {

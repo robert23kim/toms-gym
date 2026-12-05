@@ -36,6 +36,7 @@ import { rankChange, readRank, writeRank, RankShift } from "../lib/rankMemory";
 import { forget, getEmail, getUserId, remember } from "../lib/identity";
 import { AUTO_HELPER, AUTO_LIFT_TYPE, autoLiftTypeEnabled, isAutoLiftType, offersAutomatic } from "../lib/autoLiftType";
 import { getDeleteAfterAnalysis, setDeleteAfterAnalysis } from "../lib/videoRetention";
+import { isRecorderTake } from "../lib/inAppRecorder";
 import { DeleteAfterAnalysisCheckbox } from "../components/VideoRetention";
 
 // Use the local API URL for competitions
@@ -263,7 +264,7 @@ const ChallengeDetail: React.FC = () => {
         // 1080p → 720p ≈ 3-5× fewer bytes) and near-free, but the realtime
         // MediaRecorder fallback costs more than it saves — the analyzer only
         // samples 15fps pose, so ship the original when hardware is missing.
-        { compression: liftType === 'Plank' || liftType === AUTO_LIFT_TYPE ? 'fast-only' : 'auto' }
+        { compression: isRecorderTake(file) ? 'off' : liftType === 'Plank' || liftType === AUTO_LIFT_TYPE ? 'fast-only' : 'auto' }
       );
 
       if (data.url) {
