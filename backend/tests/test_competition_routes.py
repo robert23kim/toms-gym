@@ -788,3 +788,27 @@ def test_leaderboard_sql_carries_the_analysis_clock_for_pending(test_client):
               if 'FROM "UserCompetition"' in str(c.args[0])][0]
     assert "lr.processing_status AS analysis_status" in lb_sql
     assert "lr.updated_at AS analysis_updated_at" in lb_sql
+
+
+def test_live_club_board_cuts_pending_on_naive_analysis_timestamps(test_client):
+    """No as_of: now defaults to the wall clock; pg8000 hands back naive UTC datetimes."""
+    import datetime as _dt
+    import json as _json
+    utcnow = _dt.datetime.now(_dt.timezone.utc).replace(tzinfo=None)
+    monday = (_dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(days=2)).date()
+    monday -= _dt.timedelta(days=monday.weekday())
+    description = "Gym - " + _json.dumps({
+        "lifttypes": ["Situp", "Pushup", "Squat", "Plank"], "weightclasses": [], "gender": "",
+        "mode": "consistency", "rules": {"week_start": monday.isoformat(), "tz": "UTC"}})
+
+    def row(aid, updated):
+        return _prow(user_id="u1", name="alice", attempt_id=aid, lift_type="Pushup", weight_kg=0,
+                     status="pending", created_at=utcnow - _dt.timedelta(hours=1), video_url=f"v-{aid}",
+                     analysis_status="processing", analysis_updated_at=updated)
+
+    session = _make_session(description, [row("fresh", utcnow - _dt.timedelta(minutes=5)),
+                                          row("stuck", utcnow - _dt.timedelta(days=1))])
+    with patch("toms_gym.routes.competition_routes.get_db_connection", return_value=session):
+        resp = test_client.get("/competitions/comp1/leaderboard")
+    assert resp.status_code == 200, resp.get_json()
+    assert resp.get_json()["rows"][0]["this_week"]["pending"] == 1
