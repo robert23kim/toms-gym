@@ -42,7 +42,7 @@ def get_attempt(attempt_id):
         if result is None:
             return {"error": "Attempt not found"}, 404
             
-        return {"attempt": dict(result)}
+        return {"attempt": dict(result._mapping)}
     except Exception as e:
         logger.error(f"Error getting attempt: {str(e)}")
         if session:
