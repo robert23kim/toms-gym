@@ -757,6 +757,12 @@ const ChallengeDetail: React.FC = () => {
       setResultOutcomes((prev) => mergeOutcomes(prev, got));
       return;
     }
+    const latest = (await loadResults([attemptId]))[attemptId];
+    if (latest) setResultOutcomes((prev) => mergeOutcomes(prev, { [attemptId]: latest }));
+    if (latest?.state === "ok" && latest.result.processing_status === "completed") {
+      toast({ title: "Already analysed", description: "This video finished analysing, so it was not started again.", duration: 4000 });
+      return;
+    }
     try {
       const res = await triggerLiftingAnalysis(attemptId);
       if (res?.status !== "queued" || res.message === ANALYSIS_IN_PROGRESS) {

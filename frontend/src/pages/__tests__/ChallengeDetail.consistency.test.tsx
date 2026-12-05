@@ -674,7 +674,9 @@ describe("ChallengeDetail on a 100 Club board", () => {
       const list = await openList();
       await waitFor(() => expect(within(list).getByTestId("consistency-upload-action-f2")).toBeInTheDocument());
       fireEvent.click(within(list).getByTestId("consistency-upload-action-f1"));
+      await waitFor(() => expect(api.triggerLiftingAnalysis).toHaveBeenCalledTimes(1));
       fireEvent.click(within(list).getByTestId("consistency-upload-action-f2"));
+      await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
       expect(api.triggerLiftingAnalysis).toHaveBeenCalledTimes(1);
       expect(api.triggerLiftingAnalysis).toHaveBeenCalledWith("f1");
     });
@@ -693,6 +695,18 @@ describe("ChallengeDetail on a 100 Club board", () => {
       } finally {
         jest.useRealTimers();
       }
+    });
+
+    it("re-analyse re-reads the row first and never requeues a job that has since completed", async () => {
+      let n = 0;
+      (api.getLiftingResult as jest.Mock).mockImplementation(async () =>
+        ++n === 1 ? { processing_status: "queued", updated_at: ago(3 * 86400e3) } : situpDone);
+      setup(consistencyLeaderboard, "a1", competition, [lift("late", "2026-11-17T18:24:00+00:00", "Situp")]);
+      const list = await openList();
+      await waitFor(() => expect(within(list).getByTestId("consistency-upload-late")).toHaveTextContent("stuck"));
+      fireEvent.click(within(list).getByTestId("consistency-upload-action-late"));
+      await waitFor(() => expect(within(list).getByTestId("consistency-upload-late")).toHaveTextContent("+2"));
+      expect(api.triggerLiftingAnalysis).not.toHaveBeenCalled();
     });
   });
 });
