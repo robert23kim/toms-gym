@@ -3,6 +3,7 @@ import sqlalchemy
 from toms_gym.db import get_db_connection, Session
 from toms_gym.routes.upload_routes import auto_lift_type_error, bodyweight_weight_kg
 from toms_gym.services import lift_type_auto
+from toms_gym.services.video_retention import mask_deleted_video
 from google.cloud import storage
 import random
 import datetime
@@ -42,7 +43,7 @@ def get_attempt(attempt_id):
         if result is None:
             return {"error": "Attempt not found"}, 404
             
-        return {"attempt": dict(result._mapping)}
+        return {"attempt": mask_deleted_video(dict(result._mapping))}
     except Exception as e:
         logger.error(f"Error getting attempt: {str(e)}")
         if session:
