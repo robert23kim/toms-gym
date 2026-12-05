@@ -435,6 +435,8 @@ def _leaderboard_payload(session, competition_id, now=None):
                    a.id AS attempt_id, a.lift_type, a.weight_kg, a.status,
                    a.created_at, a.video_url, a.video_deleted_at,
                    lr.annotated_video_url,
+                   lr.processing_status AS analysis_status,
+                   lr.updated_at AS analysis_updated_at,
                    lr.report->>'total_in_plank_s'  AS held_s,
                    lr.report->>'overall_form_score' AS form_score,
                    lr.report->>'body_line_stdev_deg' AS steadiness,
@@ -504,6 +506,8 @@ def _leaderboard_payload(session, competition_id, now=None):
                 "reps": _to_int(row['reps']),
                 "rep_form_scores": row['rep_form_scores'],
                 "video_deleted_at": row['video_deleted_at'],
+                "analysis_status": row['analysis_status'],
+                "analysis_updated_at": row['analysis_updated_at'],
             }))
 
     # Metric selection: declared plank-only -> time; declared rep-lifts-only

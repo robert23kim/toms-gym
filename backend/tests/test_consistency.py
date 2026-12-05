@@ -308,6 +308,31 @@ def test_pending_attempt_counts_zero_and_is_flagged():
     assert r["attempt_id"] == "a1"
 
 
+def _analysis(att, status, updated_at):
+    return {**att, "analysis_status": status, "analysis_updated_at": updated_at}
+
+
+def test_pending_counts_only_analysis_that_moved_in_the_last_30_min():
+    from datetime import timedelta
+    base = _att("x", "Pushup", "2026-11-18", reps=None, status="pending", annotated=None)
+    cases = [
+        (_analysis({**base, "attempt_id": "fresh"}, "processing", NOW_WEEK3 - timedelta(minutes=10)), 1),
+        (_analysis({**base, "attempt_id": "stuck"}, "processing", NOW_WEEK3 - timedelta(days=3)), 0),
+        (_analysis({**base, "attempt_id": "queued_stuck"}, "queued", NOW_WEEK3 - timedelta(minutes=31)), 0),
+        (_analysis({**base, "attempt_id": "none_old"}, None, None), 0),
+        (_analysis({**base, "attempt_id": "none_new", "created_at": NOW_WEEK3 - timedelta(minutes=5)}, None, None), 1),
+        (_analysis({**_att("au", "Auto", "2026-11-18"), "status": "completed"}, "completed",
+                   NOW_WEEK3 - timedelta(minutes=1)), 0),
+        (_analysis({**_att("au2", "Auto", "2026-11-18"), "status": "pending"}, "queued",
+                   NOW_WEEK3 - timedelta(minutes=1)), 1),
+        (_analysis({**_att("au3", "Auto", "2026-11-18"), "status": "pending"}, "queued",
+                   NOW_WEEK3 - timedelta(days=2)), 0),
+    ]
+    for att, want in cases:
+        rows, _ = _rank([_p("a", "ana", [att])], NOW_WEEK3)
+        assert rows[0]["this_week"]["pending"] == want, att["attempt_id"]
+
+
 def test_failed_attempts_are_ignored():
     a = _p("a", "ana", [_att("a1", "Pushup", "2026-11-17", reps=10, status="failed")])
     rows, _ = _rank([a], NOW_WEEK3)

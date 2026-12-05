@@ -112,6 +112,8 @@ def _prow(**kw):
         "reps": kw.get("reps"),
         "rep_form_scores": kw.get("rep_form_scores"),
         "video_deleted_at": kw.get("video_deleted_at"),
+        "analysis_status": kw.get("analysis_status"),
+        "analysis_updated_at": kw.get("analysis_updated_at"),
     }
     return base
 
@@ -553,7 +555,8 @@ def test_auto_attempt_on_the_club_board_scores_nothing_and_is_pending(test_clien
     monkeypatch.setenv("ADMIN_TOKEN", "s3cret")
     auto = _prow(user_id="u1", name="alice", attempt_id="a2", lift_type="Auto",
                  weight_kg=0, status="completed", created_at="2026-11-03T18:00:00+00:00",
-                 video_url="v2", reps="40")
+                 video_url="v2", reps="40", analysis_status="processing",
+                 analysis_updated_at="2026-11-04T16:55:00+00:00")
     resp = _as_of_get(test_client, "2026-11-04T12:00:00-05:00", token="s3cret",
                       rows=[_squat_row("2026-11-03T17:00:00+00:00"), auto])
     assert resp.status_code == 200
@@ -773,3 +776,15 @@ def test_leaderboard_hides_a_deleted_video_and_keeps_the_score(test_client, desc
               if 'FROM "UserCompetition"' in str(c.args[0])][0]
     assert "a.video_deleted_at" in lb_sql
     assert "a.video_url IS NOT NULL" in lb_sql
+
+
+def test_leaderboard_sql_carries_the_analysis_clock_for_pending(test_client):
+    description = ('Gym - {"lifttypes": ["Situp", "Pushup", "Squat", "Plank"], "weightclasses": [], '
+                   '"gender": "", "mode": "consistency"}')
+    session = _make_session(description, [_squat_row("2026-11-03T17:00:00+00:00")])
+    with patch("toms_gym.routes.competition_routes.get_db_connection", return_value=session):
+        assert test_client.get("/competitions/comp1/leaderboard").status_code == 200
+    lb_sql = [str(c.args[0]) for c in session.execute.call_args_list
+              if 'FROM "UserCompetition"' in str(c.args[0])][0]
+    assert "lr.processing_status AS analysis_status" in lb_sql
+    assert "lr.updated_at AS analysis_updated_at" in lb_sql

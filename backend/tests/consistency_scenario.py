@@ -8,7 +8,7 @@ are generated from this through the real payload builder:
 """
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 from unittest.mock import MagicMock
 from zoneinfo import ZoneInfo
 
@@ -50,6 +50,8 @@ def _row(uid, name, aid=None, lift=None, day=None, *, reps=None, held_s=None,
         "reps": None if reps is None else str(reps),
         "rep_form_scores": scores,
         "video_deleted_at": None,
+        "analysis_status": ("completed" if analysed else "processing") if aid else None,
+        "analysis_updated_at": (_noon(*day) if analysed else AS_OF - timedelta(minutes=5)) if aid else None,
     }
 
 
