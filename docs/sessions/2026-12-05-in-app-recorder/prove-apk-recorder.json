@@ -56,7 +56,7 @@
   "label": "cameras with the recorder open",
   "value": [
    "Device 0 is closed, no client instance",
-   "12-05 00:02:59 : Device 1 is open. Client instance dump:",
+   "12-05 00:18:14 : Device 1 is open. Client instance dump:",
    "Client package: com.tomsgym.app",
    "Facing: Front",
    "Facing: Back"
@@ -95,7 +95,7 @@
    "Device 1 is closed, no client instance",
    "Facing: Front",
    "Facing: Back",
-   "12-05 00:03:10 : Device 1 is open. Client instance dump:",
+   "12-05 00:18:24 : Device 1 is open. Client instance dump:",
    "Client package: com.tomsgym.app"
   ]
  },
@@ -103,7 +103,7 @@
   "label": "writes (all fulfilled by this script)",
   "value": [
    "POST /upload/signed-url",
-   "  signed-url body: {\"filename\":\"recording-20261205-000310.mp4\",\"content_type\":\"video/mp4\"}",
+   "  signed-url body: {\"filename\":\"recording-20261205-001824.mp4\",\"content_type\":\"video/mp4\"}",
    "PUT https://storage.googleapis.com/fake-upload/object",
    "POST /upload/finalize",
    "  finalize body: {\"object_name\":\"videos/prove-recorder.mp4\",\"public_url\":\"https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/prove-recorder.mp4\",\"competition_id\":\"32ca7bad-a970-4a09-acec-02b768793063\",\"lift_type\":\"Auto\",\"weight\":\"0\",\"email\":\"prove-recorder@example.com\",\"delete_video_after_analysis\":false}",
@@ -114,9 +114,9 @@
  {
   "label": "uploaded body",
   "value": {
-   "name": "recording-20261205-000310.mp4",
+   "name": "recording-20261205-001824.mp4",
    "type": "video/mp4",
-   "size": 575358,
+   "size": 559011,
    "saved": "recorded-on-emulator.mp4"
   }
  }
