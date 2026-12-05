@@ -1,5 +1,7 @@
 # 2026-12-05 situp one-rep undercount and stale "analysing" rows
 
+**Current state lives in `2026-12-05-situp-fix-deployed-and-analysing-refresh.md`.** This file was written when the workflow stopped, before the engine deploy; below the outcome section it still says "not live" for the engine.
+
 Notes and artifacts: `2026-12-05-situp-one-rep-and-refresh/` (notes-*.md hold the detail).
 
 ## Outcome first
