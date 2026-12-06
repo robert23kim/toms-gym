@@ -278,3 +278,22 @@ def test_migration_022_skips_the_alter_once_the_column_exists(monkeypatch):
     calls = _migrate(monkeypatch, 1)
     assert any("column_name = 'video_rotation'" in s for s in calls)
     assert [s for s in calls if "video_rotation" in s and "ALTER TABLE" in s] == []
+
+
+@pytest.mark.parametrize("post", [_finalize, _multipart])
+def test_upload_logs_a_stored_turn_including_zero(client, bucket, monkeypatch, caplog, post):
+    session = _upload_session(SINGLE_DESC)
+    _use(monkeypatch, session)
+    with caplog.at_level("INFO", logger="toms_gym.routes.upload_routes"):
+        assert post(client, video_rotation=0).status_code == 200
+    stored = [r.getMessage() for r in caplog.records if "VIDEO_ROTATION_STORED" in r.getMessage()]
+    assert len(stored) == 1 and stored[0].endswith(" cw=0")
+
+
+@pytest.mark.parametrize("post", [_finalize, _multipart])
+def test_upload_without_a_turn_logs_nothing_new(client, bucket, monkeypatch, caplog, post):
+    session = _upload_session(SINGLE_DESC)
+    _use(monkeypatch, session)
+    with caplog.at_level("INFO", logger="toms_gym.routes.upload_routes"):
+        assert post(client).status_code == 200
+    assert not [r for r in caplog.records if "VIDEO_ROTATION" in r.getMessage()]

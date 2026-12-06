@@ -463,6 +463,8 @@ def upload_video():
             logger.info("Committing Attempt transaction")
             session.commit()
             logger.info(f"Successfully created attempt record with ID: {attempt_id}")
+            if video_rotation is not None:
+                logger.info(f"VIDEO_ROTATION_STORED attempt={attempt_id} cw={video_rotation}")
             
             # Return the file information along with the attempt ID
             logger.info("=== UPLOAD VIDEO FUNCTION COMPLETED SUCCESSFULLY ===")
@@ -650,6 +652,8 @@ def finalize_upload():
             video_rotation=video_rotation,
         )
         logger.info(f"Finalize succeeded: attempt={attempt_id}, user={resolved_user_id}")
+        if video_rotation is not None:
+            logger.info(f"VIDEO_ROTATION_STORED attempt={attempt_id} cw={video_rotation}")
         return jsonify({
             'message': 'Upload finalized and attempt created',
             'url': public_url,
