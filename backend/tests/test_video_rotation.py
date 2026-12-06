@@ -3,6 +3,7 @@
 Upload stores it, dispatch sends it to the engine only for 90/180/270, and an admin
 override on POST /lifting/analyze/<id> repairs stored clips.
 """
+import re
 from io import BytesIO
 from types import SimpleNamespace
 
@@ -67,6 +68,17 @@ def _attempt_inserts(session):
             if 'INSERT INTO "Attempt"' in str(c.args[0])]
 
 
+TODAYS_COLUMNS = ["id", "user_competition_id", "lift_type", "weight_kg", "status", "video_url",
+                  "delete_video_after_analysis"]
+
+
+def _columns_and_values(sql):
+    match = re.search(r'INSERT INTO "Attempt"\s*\(([^)]*)\)\s*VALUES\s*\(([^)]*)\)', sql)
+    assert match, sql
+    return ([c.strip() for c in match.group(1).split(",")],
+            [v.strip() for v in match.group(2).split(",")])
+
+
 @pytest.mark.parametrize("post", [_finalize, _multipart])
 @pytest.mark.parametrize("sent,stored", [(90, 90), ("270", 270), (0, 0)])
 def test_upload_stores_the_rotation(client, bucket, monkeypatch, post, sent, stored):
@@ -74,7 +86,9 @@ def test_upload_stores_the_rotation(client, bucket, monkeypatch, post, sent, sto
     _use(monkeypatch, session)
     assert post(client, video_rotation=sent).status_code == 200
     [(sql, params)] = _attempt_inserts(session)
-    assert "video_rotation" in sql and ":video_rotation" in sql
+    columns, values = _columns_and_values(sql)
+    assert columns == TODAYS_COLUMNS + ["video_rotation"]
+    assert values == [f":{c}" for c in columns]
     assert params["video_rotation"] == stored
 
 
@@ -85,6 +99,9 @@ def test_upload_without_a_valid_rotation_runs_todays_insert(client, bucket, monk
     _use(monkeypatch, session)
     assert post(client, **extra).status_code == 200
     [(sql, params)] = _attempt_inserts(session)
+    columns, values = _columns_and_values(sql)
+    assert columns == TODAYS_COLUMNS
+    assert values == [f":{c}" for c in columns]
     assert "video_rotation" not in sql
     assert "video_rotation" not in params
 
@@ -133,7 +150,14 @@ def test_dispatch_payload_is_todays_for_null_and_zero(monkeypatch, stored):
 def test_dispatch_without_the_column_still_analyses_as_today(monkeypatch):
     session, engine = _rotation_job(monkeypatch, None, read_error=RuntimeError("column does not exist"))
     assert engine.calls == [TODAY]
-    assert session.rollback.called
+    steps = []
+    for name, args, _ in session.mock_calls:
+        if name == "execute":
+            steps.append("rotation read" if ROTATION_READ in str(args[0]) else "execute")
+        elif name in ("rollback", "commit"):
+            steps.append(name)
+    after_read = steps[steps.index("rotation read") + 1:]
+    assert after_read and after_read[0] == "rollback", steps
     assert _writes(session, 'UPDATE "LiftingResult"')[0]["id"] == RESULT_ID
 
 
