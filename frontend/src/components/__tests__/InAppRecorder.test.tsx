@@ -162,6 +162,17 @@ describe("InAppRecorder", () => {
       expect(recorderRotation(onCapture.mock.calls[0][0] as File)).toBe(270);
     });
 
+    it("drops readings with a missing axis even when they outnumber the real ones", async () => {
+      const { onCapture } = mount();
+      await ready();
+      fireEvent.click(screen.getByTestId("recorder-record"));
+      motion(LEFT_DOWN);
+      motion({ x: null, y: null, z: null });
+      motion({ x: null, y: null, z: null });
+      fireEvent.click(screen.getByTestId("recorder-stop"));
+      expect(recorderRotation(onCapture.mock.calls[0][0] as File)).toBe(90);
+    });
+
     it("does not know without samples or with the screen rotated, and the take is still a recorder take", async () => {
       const first = mount();
       await ready();
