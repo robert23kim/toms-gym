@@ -113,6 +113,32 @@ describe("Record now uploads the clip as soon as it is captured", () => {
     expect(mockUpload.mock.calls[0][3]).toEqual({ compression: "off" });
   });
 
+  it("sends the recorder's video_rotation with the take, and nothing for a take with no reading", async () => {
+    mockUpload.mockResolvedValue({ url: "https://storage.example/a.mp4", attempt_id: "a-1", user_id: "u-1" });
+    setup("sam@example.com");
+    const f = await settledForm();
+    fireEvent.change(f.camera, { target: { files: [markRecorderTake(clip(), 90)] } });
+    await waitFor(() => expect(mockUpload).toHaveBeenCalledTimes(1));
+    expect(mockUpload.mock.calls[0][1]).toEqual({
+      competition_id: ID,
+      lift_type: f.select.value,
+      weight: f.weight.value,
+      email: "sam@example.com",
+      delete_video_after_analysis: false,
+      video_rotation: 90,
+    });
+  });
+
+  it("sends no video_rotation for a recorder take whose orientation is not known", async () => {
+    mockUpload.mockResolvedValue({ url: "https://storage.example/a.mp4", attempt_id: "a-1", user_id: "u-1" });
+    setup("sam@example.com");
+    const f = await settledForm();
+    fireEvent.change(f.camera, { target: { files: [markRecorderTake(clip(), null)] } });
+    await waitFor(() => expect(mockUpload).toHaveBeenCalledTimes(1));
+    expect("video_rotation" in mockUpload.mock.calls[0][1]).toBe(false);
+    expect(mockUpload.mock.calls[0][3]).toEqual({ compression: "off" });
+  });
+
   it("keeps the compressor on for a clip from the camera app", async () => {
     mockUpload.mockResolvedValue({ url: "https://storage.example/a.mp4", attempt_id: "a-1", user_id: "u-1" });
     setup("sam@example.com");

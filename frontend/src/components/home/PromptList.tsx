@@ -10,7 +10,7 @@ import { uploadVideo } from "../../lib/resumableUpload";
 import { useUploadGuard } from "../../lib/useUploadGuard";
 import { reportUploadError } from "../../lib/telemetry";
 import { DELETE_AFTER_ANALYSIS_LABEL, getDeleteAfterAnalysis } from "../../lib/videoRetention";
-import { canRecordInApp, isRecorderTake } from "../../lib/inAppRecorder";
+import { canRecordInApp, isRecorderTake, recorderUploadFields } from "../../lib/inAppRecorder";
 import InAppRecorder from "../InAppRecorder";
 
 interface Props {
@@ -167,6 +167,7 @@ const ChallengeVideoRow: React.FC<{ prompt: Extract<Prompt, { kind: "video" }>; 
           weight: "0",
           user_id: userId,
           delete_video_after_analysis: getDeleteAfterAnalysis(),
+          ...recorderUploadFields(file),
         },
         setProgress,
         { compression: isRecorderTake(file) ? "off" : prompt.liftType === "Plank" ? "fast-only" : "auto" },

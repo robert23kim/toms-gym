@@ -23,6 +23,7 @@ const recorded = new File(["frames"], "recording-20261204-090507.mp4", { type: "
 jest.mock("../../lib/inAppRecorder", () => ({
   canRecordInApp: () => mockCanRecordInApp(),
   isRecorderTake: (file: File) => file.name.startsWith("recording-"),
+  recorderUploadFields: (file: File) => (file.name.startsWith("recording-") ? { video_rotation: 90 } : {}),
 }));
 jest.mock("../InAppRecorder", () => ({
   __esModule: true,
@@ -71,6 +72,21 @@ describe("Record now in a browser (unchanged)", () => {
     expect(label).toHaveAttribute("for", "home-challenge-c1-record");
     expect(screen.getByTestId("home-challenge-c1-record")).toHaveAttribute("capture", "user");
     expect(screen.queryByTestId("home-challenge-c1-record-in-app")).toBeNull();
+  });
+
+  it("home row: a browser capture uploads exactly today's fields, with no video_rotation", async () => {
+    (resumable.uploadVideo as jest.Mock).mockResolvedValue({ attempt_id: "a1", url: "u" });
+    renderHome();
+    const captured = new File(["mp4"], "VID_20261206.mp4", { type: "video/mp4" });
+    fireEvent.change(screen.getByTestId("home-challenge-c1-record"), { target: { files: [captured] } });
+    await waitFor(() => expect(resumable.uploadVideo).toHaveBeenCalledTimes(1));
+    expect((resumable.uploadVideo as jest.Mock).mock.calls[0][1]).toEqual({
+      competition_id: "c1",
+      lift_type: "Situp",
+      weight: "0",
+      user_id: "u1",
+      delete_video_after_analysis: false,
+    });
   });
 });
 
@@ -121,6 +137,7 @@ describe("Record now in the Android app", () => {
     expect(fields.competition_id).toBe("c1");
     expect(fields.lift_type).toBe("Situp");
     expect(fields.user_id).toBe("u1");
+    expect(fields.video_rotation).toBe(90);
     expect((resumable.uploadVideo as jest.Mock).mock.calls[0][3]).toEqual({ compression: "off" });
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/lift/status/a1?challenge=c1"));
   });
@@ -131,6 +148,7 @@ describe("Record now in the Android app", () => {
     const picked = new File(["mp4"], "situps.mp4", { type: "video/mp4" });
     fireEvent.change(screen.getByTestId("home-challenge-c1-upload"), { target: { files: [picked] } });
     await waitFor(() => expect(resumable.uploadVideo).toHaveBeenCalledTimes(1));
+    expect("video_rotation" in (resumable.uploadVideo as jest.Mock).mock.calls[0][1]).toBe(false);
     expect((resumable.uploadVideo as jest.Mock).mock.calls[0][3]).toEqual({ compression: "auto" });
   });
 

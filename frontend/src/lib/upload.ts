@@ -1,6 +1,7 @@
 import axios from "axios";
 import { API_URL } from "../config";
 import { PhaseTimer, untimed } from "./uploadTiming";
+import type { VideoRotation } from "./inAppRecorder";
 
 export interface UploadFields {
   competition_id: string;
@@ -9,6 +10,7 @@ export interface UploadFields {
   user_id?: string;
   email?: string;
   delete_video_after_analysis: boolean;
+  video_rotation?: VideoRotation;
 }
 
 export interface FinalizeResponse {

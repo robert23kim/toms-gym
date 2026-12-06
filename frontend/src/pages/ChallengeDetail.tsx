@@ -37,7 +37,7 @@ import { rankChange, readRank, writeRank, RankShift } from "../lib/rankMemory";
 import { forget, getEmail, getUserId, remember } from "../lib/identity";
 import { AUTO_HELPER, AUTO_LIFT_TYPE, autoLiftTypeEnabled, isAutoLiftType, offersAutomatic } from "../lib/autoLiftType";
 import { getDeleteAfterAnalysis, setDeleteAfterAnalysis } from "../lib/videoRetention";
-import { isRecorderTake } from "../lib/inAppRecorder";
+import { isRecorderTake, recorderUploadFields } from "../lib/inAppRecorder";
 import { DeleteAfterAnalysisCheckbox } from "../components/VideoRetention";
 
 // Use the local API URL for competitions
@@ -282,6 +282,7 @@ const ChallengeDetail: React.FC = () => {
           weight: liftType === AUTO_LIFT_TYPE ? "0" : weight,
           email,
           delete_video_after_analysis: deleteAfter,
+          ...recorderUploadFields(file),
         },
         (pct) => setUploadProgress(pct),
         // Planks: hardware WebCodecs compression is a big transfer win (phone
