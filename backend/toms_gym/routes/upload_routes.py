@@ -13,6 +13,7 @@ import traceback
 import sys
 from toms_gym.services import lift_type_auto
 from toms_gym.services.video_retention import parse_delete_flag
+from toms_gym.services.video_rotation import parse_video_rotation
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -105,8 +106,21 @@ def _resolve_user_id(session, user_id, email):
     return '1'
 
 
+def _attempt_insert_sql(video_rotation, returning=""):
+    """INSERT for a new Attempt; video_rotation is named only when known, so other uploads run today's statement."""
+    rotation_col = ", video_rotation" if video_rotation is not None else ""
+    rotation_val = ", :video_rotation" if video_rotation is not None else ""
+    return f'''
+            INSERT INTO "Attempt" (id, user_competition_id, lift_type, weight_kg, status, video_url,
+                                   delete_video_after_analysis{rotation_col})
+            VALUES (:id, :user_competition_id, :lift_type, :weight_kg, :status, :video_url,
+                    :delete_video_after_analysis{rotation_val})
+            {returning}
+        '''
+
+
 def _create_attempt_record(session, user_id, competition_id, database_lift_type, weight, video_url,
-                           delete_video_after_analysis=False):
+                           delete_video_after_analysis=False, video_rotation=None):
     """Find-or-create the UserCompetition, then insert a pending Attempt.
 
     Returns (attempt_id, user_competition_id). Commits within the passed
@@ -150,18 +164,13 @@ def _create_attempt_record(session, user_id, competition_id, database_lift_type,
     weight_kg = bodyweight_weight_kg(database_lift_type, weight_kg)
 
     attempt_id = str(uuid.uuid4())
-    session.execute(
-        sqlalchemy.text('''
-            INSERT INTO "Attempt" (id, user_competition_id, lift_type, weight_kg, status, video_url,
-                                   delete_video_after_analysis)
-            VALUES (:id, :user_competition_id, :lift_type, :weight_kg, :status, :video_url,
-                    :delete_video_after_analysis)
-        '''),
-        {"id": attempt_id, "user_competition_id": user_competition_id,
-         "lift_type": database_lift_type, "weight_kg": weight_kg,
-         "status": "pending", "video_url": video_url,
-         "delete_video_after_analysis": bool(delete_video_after_analysis)}
-    )
+    params = {"id": attempt_id, "user_competition_id": user_competition_id,
+              "lift_type": database_lift_type, "weight_kg": weight_kg,
+              "status": "pending", "video_url": video_url,
+              "delete_video_after_analysis": bool(delete_video_after_analysis)}
+    if video_rotation is not None:
+        params["video_rotation"] = video_rotation
+    session.execute(sqlalchemy.text(_attempt_insert_sql(video_rotation)), params)
     session.commit()
     logger.info(f"Created attempt {attempt_id} (lift_type={database_lift_type}, weight_kg={weight_kg})")
     return attempt_id, user_competition_id
@@ -233,6 +242,7 @@ def upload_video():
     lift_type = request.form.get('lift_type', 'snatch')  # Default to 'snatch' if not provided
     weight = request.form.get('weight', '0')  # Default to '0' if not provided
     delete_video_after_analysis = parse_delete_flag(request.form.get('delete_video_after_analysis'))
+    video_rotation = parse_video_rotation(request.form.get('video_rotation'))
 
     # Log received data
     logger.info(f"Received data - competition_id: {competition_id}, user_id: {user_id}, email: {email}")
@@ -420,13 +430,7 @@ def upload_video():
                 weight_kg = 0
             weight_kg = bodyweight_weight_kg(database_lift_type, weight_kg)
                 
-            insert_attempt_query = """
-                INSERT INTO "Attempt" (id, user_competition_id, lift_type, weight_kg, status, video_url,
-                                       delete_video_after_analysis)
-                VALUES (:id, :user_competition_id, :lift_type, :weight_kg, :status, :video_url,
-                        :delete_video_after_analysis)
-                RETURNING id
-            """
+            insert_attempt_query = _attempt_insert_sql(video_rotation, returning="RETURNING id")
             
             # Add additional logging before commit
             logger.info("Committing UserCompetition transaction")
@@ -444,6 +448,8 @@ def upload_video():
                 "video_url": video_url,
                 "delete_video_after_analysis": delete_video_after_analysis,
             }
+            if video_rotation is not None:
+                insert_params["video_rotation"] = video_rotation
             logger.info(f"Attempt insert parameters: {insert_params}")
             
             # Now create the attempt
@@ -608,6 +614,7 @@ def finalize_upload():
     lift_type = data.get('lift_type', 'snatch')
     weight = data.get('weight', '0')
     delete_video_after_analysis = parse_delete_flag(data.get('delete_video_after_analysis'))
+    video_rotation = parse_video_rotation(data.get('video_rotation'))
 
     logger.info(f"Finalize upload: object={object_name}, competition={competition_id}, "
                 f"user_id={user_id}, email={email}, lift_type={lift_type}")
@@ -640,6 +647,7 @@ def finalize_upload():
         attempt_id, user_competition_id = _create_attempt_record(
             session, resolved_user_id, competition_id, database_lift_type, weight, public_url,
             delete_video_after_analysis=delete_video_after_analysis,
+            video_rotation=video_rotation,
         )
         logger.info(f"Finalize succeeded: attempt={attempt_id}, user={resolved_user_id}")
         return jsonify({

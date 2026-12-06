@@ -196,6 +196,21 @@ def _apply_video_retention(get_connection, attempt_id):
         logger.warning(f"VIDEO_DELETE_FAILED attempt={attempt_id} hook_error={type(e).__name__}: {e}")
 
 
+def _stored_video_rotation(session, attempt_id):
+    """Attempt.video_rotation for the engine, or None (also when the 022 column is missing)."""
+    from toms_gym.services.video_rotation import engine_video_rotation
+    try:
+        row = session.execute(
+            sqlalchemy.text('SELECT video_rotation FROM "Attempt" WHERE id = :attempt_id'),
+            {"attempt_id": attempt_id},
+        ).fetchone()
+    except Exception as e:
+        session.rollback()
+        logger.warning(f"VIDEO_ROTATION_READ_FAILED attempt={attempt_id} {type(e).__name__}: {e}")
+        return None
+    return engine_video_rotation(row.video_rotation) if row is not None else None
+
+
 def _video_deleted_locked(session, attempt_id):
     """Locks the Attempt row (the order every writer uses) and reports whether its video is gone."""
     row = session.execute(
@@ -239,6 +254,10 @@ def _process_job(get_connection, result_id, attempt_id, video_url, lift_type=Non
             payload["candidates"] = lift_type_auto.engine_candidates(declared)
         elif lift_type:
             payload["lift_type"] = _normalize_lift_type(lift_type)
+        video_rotation = _stored_video_rotation(session, attempt_id)
+        if video_rotation is not None:
+            payload["video_rotation"] = video_rotation
+            logger.info(f"VIDEO_ROTATION attempt={attempt_id} cw={video_rotation}")
         # Release the read locks before the engine call (up to 890 s) so a startup ALTER never waits on it.
         session.commit()
 

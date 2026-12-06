@@ -140,6 +140,25 @@ def run_startup_migrations():
             session.rollback()
             logging.error(f"Attempt video retention 021 migration FAILED: {e}")
 
+        # Recorder clip orientation, clockwise degrees to upright (migration 022)
+        try:
+            present = session.execute(sqlalchemy.text("""
+                SELECT count(*) FROM information_schema.columns
+                WHERE table_schema = current_schema() AND table_name = 'Attempt'
+                  AND column_name = 'video_rotation'
+            """)).scalar()
+            session.commit()
+            if not present:
+                session.execute(sqlalchemy.text("SET LOCAL lock_timeout = '5s'"))
+                session.execute(sqlalchemy.text("""
+                    ALTER TABLE "Attempt" ADD COLUMN IF NOT EXISTS video_rotation SMALLINT
+                """))
+                session.commit()
+            logging.info("Attempt video_rotation 022 migration complete")
+        except Exception as e:
+            session.rollback()
+            logging.error(f"Attempt video_rotation 022 migration FAILED: {e}")
+
         # Create BowlingResult table if not exists
         try:
             session.execute(sqlalchemy.text("""

@@ -42,6 +42,7 @@ exec "$PYTHON" -m pytest \
   tests/test_video_retention.py \
   tests/test_video_retention_pg.py \
   tests/test_attempt_get_route.py \
+  tests/test_video_rotation.py \
   --noconftest -q \
   --deselect tests/test_golf_parser.py::test_rate_limit_bypass_is_wired \
   --deselect tests/test_golf_parser.py::test_upload_resolves_existing_course_by_name \

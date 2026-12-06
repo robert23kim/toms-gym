@@ -8,6 +8,7 @@ from toms_gym.db import get_db_connection
 from toms_gym.services.analysis_dispatch import enqueue_analysis_job
 from toms_gym.services.lift_type_auto import needs_lift_type
 from toms_gym.services.video_retention import mask_deleted_video
+from toms_gym.services.video_rotation import INVALID_ROTATION_ERROR, parse_video_rotation
 
 VIDEO_DELETED_ERROR = {"error": "Video was deleted after analysis", "video_deleted": True}
 STUCK_AFTER_MIN = 30
@@ -76,7 +77,22 @@ def queue_lifting_analysis(session, attempt_id):
 
 @lifting_bp.route('/analyze/<string:attempt_id>', methods=['POST'])
 def trigger_analysis(attempt_id):
-    """Trigger lifting analysis for an attempt. Creates LiftingResult if not exists."""
+    """Trigger lifting analysis for an attempt. Creates LiftingResult if not exists.
+
+    Admin only: body {"video_rotation": 0|90|180|270} stores that turn on the attempt before the requeue.
+    """
+    body = request.get_json(silent=True)
+    override = isinstance(body, dict) and "video_rotation" in body
+    video_rotation = None
+    if override:
+        from toms_gym.routes.ticket_routes import _require_admin
+        denied = _require_admin()
+        if denied:
+            return denied
+        video_rotation = parse_video_rotation(body["video_rotation"])
+        if video_rotation is None:
+            return jsonify({"error": INVALID_ROTATION_ERROR}), 400
+
     session = None
     try:
         session = get_db_connection()
@@ -98,10 +114,21 @@ def trigger_analysis(attempt_id):
         if not attempt.video_url:
             return jsonify({"error": "Attempt has no video"}), 400
 
+        if override:
+            session.execute(
+                sqlalchemy.text('UPDATE "Attempt" SET video_rotation = :video_rotation WHERE id = :attempt_id'),
+                {"attempt_id": attempt_id, "video_rotation": video_rotation}
+            )
+            logger.info(f"VIDEO_ROTATION_OVERRIDE attempt={attempt_id} cw={video_rotation}")
+
         result_id, status, outcome = queue_lifting_analysis(session, attempt_id)
         if outcome == "video_deleted":
             session.rollback()
             return jsonify(VIDEO_DELETED_ERROR), 409
+        if override and outcome == "in_progress":
+            session.rollback()
+            return jsonify({"lifting_result_id": result_id, "status": status,
+                            "error": "Analysis in progress; video_rotation not stored, retry when it ends"}), 409
         if outcome == "requeued":
             return jsonify({
                 "lifting_result_id": result_id,
