@@ -2,14 +2,18 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { RefreshCw, X } from "lucide-react";
 import {
+  type CameraFacing,
+  type Gravity,
   MAX_RECORDING_MS,
   RECORDER_VIDEO_BITRATE,
   markRecorderTake,
+  medianGravity,
   pickRecorderMimeType,
   recordingFileName,
+  rotationFromGravity,
 } from "../lib/inAppRecorder";
 
-type Facing = "user" | "environment";
+type Facing = CameraFacing;
 type Phase = "starting" | "ready" | "recording" | "error";
 
 interface Props {
@@ -52,6 +56,8 @@ const InAppRecorder: React.FC<Props> = ({ onCapture, onClose, onUseCameraApp }) 
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const capRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wakeRef = useRef<WakeLockHandle | null>(null);
+  const gravityRef = useRef<Gravity[]>([]);
+  const motionRef = useRef<((e: DeviceMotionEvent) => void) | null>(null);
 
   const clearTimers = (): void => {
     if (tickRef.current) clearInterval(tickRef.current);
@@ -63,6 +69,23 @@ const InAppRecorder: React.FC<Props> = ({ onCapture, onClose, onUseCameraApp }) 
   const releaseWake = (): void => {
     void wakeRef.current?.release().catch(() => {});
     wakeRef.current = null;
+  };
+
+  const stopMotion = (): void => {
+    if (motionRef.current) window.removeEventListener("devicemotion", motionRef.current);
+    motionRef.current = null;
+  };
+
+  const startMotion = (): void => {
+    stopMotion();
+    gravityRef.current = [];
+    const onMotion = (e: DeviceMotionEvent): void => {
+      const g = e.accelerationIncludingGravity;
+      if (!g || g.x == null || g.y == null || g.z == null) return;
+      gravityRef.current.push({ x: g.x, y: g.y, z: g.z });
+    };
+    motionRef.current = onMotion;
+    window.addEventListener("devicemotion", onMotion);
   };
 
   useEffect(() => {
@@ -109,6 +132,7 @@ const InAppRecorder: React.FC<Props> = ({ onCapture, onClose, onUseCameraApp }) 
       stopRecording();
       clearTimers();
       releaseWake();
+      stopMotion();
     };
   }, [stopRecording]);
 
@@ -128,12 +152,16 @@ const InAppRecorder: React.FC<Props> = ({ onCapture, onClose, onUseCameraApp }) 
     recorder.onstop = (): void => {
       clearTimers();
       releaseWake();
+      stopMotion();
       stopTracks(streamRef.current);
       streamRef.current = null;
       if (discardRef.current || chunksRef.current.length === 0) return;
-      onCapture(markRecorderTake(new File(chunksRef.current, recordingFileName(new Date()), { type: "video/mp4" })));
+      const gravity = medianGravity(gravityRef.current);
+      const rotation = gravity ? rotationFromGravity(gravity, facing, window.screen.orientation?.angle ?? 0) : null;
+      onCapture(markRecorderTake(new File(chunksRef.current, recordingFileName(new Date()), { type: "video/mp4" }), rotation));
     };
     recorderRef.current = recorder;
+    startMotion();
     recorder.start(1000);
     const startedAt = Date.now();
     setElapsedMs(0);

@@ -2,7 +2,17 @@ const mockIsNative = jest.fn(() => false);
 jest.mock("@capacitor/core", () => ({ Capacitor: { isNativePlatform: () => mockIsNative() } }));
 jest.mock("@capacitor/preferences", () => ({ Preferences: { get: jest.fn(), set: jest.fn(), remove: jest.fn() } }));
 
-import { canRecordInApp, isRecorderTake, markRecorderTake, pickRecorderMimeType, recordingFileName } from "../inAppRecorder";
+import {
+  canRecordInApp,
+  isRecorderTake,
+  markRecorderTake,
+  medianGravity,
+  pickRecorderMimeType,
+  recorderRotation,
+  recorderUploadFields,
+  recordingFileName,
+  rotationFromGravity,
+} from "../inAppRecorder";
 
 type Global = { MediaRecorder?: unknown };
 const g = globalThis as unknown as Global;
@@ -69,9 +79,82 @@ describe("isRecorderTake", () => {
   it("knows a take it marked and nothing else", () => {
     const take = new File(["x"], "recording-1.mp4", { type: "video/mp4" });
     const picked = new File(["x"], "recording-1.mp4", { type: "video/mp4" });
-    expect(markRecorderTake(take)).toBe(take);
+    expect(markRecorderTake(take, 90)).toBe(take);
     expect(isRecorderTake(take)).toBe(true);
     expect(isRecorderTake(picked)).toBe(false);
+  });
+
+  it("still knows a take whose orientation is not known, so it skips compression", () => {
+    const take = markRecorderTake(new File(["x"], "recording-2.mp4", { type: "video/mp4" }), null);
+    expect(isRecorderTake(take)).toBe(true);
+    expect(recorderRotation(take)).toBeNull();
+  });
+});
+
+describe("rotationFromGravity", () => {
+  const G = 9.8;
+  it.each`
+    edge        | g                          | user   | environment
+    ${"bottom"} | ${{ x: 0, y: G, z: 0 }}    | ${0}   | ${0}
+    ${"top"}    | ${{ x: 0, y: -G, z: 0 }}   | ${180} | ${180}
+    ${"left"}   | ${{ x: G, y: 0, z: 0 }}    | ${90}  | ${270}
+    ${"right"}  | ${{ x: -G, y: 0, z: 0 }}   | ${270} | ${90}
+  `("$edge edge down: front $user, back $environment", ({ g, user, environment }) => {
+    expect(rotationFromGravity(g, "user", 0)).toBe(user);
+    expect(rotationFromGravity(g, "environment", 0)).toBe(environment);
+  });
+
+  it("picks the axis gravity mostly lies on, and |y| wins a tie", () => {
+    expect(rotationFromGravity({ x: 7, y: 6, z: 2 }, "user", 0)).toBe(90);
+    expect(rotationFromGravity({ x: -6, y: 7, z: 2 }, "user", 0)).toBe(0);
+    expect(rotationFromGravity({ x: 6, y: 6, z: 0 }, "user", 0)).toBe(0);
+    expect(rotationFromGravity({ x: 6, y: -6, z: 0 }, "user", 0)).toBe(180);
+  });
+
+  it("does not know when the phone lies flat", () => {
+    expect(rotationFromGravity({ x: 1, y: 2, z: 9.5 }, "user", 0)).toBeNull();
+    expect(rotationFromGravity({ x: -4.8, y: 4.8, z: 7 }, "environment", 0)).toBeNull();
+    expect(rotationFromGravity({ x: 4.9, y: 0, z: 8.5 }, "user", 0)).toBe(90);
+  });
+
+  it("does not know when the screen itself is rotated", () => {
+    expect(rotationFromGravity({ x: G, y: 0, z: 0 }, "user", 90)).toBeNull();
+    expect(rotationFromGravity({ x: 0, y: G, z: 0 }, "user", 270)).toBeNull();
+  });
+});
+
+describe("medianGravity", () => {
+  it("takes the per-axis median, so the moments around pressing record do not count", () => {
+    const samples = [
+      { x: 0.2, y: 9.7, z: 0.5 },
+      { x: 9.6, y: 0.4, z: 0.3 },
+      { x: 9.8, y: 0.2, z: 0.1 },
+      { x: 9.7, y: 0.3, z: 0.2 },
+      { x: 3, y: 4, z: 8 },
+    ];
+    expect(medianGravity(samples)).toEqual({ x: 9.6, y: 0.4, z: 0.3 });
+  });
+
+  it("averages the middle pair on an even count and is null with no samples", () => {
+    expect(medianGravity([{ x: 1, y: 2, z: 3 }, { x: 3, y: 4, z: 5 }])).toEqual({ x: 2, y: 3, z: 4 });
+    expect(medianGravity([])).toBeNull();
+  });
+});
+
+describe("recorderUploadFields", () => {
+  it("adds video_rotation for a take with a known turn, including 0", () => {
+    const sideways = markRecorderTake(new File(["x"], "recording-3.mp4", { type: "video/mp4" }), 90);
+    const upright = markRecorderTake(new File(["x"], "recording-4.mp4", { type: "video/mp4" }), 0);
+    expect(recorderUploadFields(sideways)).toEqual({ video_rotation: 90 });
+    expect(recorderUploadFields(upright)).toEqual({ video_rotation: 0 });
+  });
+
+  it("adds nothing for an unknown turn or a picked file", () => {
+    const unknown = markRecorderTake(new File(["x"], "recording-5.mp4", { type: "video/mp4" }), null);
+    const picked = new File(["x"], "situps.mp4", { type: "video/mp4" });
+    expect(recorderUploadFields(unknown)).toEqual({});
+    expect(recorderUploadFields(picked)).toEqual({});
+    expect("video_rotation" in recorderUploadFields(picked)).toBe(false);
   });
 });
 
