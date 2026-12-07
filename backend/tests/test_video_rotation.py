@@ -136,7 +136,7 @@ TODAY = {"video_url": "https://x/v.mp4", "attempt_id": ATTEMPT_ID, "lift_type": 
 def test_dispatch_sends_a_stored_turn(monkeypatch, stored):
     session, engine = _rotation_job(monkeypatch, stored)
     assert engine.calls == [{**TODAY, "video_rotation": stored}]
-    assert len(_sqls(session, ROTATION_READ)) == 1
+    assert _sqls(session, ROTATION_READ) == ['SELECT video_rotation FROM "Attempt" WHERE id = :attempt_id']
 
 
 @pytest.mark.parametrize("stored", [None, 0])
@@ -243,6 +243,8 @@ def test_override_stores_the_turn_and_requeues_in_one_commit(client, monkeypatch
     assert resp.status_code == 200
     assert resp.get_json()["status"] == "queued"
     assert _rotation_writes(session) == [{"attempt_id": ATTEMPT_ID, "video_rotation": value}]
+    assert _sqls(session, 'UPDATE "Attempt"') == [
+        'UPDATE "Attempt" SET video_rotation = :video_rotation WHERE id = :attempt_id']
     assert enqueued == [("lifting", RESULT_ID)]
     assert order.index("UPDATE rotation") < order.index("commit")
     assert order.count("commit") == 1
