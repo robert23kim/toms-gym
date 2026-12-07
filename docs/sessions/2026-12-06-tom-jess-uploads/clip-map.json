@@ -1,0 +1,13 @@
+{
+  "note": "c1..c6 in truth-input/ are byte copies of the originals in clips/. prod_* are what production stored on 2026-12-06 (engine rev bowling-service-00064-fep, branch fix/situp-one-rep-2026-12-05 @ 350690f).",
+  "clips": [
+    {"c": "c1", "file": "clips/jess-squat-4b1051dc.mp4", "attempt": "4b1051dc-e6d6-444b-ba4f-76e23f2aa8e0", "athlete": "Jess", "prod_lift_type": "Squat", "prod_value": "10 reps, camera_view front, auto"},
+    {"c": "c2", "file": "clips/tom-pushup-51d98a80.mp4", "attempt": "51d98a80-63fe-4bc4-804a-7bd8a38fd9bc", "athlete": "Tom", "prod_lift_type": "Pushup", "prod_value": "10 reps, camera_view front, grade C; row rewritten 17:54:50Z, 12 min after upload (first auto run said Pushup 1.0 at 17:43:31Z)"},
+    {"c": "c3", "file": "clips/jess-plank-09dcef4f.mp4", "attempt": "09dcef4f-a83c-46c1-89fe-39e6765e9bae", "athlete": "Jess", "prod_lift_type": "Plank", "prod_value": "forearm_s 18.91, high_s 1.58, clip 51.6 s"},
+    {"c": "c4", "file": "clips/tom-situp-192f142f.mp4", "attempt": "192f142f-8ec9-47f3-99d5-472b305b0ea1", "athlete": "Tom", "prod_lift_type": "Situp", "prod_value": "39 reps, grade A, auto situp 0.879"},
+    {"c": "c5", "file": "clips/jess-situp-4c12887b.mp4", "attempt": "4c12887b-7cb6-4439-926c-20d0de0391fd", "athlete": "Jess", "prod_lift_type": "Situp", "prod_value": "4 reps, clip 22.3 s"},
+    {"c": "c6", "file": "clips/tom-plank-050d27e1.mp4", "attempt": "050d27e1-5ee5-432c-b092-4ac76c298abf", "athlete": "Tom", "prod_lift_type": "Plank", "prod_value": "forearm_s 103.22, high_s 0.17, clip 110.0 s"}
+  ],
+  "no_video": {"attempt": "b3217061-94da-4e3d-a0af-55100b9e0642", "athlete": "Jess", "prod": "Squat (auto 0.261; scores squat 0.506, situp 0.477), 42 reps, camera_view side, analyze_s 173; original deleted by the delete-after-analysis option, only the stored report in evidence/prod-rows-before.json remains"},
+  "reference_camera_app_clip": {"file": "clips/ref-tom-situp-f911dfa8-camera-app.mp4", "attempt": "f911dfa8-1c22-4f78-a4ea-227f8af99948", "frame_counted_truth": 33, "prod": 32, "shape": "1280x720 landscape, 30 fps, non-fragmented"}
+}

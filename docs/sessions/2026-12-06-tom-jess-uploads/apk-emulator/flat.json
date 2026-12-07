@@ -1,0 +1,133 @@
+[
+ {
+  "label": "webview",
+  "value": "{\"chrome\":\"Chrome/134.0.6998.135\",\"native\":true,\"mp4\":true}"
+ },
+ {
+  "label": "camera permission before",
+  "value": [
+   "android.permission.CAMERA: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]",
+   "android.permission.RECORD_AUDIO: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]"
+  ]
+ },
+ {
+  "label": "cameras before",
+  "value": [
+   "Device 0 is closed, no client instance",
+   "Device 1 is closed, no client instance",
+   "Facing: Front",
+   "Facing: Back",
+   "12-06 19:32:44 : Device 1 is open. Client instance dump:",
+   "Client package: com.tomsgym.app"
+  ]
+ },
+ {
+  "label": "form",
+  "value": "opened by: Log this week's lifts"
+ },
+ {
+  "label": "record control",
+  "value": "{\"recordInApp\":1,\"legacyLabel\":false,\"tag\":\"BUTTON\"}"
+ },
+ {
+  "label": "email filled",
+  "value": "prove-recorder@example.com"
+ },
+ {
+  "label": "gravity injected",
+  "value": "OK 0:0:9.81"
+ },
+ {
+  "label": "screen",
+  "value": "{\"angle\":0,\"type\":\"portrait-primary\",\"motion\":\"function\"}"
+ },
+ {
+  "label": "tap Record now",
+  "value": {
+   "x": 205.71428680419922,
+   "y": 404.76190185546875,
+   "tag": "BUTTON",
+   "text": "Record now"
+  }
+ },
+ {
+  "label": "system permission dialog",
+  "value": "none shown"
+ },
+ {
+  "label": "recorder open",
+  "value": "{\"overlay\":true,\"recordEnabled\":true,\"error\":null}"
+ },
+ {
+  "label": "video track",
+  "value": "{\"label\":\"camera2 1, facing front\",\"facingMode\":\"user\",\"width\":720,\"height\":1280,\"frameRate\":30,\"audioTracks\":0,\"playing\":\"720x1280\"}"
+ },
+ {
+  "label": "cameras with the recorder open",
+  "value": [
+   "Device 0 is closed, no client instance",
+   "12-06 19:33:12 : Device 1 is open. Client instance dump:",
+   "Client package: com.tomsgym.app",
+   "Facing: Front",
+   "Facing: Back"
+  ]
+ },
+ {
+  "label": "tap record",
+  "value": {
+   "x": 205.71429443359375,
+   "y": 754.4761962890625,
+   "tag": "BUTTON",
+   "text": "Start recording"
+  }
+ },
+ {
+  "label": "while recording",
+  "value": "{\"clock\":\"0:06\",\"stop\":true}"
+ },
+ {
+  "label": "tap stop",
+  "value": {
+   "x": 205.71429443359375,
+   "y": 754.4761962890625,
+   "tag": "BUTTON",
+   "text": "Stop and upload"
+  }
+ },
+ {
+  "label": "after stop",
+  "value": "{\"overlay\":false,\"url\":\"/challenges/32ca7bad-a970-4a09-acec-02b768793063\"}"
+ },
+ {
+  "label": "cameras after stop",
+  "value": [
+   "Device 0 is closed, no client instance",
+   "Device 1 is closed, no client instance",
+   "Facing: Front",
+   "Facing: Back",
+   "12-06 19:33:23 : Device 1 is open. Client instance dump:",
+   "Client package: com.tomsgym.app"
+  ]
+ },
+ {
+  "label": "writes (all fulfilled by this script)",
+  "value": [
+   "POST /upload/signed-url",
+   "  signed-url body: {\"filename\":\"recording-20261206-193323.mp4\",\"content_type\":\"video/mp4\"}",
+   "PUT https://storage.googleapis.com/fake-upload/object",
+   "POST /upload/finalize",
+   "  finalize body: {\"object_name\":\"videos/prove-recorder.mp4\",\"public_url\":\"https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/prove-recorder.mp4\",\"competition_id\":\"32ca7bad-a970-4a09-acec-02b768793063\",\"lift_type\":\"Auto\",\"weight\":\"0\",\"email\":\"prove-recorder@example.com\",\"delete_video_after_analysis\":false}",
+   "POST /lifting/analyze/00000000-0000-4000-8000-0000000000aa",
+   "POST /log-error"
+  ]
+ },
+ {
+  "label": "uploaded body",
+  "value": {
+   "name": "recording-20261206-193323.mp4",
+   "type": "video/mp4",
+   "size": 582109,
+   "saved": "flat-recorded.mp4"
+  }
+ }
+]
