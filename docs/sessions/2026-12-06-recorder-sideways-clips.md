@@ -59,7 +59,7 @@ The Jess account is `animalpryncess`; that it is Jess is inferred (same room, mi
 - **Ordinary uploads on the new engine**: Tom's situp clip, automatic lift type, no rotation, on rev 00066 under a throwaway id: situp 39 at 0.806 with the same scores prod stored. Throwaway output deleted.
 - **Browser path** on `00214-hbt`, headless Chrome with a fake camera (`prove-browser-unchanged.mjs`, 8 of 9): Record now is still the capture input, the camera is never requested, and an intercepted browser upload's finalize body has the same seven keys as before, no `video_rotation`. The ninth check (home record row) has nothing to read for this account, as on 2026-12-05.
 - **Finalize INSERT with a rotation**: dry-run on prod with rollback returned the row with 270; 0 rows left behind.
-- **Since the deploy** (00:18Z to 00:44Z): no 5xx and no error-level log on the three services, and no real upload yet. The first real upload through backend `00202` is still to come.
+- **Since the deploy** (00:18Z to 01:19Z, re-read when this log was saved): no 5xx and no error-level log on the three services, and no real upload yet. The first real upload through backend `00202` is still to come. Board at 01:19Z: Caleb 1275 (Pushup 126), Tom 1100 (Pushup 125, lifts 330), Jess 58.5 (Squat 52, Situp 3.5, Plank 3); engine `00066-duz` at 100 %.
 - **Not verified**: anything on a real phone; the Original tab still plays the sideways file; what the app shows when the engine detects no lift type on a turned take.
 
 ## Retro (workflow `wf_9008689c-1e8`: 11 agents, about 3 hours, 2.25 M reported tokens)
