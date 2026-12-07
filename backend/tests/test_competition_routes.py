@@ -803,7 +803,7 @@ def test_live_club_board_cuts_pending_on_naive_analysis_timestamps(test_client):
 
     def row(aid, updated):
         return _prow(user_id="u1", name="alice", attempt_id=aid, lift_type="Pushup", weight_kg=0,
-                     status="pending", created_at=utcnow - _dt.timedelta(hours=1), video_url=f"v-{aid}",
+                     status="pending", created_at=utcnow, video_url=f"v-{aid}",
                      analysis_status="processing", analysis_updated_at=updated)
 
     session = _make_session(description, [row("fresh", utcnow - _dt.timedelta(minutes=5)),
