@@ -2,7 +2,7 @@
 
 2026-12-13, revised after the design critique (`../notes-design-critique.md`). Design contract: `docs/superpowers/specs/2026-12-13-one-tap-record-timer-week-uploads-design.md`. Where this spec and the doc's "Design" section differ, this spec wins (the doc says the mockups win, within goals and non-goals). Every difference is listed in section 6 with its reason; section 7 answers each critique finding.
 
-Frames (PNG at deviceScaleFactor 2, HTML beside each, rebuilt by `_src/gen.mjs` + `_src/shoot.mjs`; Roboto 400/500/700 inlined, the font Android renders):
+Frames (PNG at deviceScaleFactor 2, HTML beside each, rebuilt by `_src/gen.mjs` + `_src/shoot.mjs`; Roboto 400/500/700 inlined, the font Android renders; gen.mjs reads the woff2 files from a `fonts/` dir under its `S` path: copy them from `~/Library/Application Support/Google/DriveFS/Resources/roboto-{400,500,700}.woff2` and point `S` there before rerunning; the phone-size variants it writes to `S/measure` are measured with `DIR=<S>/measure node shoot.mjs`):
 - 390x844: `R1`, `R2`..`R5` recorder, `C1`..`C3` challenge page, `W1`..`W5` week uploads, `H1-home-row`, `H1-lift-tab-link`.
 - 360x734 (6.1 in WebView, emulator size): `R1b` (ready, delete-after on), `C4` (failed upload).
 - 800x360 (6.1 in screen in landscape, system bars drawn): `R6` (status + gesture bar, WebView 800x312), `R7` (status + 3-button bar at the side, WebView 752x336, `10:00`).
@@ -14,6 +14,7 @@ Principles: clean first view, detail on request, few taps. While recording the t
 
 ### First view
 - **R1 ready**: camera preview; the timer as a ghost at exactly the size, position and turn it will have while recording (outlined digits on a light scrim, the dot as an outline ring, so turn 0 and 180 look different); close (top left), switch camera (top right), red record button, `Tap to start recording.`; and, laid over the bottom of the preview, the context pill `The 100 Club · Automatic`.
+- The existing safe-area insets stay: the bottom strip keeps `pb-[max(1.5rem,env(safe-area-inset-bottom))]` (so it is 140 px plus any inset above 24 px) and the top bar keeps `pt-[max(1rem,env(safe-area-inset-top))]`. The size formulas read the video area, so an inset shrinks the readout only through the container.
 - **R2 to R5 recording**: the timer in solid white on a dark scrim, centred on the preview, as large as the screen allows; red dot in the scrim's leading corner; stop button; `Tap to stop. Your video uploads straight away.`
 - The bottom strip is **140 px in both phases** (`p-6`, 64 px button, `gap-3`, one 16 px text line), so the readout does not move when recording starts. Measured: R1 and R2 timer box both y 141.4 to 562.6.
 
@@ -34,8 +35,8 @@ The readout is a sibling of the `<video>`, inside a wrapper that is the video ar
 @media (orientation: landscape) { .recorder { flex-direction: row; } }
 .recorder-video { position: relative; flex: 1; min-height: 0; min-width: 0; overflow: hidden; container-type: size; }
 /* portrait: the existing bottom strip, fixed height */
-.recorder-controls { height: 140px; flex: none; }
-/* landscape: 112 px strip at the right, close / stop+hint / flip in a column */
+.recorder-controls { height: calc(140px + max(0px, env(safe-area-inset-bottom) - 24px)); flex: none; }
+/* landscape: 112 px strip at the right (plus env(safe-area-inset-right)), close / stop+hint / flip in a column */
 @media (orientation: landscape) { .recorder-controls { height: auto; width: 112px; padding: 12px 8px; justify-content: space-between; } }
 
 .recorder-timer {
@@ -128,7 +129,8 @@ When the caps bind (portrait, WebView height `V`, video area `H = V - 140`, widt
 | recording | solid, red dot, ticks every 250 ms | stop, `Tap to stop. Your video uploads straight away.` |
 | phone flat on its back | keeps the last turn | unchanged |
 | **no motion events** (`devicemotion` never fires, or no permission) | starts and stays at turn 0, stack layout; sideways digits if the phone is on its side. The take still records. | unchanged |
-| landscape UI | `land` layout, turn 0 | side strip |
+| landscape UI, ready | ghost `0:00` in the `land` box; the context pill sits over its lower edge (pill on top) | side strip: close, record + `Tap to start recording.`, flip (not mocked; same strip as R6 with the record button) |
+| landscape UI, recording | `land` layout, turn 0 | side strip (R6, R7) |
 | error | hidden | existing error text + `Use the camera app` |
 
 In ready with the phone on its side, the turned ghost's lower end runs behind the context pill (the pill is on top); the ghost still shows position and turn. Recording removes the pill.
@@ -159,7 +161,7 @@ Recipe `docs/sessions/2026-12-05-in-app-recorder/README.md`:
 ### Ready rule (one place)
 ```
 canQuickRecord = canRecordInApp()
-  && uploadsOpen(challenge)                    // the same upcoming/ongoing check that shows the CTA today
+  && (challenge.status === "upcoming" || challenge.status === "ongoing")   // the check that shows the sticky CTA today (ChallengeDetail.tsx:1395)
   && emailReady                                // below
   && (liftType === AUTO_LIFT_TYPE || (allowedFormIds.length === 1 && isBodyweightLift(liftType)))
 emailReady = email.trim() === getEmail()       // the remembered address
@@ -217,8 +219,9 @@ else                                -> "form" (today's label and action)
 ### `?record=1` (Home and Lift tab)
 - `recordFromLink = useRef(searchParams.get("record") === "1")`.
 - The lift-type seeding effect sets a `seeded` flag at its end **whenever `challenge` is non-null**, including when `challenge.categories` is missing (today the body is inside `if (challenge?.categories)`).
-- Effect on `[challenge, seeded, liftType, autoOffered, email]`: return unless `challenge && seeded && recordFromLink.current`. Then `recordFromLink.current = false`; remove `record` from the URL with a **replace** navigation (other params kept); if uploads are not open, do nothing more; else if `canQuickRecord` open the recorder (quick path), otherwise `openUpload()`.
+- Effect on `[challenge, seeded, liftType, autoOffered, email]`: return unless `challenge && seeded && recordFromLink.current`. Then `recordFromLink.current = false`; remove `record` from the URL with a **replace** navigation (other params kept); if `challenge.status` is neither `upcoming` nor `ongoing`, do nothing more; else if `canQuickRecord` open the recorder (quick path), otherwise `openUpload()`.
 - Closing the recorder leaves the athlete on the board. Back from a video remounts the page without `?record=1`, so the camera does not reopen.
+- `autoOffered` is set from the same `GET /competitions/<id>` response, immediately before `setChallenge` (ChallengeDetail.tsx:552-559), so once `challenge` is non-null and `seeded` is true, `autoOffered` and the seeded `liftType` are final; nothing else needs to be waited for. The email comes from `getEmail()` at mount.
 - `?upload=1` is unchanged.
 
 ### Browser
@@ -269,8 +272,8 @@ Sticky buttons 56 px tall; `More options` 124 px wide.
 ### Data (all already on the page)
 - Week rows: `row.weeks[]` (`index, quota, lifts, met, bonuses, points, by_type, plank_seconds, pending, start`) from `GET /competitions/<id>/leaderboard`. Live-week bonus cell: today's amber `{types} · locks Sun` (W4 shows caleb's: `Situp, Pushup, Squat, Plank · locks Sun`).
 - Upload rows: `attempts` from `GET /competitions/<id>/lifts` (`id, participant_id, lift_type, created_at, video_deleted, video_url`), filtered to the athlete and `(video_url || video_deleted)`, bucketed with `attemptWeek(created_at, block.rules)`.
-- Count and plank seconds: `getLiftingResult(id)` through the page's `loadResults` (concurrency 4) into `resultOutcomes`; reopening is instant.
-- Status: `uploadStatus(outcome, lifts, …)`, `action` ignored. Link: `/challenges/${id}/participants/${row.user_id}/video/${attempt.id}`. Sum: lifts of `counted` rows.
+- Count and plank seconds: `attemptLifts(report, rules)` and the report's seconds, from `getLiftingResult(id)` through the page's `loadResults` (concurrency 4) into `resultOutcomes`; reopening is instant. Never raw reps: `attemptLifts` applies the half credit for sloppy situps, which is why Toka's 155 raw situp reps are 151.5 on the board.
+- Status: `uploadStatus(outcome, lifts, …)`, `action` ignored. Link: `/challenges/${id}/participants/${row.user_id}/video/${attempt.id}`. Sum: the `attemptLifts` values of `counted` rows.
 
 ### States
 collapsed; live week auto-opened; loading; analysing; unknown (couldn't load, Try again); same; differs (after one refetch); board-counted-but-no-uploads; deleted videos; week with nothing (no chevron); ended board (nothing auto-opens, no `NOW`).

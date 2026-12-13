@@ -1,5 +1,7 @@
 # Design notes, 2026-12-13 (UX designer)
 
+> First-pass notes below. Superseded by the "Revision round" section at the end where they disagree: the live week now opens with an athlete (a live-week video is 2 taps), landscape UI has a side strip (28.6 mm minimum, not 28.5 mm with a bottom strip), and `10:00` on its side is 25.7 mm minimum (not 24.7 mm).
+
 Output: `design/` (14 HTML frames + 14 PNGs at 390x844 @2x, `ux-spec.md`, `_src/` generator, shooter and font-measure scripts). Nothing in `frontend/` or `backend/` was touched.
 
 ## What I looked at
