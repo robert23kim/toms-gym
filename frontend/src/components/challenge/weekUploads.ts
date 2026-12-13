@@ -78,6 +78,7 @@ export function attemptsByWeek(
 }
 
 export type WeekCheckState = "loading" | "unknown" | "same" | "differs";
+export type UnknownBecause = "loads" | "board" | "analysing";
 
 export interface WeekCheck {
   state: WeekCheckState;
@@ -92,6 +93,7 @@ export interface WeekCheck {
   /** Status words of rows that are loaded but add nothing. */
   notCounted: string[];
   notCountedCount: number;
+  unknownBecause?: UnknownBecause;
 }
 
 const same = (a: number, b: number) => formatScoreValue(a, "consistency") === formatScoreValue(b, "consistency");
@@ -99,7 +101,11 @@ const same = (a: number, b: number) => formatScoreValue(a, "consistency") === fo
 export const statusWord = (s: Exclude<UploadStatus, "counted">): string => STATUS_LABEL[s];
 
 /** The check line: never amber while a row is loading, failed to load or analysing, nor before one board refetch. */
-export function weekCheck(uploads: ClubUpload[], board: number, { boardRefetched }: { boardRefetched: boolean }): WeekCheck {
+export function weekCheck(
+  uploads: ClubUpload[],
+  board: number,
+  { boardRefetched, boardRefetchFailed = false }: { boardRefetched: boolean; boardRefetchFailed?: boolean },
+): WeekCheck {
   const total = uploads.length;
   const loading = uploads.filter((u) => u.status === "loading").length;
   const failedLoads = uploads.filter((u) => u.status === "error").length;
@@ -111,8 +117,10 @@ export function weekCheck(uploads: ClubUpload[], board: number, { boardRefetched
   const base = { total, loaded: total - loading - failedLoads, analysing, failedLoads, sum, board, mismatch, notCounted, notCountedCount: idle.length };
   if (total === 0) return { ...base, state: mismatch ? "differs" : "same" };
   if (loading > 0) return { ...base, state: "loading" };
-  if (failedLoads > 0) return { ...base, state: "unknown" };
+  if (failedLoads > 0) return { ...base, state: "unknown", unknownBecause: "loads" };
   if (!mismatch) return { ...base, state: "same" };
-  if (!boardRefetched || analysing > 0) return { ...base, state: "loading" };
+  if (!boardRefetched) return { ...base, state: "loading" };
+  if (boardRefetchFailed) return { ...base, state: "unknown", unknownBecause: "board" };
+  if (analysing > 0) return { ...base, state: "unknown", unknownBecause: "analysing" };
   return { ...base, state: "differs" };
 }

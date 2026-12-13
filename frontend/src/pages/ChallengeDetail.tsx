@@ -839,7 +839,10 @@ const ChallengeDetail: React.FC = () => {
     loadWeekResults(ids);
   };
 
-  const refetchBoardForCheck = () => Promise.all([fetchLeaderboard(), fetchVideos({ viewer: viewerId })]);
+  const refetchBoardForCheck = async () => {
+    const [boardOk, got] = await Promise.all([fetchLeaderboard(), fetchVideos({ viewer: viewerId })]);
+    return boardOk && got !== null;
+  };
 
   const bannerNow = Math.max(clock, Date.now());
   const viewerAnalysing = viewerProcessingAttempts(videoData, liftingResults, viewerId, bannerNow).length > 0;

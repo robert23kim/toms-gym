@@ -105,15 +105,46 @@ describe("ConsistencyWeekTable week uploads", () => {
   });
 
   it("refetches the board once before saying the numbers differ", async () => {
-    let finish: () => void = () => {};
-    const onRefetchBoard = jest.fn(() => new Promise<void>((r) => { finish = r; }));
+    let finish: (ok: boolean) => void = () => {};
+    const onRefetchBoard = jest.fn(() => new Promise<boolean>((r) => { finish = r; }));
     mount({ onRefetchBoard, uploads: { 3: [week3[0], row("p5", "2026-11-19T12:00:00+00:00", "Pushup", "pick-lift", null)] } });
     expect(screen.getByTestId("week-check-3")).toHaveAttribute("data-state", "loading");
     expect(onRefetchBoard).toHaveBeenCalledTimes(1);
-    await act(async () => finish());
+    await act(async () => finish(true));
     const line = screen.getByTestId("week-check-3");
     expect(line).toHaveAttribute("data-state", "differs");
     expect(line).toHaveTextContent("Board says 10, uploads add up to 51 upload not counted here: pick lift type");
+    expect(onRefetchBoard).toHaveBeenCalledTimes(1);
+  });
+
+  it("can't compare when the board refetch fails, and Try again refetches it", async () => {
+    const onRefetchBoard = jest.fn().mockResolvedValueOnce(false).mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce(true);
+    const onRetry = jest.fn();
+    mount({ onRefetchBoard, onRetry, uploads: { 3: [week3[0], row("p5", "2026-11-19T12:00:00+00:00", "Pushup", "pick-lift", null)] } });
+    await act(async () => {});
+    const line = () => screen.getByTestId("week-check-3");
+    expect(line()).toHaveAttribute("data-state", "unknown");
+    expect(line()).toHaveTextContent("Can't compare yetThe board couldn't reload");
+    fireEvent.click(screen.getByTestId("week-retry-3"));
+    await act(async () => {});
+    expect(line()).toHaveAttribute("data-state", "unknown");
+    fireEvent.click(screen.getByTestId("week-retry-3"));
+    await act(async () => {});
+    expect(line()).toHaveAttribute("data-state", "differs");
+    expect(onRefetchBoard).toHaveBeenCalledTimes(3);
+    expect(onRetry).not.toHaveBeenCalled();
+  });
+
+  it("can't compare, without a spinner or a button, while a row is still analysing after the refetch", async () => {
+    const onRefetchBoard = jest.fn(() => Promise.resolve(true));
+    mount({ onRefetchBoard, uploads: { 3: [week3[0], row("p3", "2026-11-19T12:00:00+00:00", "Situp", "analysing", null)] } });
+    await act(async () => {});
+    const line = screen.getByTestId("week-check-3");
+    expect(line).toHaveAttribute("data-state", "unknown");
+    expect(line).toHaveTextContent("Can't compare yet1 still analysing");
+    expect(line).not.toHaveTextContent("Adding up");
+    expect(line.querySelector(".animate-spin")).toBeNull();
+    expect(screen.queryByTestId("week-retry-3")).toBeNull();
     expect(onRefetchBoard).toHaveBeenCalledTimes(1);
   });
 
@@ -147,7 +178,7 @@ describe("ConsistencyWeekTable week uploads", () => {
   });
 
   it("refetches the board once per opening even when the sums disagree again", async () => {
-    const onRefetchBoard = jest.fn(() => Promise.resolve());
+    const onRefetchBoard = jest.fn(() => Promise.resolve(true));
     const off = { 3: [week3[0], row("p5", "2026-11-19T12:00:00+00:00", "Pushup", "pick-lift", null)] };
     const view = (uploads: Record<number, ClubUpload[]>) => (
       <MemoryRouter>

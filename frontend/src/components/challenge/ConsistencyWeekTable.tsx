@@ -17,7 +17,7 @@ interface Props {
   tz?: string;
   onLoadWeek?: (ids: string[]) => void;
   onRetry?: (ids: string[]) => void;
-  onRefetchBoard?: () => Promise<unknown>;
+  onRefetchBoard?: () => Promise<boolean>;
 }
 
 export const typeBreakdown = (w: ConsistencyWeek): string =>
@@ -53,7 +53,11 @@ const CheckLine: React.FC<{ index: number; check: WeekCheck; onRetry: () => void
     body = (
       <>
         <div>Can&apos;t compare yet</div>
-        {sub(`${c.failedLoads} couldn't load`)}
+        {c.unknownBecause === "board"
+          ? sub("The board couldn't reload")
+          : c.unknownBecause === "analysing"
+            ? analysing
+            : sub(`${c.failedLoads} couldn't load`)}
       </>
     );
   } else if (c.state === "same") {
@@ -92,7 +96,7 @@ const CheckLine: React.FC<{ index: number; check: WeekCheck; onRetry: () => void
         {icon}
       </span>
       <div className="min-w-0 flex-1">{body}</div>
-      {c.state === "unknown" && (
+      {c.state === "unknown" && c.unknownBecause !== "analysing" && (
         <button
           type="button"
           data-testid={`week-retry-${index}`}
@@ -126,11 +130,15 @@ const ConsistencyWeekTable: React.FC<Props> = ({
   const requested = useRef<Set<string>>(new Set());
   const refetchAsked = useRef<number | null>(null);
   const [refetchedFor, setRefetchedFor] = useState<number | null>(null);
+  const [refetchFailedFor, setRefetchFailedFor] = useState<number | null>(null);
 
   const openWeek = weeks.find((w) => w.index === openIndex) ?? null;
   const openUploads = openWeek && uploads ? uploads[openWeek.index] ?? [] : [];
   const idsKey = openUploads.map((u) => u.id).join(",");
-  const check = openWeek ? weekCheck(openUploads, openWeek.lifts, { boardRefetched: refetchedFor === openWeek.index }) : null;
+  const check = openWeek ? weekCheck(openUploads, openWeek.lifts, {
+        boardRefetched: refetchedFor === openWeek.index,
+        boardRefetchFailed: refetchFailedFor === openWeek.index,
+      }) : null;
   const settledMismatch = !!check && check.mismatch && check.total > 0 && check.loaded + check.failedLoads === check.total && check.failedLoads === 0;
 
   useEffect(() => {
@@ -141,18 +149,33 @@ const ConsistencyWeekTable: React.FC<Props> = ({
     onLoadWeek(fresh);
   }, [openIndex, idsKey]);
 
+  const refetchBoard = (index: number) => {
+    refetchAsked.current = index;
+    if (!onRefetchBoard) return setRefetchedFor(index);
+    void onRefetchBoard()
+      .catch(() => false)
+      .then((ok) => {
+        setRefetchFailedFor(ok ? null : index);
+        setRefetchedFor(index);
+      });
+  };
+
   useEffect(() => {
     if (openIndex == null || !settledMismatch || refetchAsked.current === openIndex) return;
-    refetchAsked.current = openIndex;
-    const done = () => setRefetchedFor(openIndex);
-    if (!onRefetchBoard) return done();
-    void onRefetchBoard().catch(() => undefined).finally(done);
+    refetchBoard(openIndex);
   }, [openIndex, settledMismatch]);
+
+  const retryBoard = (index: number) => {
+    setRefetchedFor(null);
+    setRefetchFailedFor(null);
+    refetchBoard(index);
+  };
 
   const toggle = (index: number) => {
     requested.current = new Set();
     refetchAsked.current = null;
     setRefetchedFor(null);
+    setRefetchFailedFor(null);
     setOpenIndex((cur) => (cur === index ? null : index));
   };
 
@@ -247,7 +270,11 @@ const ConsistencyWeekTable: React.FC<Props> = ({
                     <CheckLine
                       index={w.index}
                       check={check}
-                      onRetry={() => onRetry?.(openUploads.filter((u) => u.status === "error").map((u) => u.id))}
+                      onRetry={() =>
+                        check.unknownBecause === "board"
+                          ? retryBoard(w.index)
+                          : onRetry?.(openUploads.filter((u) => u.status === "error").map((u) => u.id))
+                      }
                     />
                     {groupUploadsByDay(openUploads, tz).map((d) => (
                       <Fragment key={d.day}>

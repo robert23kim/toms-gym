@@ -119,14 +119,21 @@ describe("weekCheck", () => {
     });
   });
 
-  it("does not go amber while a row is still analysing; it says so", () => {
-    const c = weekCheck([upload("a", "counted", 5), upload("b", "analysing")], 10, { boardRefetched: true });
-    expect(c).toMatchObject({ state: "loading", analysing: 1, loaded: 2 });
+  it("does not go amber while a row is still analysing; after the refetch it cannot compare, without a spinner", () => {
+    const rows = [upload("a", "counted", 5), upload("b", "analysing")];
+    expect(weekCheck(rows, 10, { boardRefetched: false })).toMatchObject({ state: "loading", analysing: 1, loaded: 2 });
+    expect(weekCheck(rows, 10, { boardRefetched: true })).toMatchObject({ state: "unknown", unknownBecause: "analysing", analysing: 1 });
+  });
+
+  it("cannot compare against a board whose refetch failed, and never goes amber on it", () => {
+    const rows = [upload("a", "counted", 5), upload("b", "pick-lift")];
+    expect(weekCheck(rows, 10, { boardRefetched: true, boardRefetchFailed: true })).toMatchObject({ state: "unknown", unknownBecause: "board" });
+    expect(weekCheck([upload("a", "counted", 10)], 10, { boardRefetched: true, boardRefetchFailed: true })).toMatchObject({ state: "same" });
   });
 
   it("cannot compare while a row failed to load", () => {
     const c = weekCheck([upload("a", "counted", 10), upload("b", "error")], 10, { boardRefetched: true });
-    expect(c).toMatchObject({ state: "unknown", failedLoads: 1, loaded: 1 });
+    expect(c).toMatchObject({ state: "unknown", unknownBecause: "loads", failedLoads: 1, loaded: 1 });
   });
 
   it("flags a week the board counts with no uploads on the page straight away", () => {
