@@ -1262,7 +1262,7 @@ const ChallengeDetail: React.FC = () => {
                     championUserId === String(r.user_id),
                 ) && (
                   <div className="mb-6 -mt-2 space-y-2">
-                    <div className="flex flex-wrap justify-center gap-2">
+                    <div className={`flex flex-wrap justify-center ${isConsistency ? "gap-x-2 gap-y-5" : "gap-2"}`}>
                       {podiumRows
                         .filter(
                           (r) =>
@@ -1298,7 +1298,7 @@ const ChallengeDetail: React.FC = () => {
                               onClick={() =>
                                 setExpandedAttemptsUserId(expanded ? null : String(r.user_id))
                               }
-                              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+                              className={`inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-white/60 hover:text-white hover:bg-white/10 transition-colors${isConsistency ? " relative before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-['']" : ""}`}
                             >
                               {inner}
                             </button>

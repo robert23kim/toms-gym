@@ -144,7 +144,7 @@ const LeaderboardRow: React.FC<LeaderboardRowProps> = ({
               onToggleAttempts!();
             }}
             aria-expanded={expanded}
-            className="ml-2 shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+            className={`ml-2 shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-white/60 hover:text-white hover:bg-white/10 transition-colors${consistency ? " relative before:absolute before:inset-x-0 before:-inset-y-3 before:content-['']" : ""}`}
           >
             {consistency ? "Weeks" : `${attemptCount} attempts`} {expanded ? "▴" : "▾"}
           </button>
