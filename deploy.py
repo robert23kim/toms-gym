@@ -710,7 +710,7 @@ class DeploymentManager:
             "--region", self.config.region,
             "--allow-unauthenticated",
             "--min-instances=1",
-            "--memory=2Gi",
+            "--memory=1Gi",
             "--cpu=1",
             "--concurrency=80",
             "--timeout=3600",
