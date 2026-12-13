@@ -859,6 +859,61 @@ describe("another athlete's weeks on a 100 Club board", () => {
     expect(asked().slice(before)).toEqual(["b-w3-plank1"]);
   });
 
+  it("loads an opened week through the page's pool, at most four results at a time", async () => {
+    let inFlight = 0;
+    let peak = 0;
+    (api.getLiftingResult as jest.Mock).mockImplementation(async (attemptId: string) => {
+      inFlight++;
+      peak = Math.max(peak, inFlight);
+      await new Promise((r) => setTimeout(r, 5));
+      inFlight--;
+      return results[attemptId] ?? done({ lift_type: "Plank", total_in_plank_s: 10.4 });
+    });
+    const many = Array.from({ length: 9 }, (_, i) => lift(`b-w3-many${i}`, "b1", `2026-11-19T1${i}:00:00+00:00`, "Plank"));
+    setup(consistencyLeaderboard, "a1", competition, [...lifts, ...many]);
+    await screen.findByTestId("consistency-hero");
+    await waitFor(() => expect(asked()).toEqual(["a-w3-situp"]));
+    await flush();
+    peak = 0;
+    fireEvent.click(screen.getByRole("button", { name: /Ben.*weeks/ }));
+    await waitFor(() => expect(asked()).toHaveLength(12));
+    await waitFor(() => expect(screen.getByTestId("week-check-3")).not.toHaveTextContent("Adding up… 0"));
+    expect(peak).toBeLessThanOrEqual(4);
+    expect(peak).toBeGreaterThan(1);
+  });
+
+  it("opens the viewer's own weeks from results the page already has, without asking again", async () => {
+    const mine = [
+      lift("a-w3-big", "a1", "2026-11-17T15:00:00+00:00", "Situp"),
+      lift("a-w1-situp", "a1", "2026-11-03T15:00:00+00:00", "Situp"),
+      lift("a-w1-pushup", "a1", "2026-11-04T15:00:00+00:00", "Pushup"),
+      lift("a-w1-plank", "a1", "2026-11-05T15:00:00+00:00", "Plank", { video_deleted: true, video_url: null }),
+    ];
+    mountWith(
+      {
+        "a-w3-big": done({ lift_type: "Situp", total_reps: 42 }),
+        "a-w1-situp": done({ lift_type: "Situp", total_reps: 45 }),
+        "a-w1-pushup": done({ lift_type: "Pushup", total_reps: 43 }),
+        "a-w1-plank": done({ lift_type: "Plank", total_in_plank_s: 240.0 }),
+      },
+      mine,
+    );
+    await screen.findByTestId("consistency-hero");
+    await waitFor(() => expect(asked()).toHaveLength(4));
+    await flush();
+    fireEvent.click(screen.getByRole("button", { name: /Ana.*weeks/ }));
+    await waitFor(() => expect(screen.getByTestId("week-check-3")).toHaveTextContent("Uploads add up to 42, same as the board"));
+    expect(within(screen.getByTestId("week-uploads")).getByTestId("week-upload-a-w3-big").closest("a")).toHaveAttribute(
+      "href",
+      `/challenges/${ID}/participants/a1/video/a-w3-big`,
+    );
+    fireEvent.click(screen.getByTestId("week-toggle-1"));
+    await waitFor(() => expect(screen.getByTestId("week-check-1")).toHaveTextContent("Uploads add up to 112, same as the board"));
+    expect(screen.getByTestId("week-upload-a-w1-plank")).toHaveTextContent("video deleted+24");
+    await flush();
+    expect(asked()).toHaveLength(4);
+  });
+
   it("an athlete with nothing this season has no week to open and costs no requests", async () => {
     mountWith(results);
     await screen.findByTestId("consistency-hero");

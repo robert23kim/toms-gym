@@ -309,7 +309,6 @@ describe("Challenge page upload button in a browser (unchanged)", () => {
     expect(await screen.findByTestId("week-uploads")).toBeInTheDocument();
     expectTodaysCta();
     expect(screen.queryByTestId("in-app-recorder")).toBeNull();
-    expect(api.getLiftingResult).not.toHaveBeenCalled();
   });
 
   it("opens the form, never the recorder, from ?record=1", async () => {
