@@ -25,16 +25,25 @@ jest.mock("../../lib/inAppRecorder", () => ({
   isRecorderTake: (file: File) => file.name.startsWith("recording-"),
   recorderUploadFields: (file: File) => (file.name.startsWith("recording-") ? { video_rotation: 90 } : {}),
 }));
-jest.mock("../InAppRecorder", () => ({
-  __esModule: true,
-  default: ({ onCapture, onClose, onUseCameraApp }: { onCapture: (f: File) => void; onClose: () => void; onUseCameraApp: () => void }) => (
-    <div data-testid="in-app-recorder">
-      <button data-testid="stub-capture" onClick={() => onCapture(recorded)} />
-      <button data-testid="stub-close" onClick={onClose} />
-      <button data-testid="stub-camera-app" onClick={onUseCameraApp} />
-    </div>
-  ),
-}));
+jest.mock("../InAppRecorder", () => {
+  const { useEffect } = jest.requireActual<typeof import("react")>("react");
+  const Stub = ({ onCapture, onClose, onUseCameraApp }: { onCapture: (f: File) => void; onClose: () => void; onUseCameraApp: () => void }) => {
+    useEffect(() => {
+      const live = () => {};
+      window.addEventListener("devicemotion", live);
+      return () => window.removeEventListener("devicemotion", live);
+    }, []);
+    return (
+      <div data-testid="in-app-recorder">
+        <div data-testid="recorder-timer" />
+        <button data-testid="stub-capture" onClick={() => onCapture(recorded)} />
+        <button data-testid="stub-close" onClick={onClose} />
+        <button data-testid="stub-camera-app" onClick={onUseCameraApp} />
+      </div>
+    );
+  };
+  return { __esModule: true, default: Stub };
+});
 
 import VideoCaptureInput from "../challenge/VideoCaptureInput";
 import PromptList from "../home/PromptList";
@@ -72,6 +81,20 @@ describe("Record now in a browser (unchanged)", () => {
     expect(label).toHaveAttribute("for", "home-challenge-c1-record");
     expect(screen.getByTestId("home-challenge-c1-record")).toHaveAttribute("capture", "user");
     expect(screen.queryByTestId("home-challenge-c1-record-in-app")).toBeNull();
+  });
+
+  it("no readout and no motion listener anywhere: the recorder (which listens from open) never mounts", () => {
+    const add = jest.spyOn(window, "addEventListener");
+    try {
+      render(<VideoCaptureInput selectedFileName={null} onFileSelect={jest.fn()} />);
+      fireEvent.click(screen.getByText(/record now/i).closest("label")!);
+      renderHome();
+      fireEvent.click(screen.getByLabelText("Record your situps now"));
+      expect(screen.queryByTestId("recorder-timer")).toBeNull();
+      expect(add.mock.calls.filter(([type]) => type === "devicemotion")).toHaveLength(0);
+    } finally {
+      add.mockRestore();
+    }
   });
 
   it("home row: a browser capture uploads exactly today's fields, with no video_rotation", async () => {

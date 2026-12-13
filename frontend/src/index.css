@@ -224,3 +224,48 @@
 @media (prefers-reduced-motion: reduce) {
   .laurel-ring, .crown-float, .hall-shimmer { animation: none; }
 }
+
+/* In-app recorder readout (components/InAppRecorder.tsx); sizes from docs/sessions/2026-12-13-one-tap-record/design/ux-spec.md */
+.recorder { position: fixed; inset: 0; display: flex; flex-direction: column; }
+.recorder[data-orientation="landscape"] { flex-direction: row; }
+.recorder-video { position: relative; flex: 1; min-height: 0; min-width: 0; overflow: hidden; container-type: size; }
+.recorder-controls { min-height: calc(140px + max(0px, env(safe-area-inset-bottom) - 24px)); flex: none; }
+.recorder[data-orientation="landscape"] .recorder-controls {
+  min-height: 0; width: calc(112px + env(safe-area-inset-right, 0px));
+  padding: 12px calc(8px + env(safe-area-inset-right, 0px)) 12px 8px; justify-content: space-between;
+}
+.recorder-timer {
+  position: absolute; left: 50%; top: 50%;
+  width: max-content; white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(var(--turn, 0deg)) scale(var(--fit, 1));
+  transition: transform 180ms ease-out;
+  font-family: Roboto, system-ui, sans-serif; font-weight: 700;
+  font-variant-numeric: tabular-nums; letter-spacing: 0; line-height: .86; text-align: center;
+  color: #fff;
+  padding: .06em .14em .02em; border-radius: .12em;
+  background: rgba(0, 0, 0, .6);
+  text-shadow: 0 0 .03em #000;
+  pointer-events: none; z-index: 2;
+}
+.recorder-timer[data-layout="stack"] { font-size: 60vw; font-size: min(60cqw, calc((100cqh - 140px) / 1.8)); }
+.recorder-timer[data-layout="line"] { padding: .06em .08em .02em; font-size: 60vw; font-size: min(60cqw, calc((100cqh - 8px) / var(--run))); }
+.recorder-timer[data-layout="land"] { padding: .06em .08em .02em; font-size: 60vh; font-size: min(calc((100cqh - 16px) / .94), calc((100cqw - 16px) / var(--run))); }
+.recorder-timer .ln { display: block; }
+.recorder-timer .dot {
+  position: absolute; top: .05em; left: .05em; width: .08em; height: .08em;
+  border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 .012em rgba(0, 0, 0, .7);
+}
+.recorder-timer[data-phase="ready"] {
+  background: rgba(0, 0, 0, .3); color: transparent; text-shadow: none;
+  -webkit-text-stroke: max(3px, .014em) rgba(255, 255, 255, .95);
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, .9));
+}
+.recorder-timer[data-phase="ready"] .dot { background: transparent; box-shadow: inset 0 0 0 max(2px, .012em) rgba(255, 255, 255, .95); }
+.recorder-context {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 24px); z-index: 3;
+  font: 600 13px/18px Roboto, system-ui, sans-serif; text-align: center;
+  padding: 7px 12px; border-radius: 12px; background: rgba(0, 0, 0, .7); color: #fff;
+}
+.recorder-context span { color: rgba(255, 255, 255, .7); font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .recorder-timer { transition: none; } }
