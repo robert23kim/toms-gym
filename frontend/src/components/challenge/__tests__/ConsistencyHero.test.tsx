@@ -255,6 +255,17 @@ describe("ConsistencyHero", () => {
     expect(screen.getByTestId("consistency-upload-u2").closest("a")).toHaveAttribute("href", "/v/u2");
   });
 
+  it("keeps a deleted video's row a link to its video page, as before, with no 'video deleted' text", () => {
+    const gone: ClubUpload = { ...uploads[0], id: "u9", href: "/v/u9", videoDeleted: true };
+    renderHero(consistencyLeaderboard, "a1", [gone]);
+    fireEvent.click(screen.getByTestId("consistency-uploads-toggle"));
+    const row = screen.getByTestId("consistency-upload-u9");
+    expect(row.closest("a")).toHaveAttribute("href", "/v/u9");
+    expect(row).not.toHaveAttribute("data-link", "false");
+    expect(row).not.toHaveTextContent("video deleted");
+    expect(row).toHaveTextContent("+8");
+  });
+
   it("shows a refresh with loading and done states, and a retry beside a row that could not load", async () => {
     let finish: () => void = () => undefined;
     const onRefresh = jest.fn(() => new Promise<void>((r) => { finish = r; }));
