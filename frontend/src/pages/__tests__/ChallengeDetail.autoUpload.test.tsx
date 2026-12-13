@@ -1,6 +1,6 @@
 import React from "react";
 import "@testing-library/jest-dom";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import ChallengeDetail from "../ChallengeDetail";
@@ -321,6 +321,7 @@ const ended = { ...club, end_date: "2026-01-02" };
 describe("One tap to the recorder in the Android app", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUpload.mockReset();
     mockInApp.mockReturnValue(false);
   });
 
@@ -445,11 +446,91 @@ describe("One tap to the recorder in the Android app", () => {
     expect(screen.getByTestId("quick-upload-error")).toHaveTextContent("Upload failed · no connection. Your take is kept.");
     expect(screen.getByRole("alert")).toBe(screen.getByTestId("quick-upload-error"));
     expect(screen.getByTestId("header-upload-cta")).toHaveAttribute("data-mode", "retry");
+    const sticky = screen.getByTestId("mobile-upload-cta");
+    expect(sticky.className).not.toMatch(/sm:hidden/);
+    expect(sticky).toContainElement(screen.getByTestId("quick-upload-error"));
     fireEvent.click(retry);
     await waitFor(() => expect(mockUpload).toHaveBeenCalledTimes(2));
     expect(mockUpload.mock.calls[1][0]).toBe(mockUpload.mock.calls[0][0]);
     await waitFor(() => expect(api.triggerLiftingAnalysis).toHaveBeenCalledWith("a-2"));
     await stickyButton("record");
+  });
+
+  it("says Finishing up once the bytes are all sent", async () => {
+    let progress: (p: number) => void = () => {};
+    mockUpload.mockImplementation((_f: File, _fields: object, onProgress: (p: number) => void) => {
+      progress = onProgress;
+      return new Promise(() => {});
+    });
+    appPage();
+    fireEvent.click(await stickyButton("record"));
+    fireEvent.click(screen.getByTestId("stub-capture"));
+    await waitFor(() => expect(mockUpload).toHaveBeenCalledTimes(1));
+    act(() => progress(99));
+    expect(await stickyButton("uploading")).toHaveTextContent("Uploading 99% · keep this page open");
+    act(() => progress(100));
+    expect(screen.getByTestId("mobile-upload-cta-button")).toHaveTextContent("Finishing up…");
+    expect(screen.getByTestId("mobile-upload-cta-button")).not.toHaveTextContent("Uploading");
+    expect(screen.getByTestId("quick-upload-progress")).toHaveAttribute("aria-valuenow", "100");
+  });
+
+  it("the header's More options opens the form from Record now", async () => {
+    appPage();
+    await stickyButton("record");
+    expect(screen.queryByText("Upload Your Lift")).toBeNull();
+    fireEvent.click(screen.getByTestId("header-upload-more-options"));
+    expect(await screen.findByText("Upload Your Lift")).toBeInTheDocument();
+    expect(screen.queryByTestId("in-app-recorder")).toBeNull();
+  });
+
+  it("the header's More options after a failed take opens the form with the kept file and leaves Try again", async () => {
+    mockUpload.mockRejectedValueOnce(new Error("Network Error"));
+    appPage();
+    fireEvent.click(await stickyButton("record"));
+    fireEvent.click(screen.getByTestId("stub-capture"));
+    await stickyButton("retry");
+    expect(screen.getByTestId("header-upload-cta")).toHaveAttribute("data-mode", "retry");
+    fireEvent.click(screen.getByTestId("header-upload-more-options"));
+    expect(await screen.findByText("Upload Your Lift")).toBeInTheDocument();
+    expect(screen.getByText("recording-20261213-101500.mp4")).toBeInTheDocument();
+    await stickyButton("record");
+    expect(screen.getByTestId("header-upload-cta")).toHaveAttribute("data-mode", "record");
+    expect(screen.queryByTestId("quick-upload-error")).toBeNull();
+  });
+
+  it("submitting the kept take from an open form clears Upload failed and cannot start a second upload", async () => {
+    mockUpload.mockRejectedValueOnce(new Error("Network Error")).mockReturnValueOnce(new Promise(() => {}));
+    appPage();
+    fireEvent.click(await stickyButton("record"));
+    fireEvent.click(screen.getByTestId("upload-more-options"));
+    const form = (await screen.findByText("Lift Type")).closest("form")!;
+    fireEvent.click(await stickyButton("record"));
+    fireEvent.click(screen.getByTestId("stub-capture"));
+    await stickyButton("retry");
+    fireEvent.click(form.querySelector('button[type="submit"]') as HTMLButtonElement);
+    await waitFor(() => expect(mockUpload).toHaveBeenCalledTimes(2));
+    expect(mockUpload.mock.calls[1][0]).toBe(mockUpload.mock.calls[0][0]);
+    await waitFor(() => expect(screen.queryByTestId("quick-upload-error")).toBeNull());
+    const button = screen.getByTestId("mobile-upload-cta-button");
+    expect(button).toHaveAttribute("data-mode", "record");
+    expect(button).toBeDisabled();
+    expect(screen.getByTestId("header-upload-cta")).toBeDisabled();
+  });
+
+  it("picking another file in the form drops the failed take's Try again and its reason", async () => {
+    mockUpload.mockRejectedValueOnce(new Error("Network Error"));
+    appPage();
+    fireEvent.click(await stickyButton("record"));
+    fireEvent.click(screen.getByTestId("upload-more-options"));
+    const form = (await screen.findByText("Lift Type")).closest("form")!;
+    fireEvent.click(await stickyButton("record"));
+    fireEvent.click(screen.getByTestId("stub-capture"));
+    await stickyButton("retry");
+    const library = form.querySelector("#challenge-video-upload") as HTMLInputElement;
+    fireEvent.change(library, { target: { files: [new File(["y"], "other.mp4", { type: "video/mp4" })] } });
+    await stickyButton("record");
+    expect(screen.queryByTestId("quick-upload-error")).toBeNull();
+    expect(mockUpload).toHaveBeenCalledTimes(1);
   });
 
   it("More options after a failed take opens the form with the kept file and the full error", async () => {

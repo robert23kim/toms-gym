@@ -161,6 +161,10 @@ const ChallengeDetail: React.FC = () => {
   const [quickRecorderOpen, setQuickRecorderOpen] = useState(false);
   const quickCameraRef = useRef<HTMLInputElement>(null);
   const [seeded, setSeeded] = useState(false);
+  const clearQuickFailure = () => {
+    setQuickTake((t) => (t === "failed" ? "idle" : t));
+    setQuickError(null);
+  };
 
   // Keep the device awake + warn before navigating away during an upload.
   useUploadGuard(isUploading);
@@ -236,6 +240,7 @@ const ChallengeDetail: React.FC = () => {
   const handleFileSelect = (file: File, source: VideoSource) => {
     setSelectedFile(file);
     setUploadError(null);
+    clearQuickFailure();
     if (source === "camera") void startUpload(file, { fromCapture: true });
   };
 
@@ -257,6 +262,7 @@ const ChallengeDetail: React.FC = () => {
       setUploadError("Please select a video file");
       return;
     }
+    clearQuickFailure();
     void startUpload(selectedFile, { fromCapture: false });
   };
 
