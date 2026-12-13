@@ -1306,7 +1306,7 @@ const ChallengeDetail: React.FC = () => {
                               onClick={() =>
                                 setExpandedAttemptsUserId(expanded ? null : String(r.user_id))
                               }
-                              className={`inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-white/60 hover:text-white hover:bg-white/10 transition-colors${isConsistency ? " relative before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-['']" : ""}`}
+                              className={`inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-white/60 hover:text-white hover:bg-white/10 aria-expanded:border-[#2f7bf6]/50 aria-expanded:bg-[#2f7bf6]/15 aria-expanded:text-white transition-colors${isConsistency ? " relative before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-['']" : ""}`}
                             >
                               {inner}
                             </button>

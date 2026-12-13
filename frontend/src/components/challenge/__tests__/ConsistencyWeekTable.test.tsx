@@ -21,6 +21,24 @@ describe("ConsistencyWeekTable", () => {
     expect(screen.getByTestId("week-bonus-3")).toHaveTextContent(/^—$/);
   });
 
+  it("moves the bonus onto its own line on phones so the table fits", () => {
+    render(<ConsistencyWeekTable weeks={ana.weeks!} liveIndex={3} leading={["Situp"]} uploads={{}} tz="America/New_York" />);
+    expect(screen.getByTestId("week-bonus-3")).toHaveClass("hidden", "sm:table-cell");
+    expect(screen.getByRole("columnheader", { name: "Bonuses", hidden: true })).toHaveClass("hidden", "sm:table-cell");
+    const line = screen.getByTestId("week-bonus-line-3");
+    expect(line).toHaveTextContent(/^Bonus: Situp · locks Sun$/);
+    expect(line.parentElement).toHaveClass("sm:hidden");
+    expect(line).toHaveAttribute("colspan", "7");
+    expect(screen.getByTestId("week-bonus-line-1")).toHaveTextContent(/^Bonus: Situp, Plank$/);
+    expect(screen.getByTestId("week-toggle-3").className).not.toMatch(/mx-\[-/);
+    expect(screen.getByTestId("week-toggle-3").parentElement).toHaveClass("w-11");
+  });
+
+  it("adds no bonus line to a week with no bonus", () => {
+    render(<ConsistencyWeekTable weeks={ana.weeks!} liveIndex={3} leading={[]} />);
+    expect(screen.queryByTestId("week-bonus-line-3")).toBeNull();
+  });
+
   it("breaks each week down by lift type, plank with its seconds", () => {
     render(<ConsistencyWeekTable weeks={ana.weeks!} liveIndex={3} />);
     expect(screen.getByTestId("week-types-1")).toHaveTextContent(/^Situp 45 · Pushup 43 · Plank 24 \(240 s\)$/);

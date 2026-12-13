@@ -194,9 +194,9 @@ const ConsistencyWeekTable: React.FC<Props> = ({
           <th className="px-1.5 py-2 font-semibold lg:px-2">Quota</th>
           <th className="px-1.5 py-2 font-semibold lg:px-2">Lifts</th>
           <th className="px-1.5 py-2 font-semibold lg:px-2">Met</th>
-          <th className="px-1.5 py-2 font-semibold lg:px-2">Bonuses</th>
+          <th className="hidden px-1.5 py-2 font-semibold sm:table-cell lg:px-2">Bonuses</th>
           <th className="px-2 py-2 lg:px-3 text-right font-semibold">Points</th>
-          {uploads && <th className="w-[34px] p-0" aria-hidden="true" />}
+          {uploads && <th className="w-11 p-0" aria-hidden="true" />}
         </tr>
       </thead>
       <tbody className="divide-y divide-white/[.05]">
@@ -208,6 +208,7 @@ const ConsistencyWeekTable: React.FC<Props> = ({
               ? `${leading.join(", ")} · locks Sun`
               : "—";
           const types = typeBreakdown(w);
+          const bonusTone = live && !w.bonuses.length && leading.length ? "text-amber-300/80" : "";
           const expandable = opens(w);
           const open = expandable && openIndex === w.index;
           const shade = open ? "bg-[#2f7bf6]/[.08]" : "";
@@ -231,10 +232,10 @@ const ConsistencyWeekTable: React.FC<Props> = ({
                   <span className="text-white/35" role="img" aria-label={live ? "in progress" : "missed"}>{live ? "…" : "—"}</span>
                 )}
               </td>
-              <td data-testid={`week-bonus-${w.index}`} className={`px-1.5 py-2 lg:px-2 ${live && !w.bonuses.length && leading.length ? "text-amber-300/80" : ""}`}>{bonus}</td>
+              <td data-testid={`week-bonus-${w.index}`} className={`hidden px-1.5 py-2 sm:table-cell lg:px-2 ${bonusTone}`}>{bonus}</td>
               <td className="px-2 py-2 lg:px-3 text-right font-semibold">{formatScoreValue(w.points, "consistency")}</td>
               {uploads && (
-                <td className="w-[34px] p-0">
+                <td className="w-11 p-0">
                   {expandable && (
                     <button
                       type="button"
@@ -246,7 +247,7 @@ const ConsistencyWeekTable: React.FC<Props> = ({
                         e.stopPropagation();
                         toggle(w.index);
                       }}
-                      className="mx-[-5px] inline-flex h-11 w-11 items-center justify-center text-white/60 hover:text-white"
+                      className="inline-flex h-11 w-11 items-center justify-center text-white/60 hover:text-white"
                     >
                       {open ? <ChevronUp className="h-5 w-5 text-[#7fb0ff]" /> : <ChevronDown className="h-5 w-5" />}
                     </button>
@@ -258,6 +259,13 @@ const ConsistencyWeekTable: React.FC<Props> = ({
               <tr className={`!border-t-0 ${shade}`}>
                 <td data-testid={`week-types-${w.index}`} colSpan={cols} className="px-2 pb-2 pt-0 text-[11px] text-white/45 lg:px-3">
                   {types}
+                </td>
+              </tr>
+            )}
+            {bonus !== "—" && (
+              <tr className={`!border-t-0 sm:hidden ${shade}`}>
+                <td data-testid={`week-bonus-line-${w.index}`} colSpan={cols} className={`px-2 pb-2 pt-0 text-[11px] ${bonusTone || "text-white/60"}`}>
+                  Bonus: {bonus}
                 </td>
               </tr>
             )}
