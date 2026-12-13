@@ -8,9 +8,7 @@ interface UploadRowProps {
   upload: ClubUpload;
   tz: string;
   testIdPrefix: string;
-  /** "link": a deleted video still links (hero). "plain": it keeps its count, says so and does not link. */
   deletedStyle?: "link" | "plain";
-  /** An arrow on rows that link. */
   arrow?: boolean;
   trailing?: React.ReactNode;
 }

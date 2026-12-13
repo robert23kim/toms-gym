@@ -58,7 +58,6 @@ const cameraErrorMessage = (err: unknown): string =>
 const landscapeQuery = (): MediaQueryList | null =>
   typeof window.matchMedia === "function" ? window.matchMedia(LANDSCAPE_QUERY) : null;
 
-/** Turn of the readout from a live gravity listener that runs while the recorder is open; a new turn must hold for TURN_HOLD_MS. */
 const useReadoutTurn = (): ReadoutTurn => {
   const [turn, setTurn] = useState<ReadoutTurn>(0);
   useEffect(() => {

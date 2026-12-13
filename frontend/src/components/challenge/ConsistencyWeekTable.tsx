@@ -12,7 +12,6 @@ interface Props {
   liveIndex?: number | null;
   /** Types the athlete leads in the week in progress (provisional). */
   leading?: string[];
-  /** The athlete's uploads by week index; without it the weeks do not open. */
   uploads?: Record<number, ClubUpload[]>;
   tz?: string;
   onLoadWeek?: (ids: string[]) => void;
@@ -111,7 +110,6 @@ const CheckLine: React.FC<{ index: number; check: WeekCheck; onRetry: () => void
   );
 };
 
-/** Per-athlete week table shown in place of the attempt list on a 100 Club board; a week opens to its uploads. */
 const ConsistencyWeekTable: React.FC<Props> = ({
   weeks,
   liveIndex = null,

@@ -16,7 +16,6 @@ export interface ClubAttempt {
 
 export const COUNTED_LIFT_TYPES = ["Situp", "Pushup", "Squat", "Plank"];
 
-/** One upload row from an attempt and its result; `scoring` limits counting to the board's scored types. */
 export function clubUpload(
   a: ClubAttempt,
   outcome: ResultOutcome | undefined,
@@ -58,7 +57,6 @@ export function clubUpload(
   };
 }
 
-/** An athlete's uploads by challenge week, as the board sees them: with a video (or one deleted after analysis), not failed. */
 export function attemptsByWeek(
   attempts: ClubAttempt[],
   userId: string,
@@ -88,9 +86,7 @@ export interface WeekCheck {
   failedLoads: number;
   sum: number;
   board: number;
-  /** Sum and board disagree; the caller refetches the board once before amber. */
   mismatch: boolean;
-  /** Status words of rows that are loaded but add nothing. */
   notCounted: string[];
   notCountedCount: number;
   unknownBecause?: UnknownBecause;
@@ -100,7 +96,7 @@ const same = (a: number, b: number) => formatScoreValue(a, "consistency") === fo
 
 export const statusWord = (s: Exclude<UploadStatus, "counted">): string => STATUS_LABEL[s];
 
-/** The check line: never amber while a row is loading, failed to load or analysing, nor before one board refetch. */
+/** Never amber while a row is loading, failed to load or analysing, before one board refetch, or after a failed one. */
 export function weekCheck(
   uploads: ClubUpload[],
   board: number,

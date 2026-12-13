@@ -225,7 +225,6 @@
   .laurel-ring, .crown-float, .hall-shimmer { animation: none; }
 }
 
-/* In-app recorder readout (components/InAppRecorder.tsx); sizes from docs/sessions/2026-12-13-one-tap-record/design/ux-spec.md */
 .recorder { position: fixed; inset: 0; display: flex; flex-direction: column; }
 .recorder[data-orientation="landscape"] { flex-direction: row; }
 .recorder-video { position: relative; flex: 1; min-height: 0; min-width: 0; overflow: hidden; container-type: size; }

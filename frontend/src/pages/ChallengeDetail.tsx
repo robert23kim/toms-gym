@@ -799,7 +799,6 @@ const ChallengeDetail: React.FC = () => {
       );
   }, [attempts, resultOutcomes, deletedIds, leaderboard, viewerId, id, clock]);
 
-  // Another athlete's week: results load only when the week opens, through the page's pool, and stay once settled.
   const weekUploadsFor = (r: ChallengeLeaderboardRow): Record<number, ClubUpload[]> => {
     const block = leaderboard?.metric === "consistency" ? leaderboard.consistency : null;
     if (!block) return {};

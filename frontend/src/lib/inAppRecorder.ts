@@ -67,7 +67,6 @@ export const readoutLines = (ms: number): [string, string] => {
   return [String(Math.floor(total / 60)).padStart(2, "0"), String(total % 60).padStart(2, "0")];
 };
 
-/** The one-line readout's width in em (digits, colon and padding, Roboto Bold), which sizes its font. */
 export const readoutRun = (line: string): number => (line.length > 4 ? 2.74 : 2.17);
 
 export type ReadoutLayout = "stack" | "line" | "land";
@@ -76,7 +75,6 @@ interface Size {
   h: number;
 }
 
-/** Scale that keeps the readout inside its layout's limits when text zoom or a fallback font inflates it; 1 otherwise. */
 export const readoutFit = (layout: ReadoutLayout, area: Size, box: Size): number => {
   if (area.w <= 0 || area.h <= 0 || box.w <= 0 || box.h <= 0) return 1;
   const [availW, availH] =
