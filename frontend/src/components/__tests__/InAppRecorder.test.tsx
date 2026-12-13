@@ -325,6 +325,9 @@ describe("InAppRecorder", () => {
       await ready();
       jest.useFakeTimers();
       fireEvent.click(screen.getByTestId("recorder-record"));
+      tilt(g === LEFT ? RIGHT : LEFT);
+      hold(400);
+      expect(timer()).not.toHaveAttribute("data-turn", turn);
       tilt(g);
       hold(400);
       expect(timer()).toHaveAttribute("data-turn", turn);
@@ -497,6 +500,18 @@ describe("InAppRecorder", () => {
         expect(screen.getByTestId("in-app-recorder")).toHaveAttribute("data-orientation", "landscape");
         const strip = screen.getByTestId("recorder-controls");
         for (const id of ["recorder-cancel", "recorder-record", "recorder-flip"]) expect(strip).toContainElement(screen.getByTestId(id));
+      });
+
+      it("puts a camera error over the empty preview, not in the narrow strip", async () => {
+        media(true);
+        getUserMedia.mockRejectedValue(Object.assign(new Error("denied"), { name: "NotAllowedError" }));
+        const { onUseCameraApp } = mount();
+        const message = await screen.findByTestId("recorder-error");
+        const strip = screen.getByTestId("recorder-controls");
+        expect(strip).not.toContainElement(message);
+        expect(strip).toContainElement(screen.getByTestId("recorder-cancel"));
+        fireEvent.click(screen.getByTestId("recorder-use-camera-app"));
+        expect(onUseCameraApp).toHaveBeenCalledTimes(1);
       });
 
       it("follows the page turning back and stops listening on close", async () => {

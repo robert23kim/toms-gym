@@ -377,11 +377,14 @@ const InAppRecorder: React.FC<Props> = ({ onCapture, onClose, onUseCameraApp, co
             )}
           </p>
         )}
+        {landscape && phase === "error" && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6">{mainControls}</div>
+        )}
       </div>
       {landscape ? (
         <div data-testid="recorder-controls" className="recorder-controls flex flex-col items-center bg-black">
           {closeButton}
-          <div className="flex flex-col items-center gap-2">{mainControls}</div>
+          {phase !== "error" && <div className="flex flex-col items-center gap-2">{mainControls}</div>}
           {flipButton}
         </div>
       ) : (
