@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { Dumbbell, Upload, Crown, Flame, Timer } from "lucide-react";
+import { Dumbbell, Upload, Crown, Flame, Timer, Video } from "lucide-react";
 import HubPage from "../components/HubPage";
 import { getCompetitions } from "../lib/api";
-import { getUserId } from "../lib/identity";
+import { getEmail, getUserId } from "../lib/identity";
+import { canRecordInApp } from "../lib/inAppRecorder";
 
 const LiftHub: React.FC = () => {
   const localUserId = getUserId();
+  const [recordInApp] = useState(() => canRecordInApp() && !!getEmail());
   const [plank, setPlank] = useState<{ id: string; title: string } | null>(null);
   const [club, setClub] = useState<{ id: string; title: string } | null>(null);
 
@@ -33,7 +35,15 @@ const LiftHub: React.FC = () => {
       icon={<Dumbbell className="w-8 h-8" />}
       lead={
         club
-          ? { to: `/challenges/${club.id}`, label: `${club.title} · Log this week's lifts`, icon: <Flame className="w-5 h-5" /> }
+          ? recordInApp
+            ? {
+                to: `/challenges/${club.id}?record=1`,
+                label: club.title,
+                icon: <Video className="w-5 h-5" />,
+                trailing: "Record",
+                testId: "lift-club-record",
+              }
+            : { to: `/challenges/${club.id}`, label: `${club.title} · Log this week's lifts`, icon: <Flame className="w-5 h-5" /> }
           : null
       }
       primary={{

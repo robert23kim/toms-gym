@@ -8,15 +8,17 @@ interface Props {
   title: string;
   pill?: string;
   trailing?: string;
+  testId?: string;
 }
 
 /**
  * Quiet-gym primitive: slim horizontal link row — icon · title · pill · "Open →".
  * Used by the home open-challenges strip, hub secondary links, and Challenges.
  */
-const RowCard: React.FC<Props> = ({ to, icon, title, pill, trailing = "Open" }) => (
+const RowCard: React.FC<Props> = ({ to, icon, title, pill, trailing = "Open", testId }) => (
   <Link
     to={to}
+    data-testid={testId}
     className="group flex items-center gap-3 glass rounded-xl px-4 py-3.5 text-left transition-colors hover:bg-secondary/40"
   >
     {icon && <span className="text-accent shrink-0">{icon}</span>}
