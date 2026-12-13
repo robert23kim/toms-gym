@@ -1,7 +1,7 @@
 import React from "react";
 import "@testing-library/jest-dom";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import axios from "axios";
 import ChallengeDetail from "../ChallengeDetail";
 import * as api from "../../lib/api";
@@ -29,6 +29,37 @@ jest.mock("../../lib/api", () => ({
   triggerLiftingAnalysis: jest.fn(),
   fetchChampions: jest.fn(),
 }));
+
+const mockInApp = jest.fn(() => false);
+jest.mock("../../lib/inAppRecorder", () => ({
+  ...jest.requireActual("../../lib/inAppRecorder"),
+  canRecordInApp: () => mockInApp(),
+}));
+jest.mock("../../components/InAppRecorder", () => {
+  const { markRecorderTake } = jest.requireActual("../../lib/inAppRecorder");
+  const Stub = ({
+    onCapture,
+    onClose,
+    onUseCameraApp,
+    context,
+  }: {
+    onCapture: (f: File) => void;
+    onClose: () => void;
+    onUseCameraApp: () => void;
+    context?: { title: string; lift: string; note?: string };
+  }) => (
+    <div data-testid="in-app-recorder">
+      {context && <p data-testid="recorder-context">{`${context.title} · ${context.lift}${context.note ? ` / ${context.note}` : ""}`}</p>}
+      <button
+        data-testid="stub-capture"
+        onClick={() => onCapture(markRecorderTake(new File(["frames"], "recording-20261213-101500.mp4", { type: "video/mp4" }), 90))}
+      />
+      <button data-testid="stub-close" onClick={onClose} />
+      <button data-testid="stub-camera-app" onClick={onUseCameraApp} />
+    </div>
+  );
+  return { __esModule: true, default: Stub };
+});
 
 Element.prototype.scrollIntoView = jest.fn();
 
@@ -232,5 +263,275 @@ describe("Record now uploads the clip as soon as it is captured", () => {
     expect(f.camera).toBeDisabled();
     expect(f.library).toBeDisabled();
     expect(mockUpload).toHaveBeenCalledTimes(1);
+  });
+});
+
+const LocationProbe = () => <div data-testid="location">{useLocation().search}</div>;
+
+const appPage = ({
+  path = `/challenges/${ID}`,
+  savedEmail = "sam@example.com",
+  comp = club,
+  autoOn = true,
+  deleteAfter = false,
+}: { path?: string; savedEmail?: string | null; comp?: Record<string, unknown>; autoOn?: boolean; deleteAfter?: boolean } = {}) => {
+  mockInApp.mockReturnValue(true);
+  (localStorage.getItem as jest.Mock).mockImplementation((k: string) =>
+    k === "userEmail" ? savedEmail : k === "deleteVideoAfterAnalysis" && deleteAfter ? "true" : null,
+  );
+  (api.getChallengeLeaderboard as jest.Mock).mockResolvedValue(liveClubBoard);
+  (api.fetchChampions as jest.Mock).mockResolvedValue([]);
+  (api.triggerLiftingAnalysis as jest.Mock).mockResolvedValue({});
+  (api.getLiftingResult as jest.Mock).mockResolvedValue({ processing_status: "processing" });
+  (axios.get as jest.Mock).mockImplementation((url: string) => {
+    if (url.endsWith(`/competitions/${ID}`)) {
+      return Promise.resolve({ data: { competition: comp, ...(autoOn ? { auto_lift_type_enabled: true } : {}) } });
+    }
+    if (url.endsWith("/participants")) return Promise.resolve({ data: { participants: [] } });
+    if (url.endsWith("/lifts")) return Promise.resolve({ data: { lifts: [] } });
+    return Promise.reject(new Error(`unexpected GET ${url}`));
+  });
+  const tree = (at: string) => (
+    <MemoryRouter initialEntries={[at]}>
+      <Routes>
+        <Route path="/challenges/:id" element={<><ChallengeDetail /><LocationProbe /></>} />
+      </Routes>
+    </MemoryRouter>
+  );
+  return { ...render(tree(path)), tree };
+};
+
+const stickyButton = async (mode: string) => {
+  const button = await screen.findByTestId(mode === "retry" ? "quick-upload-retry" : "mobile-upload-cta-button");
+  await waitFor(() => expect(button).toHaveAttribute("data-mode", mode));
+  return button;
+};
+
+const weighted = { ...club, name: "Squat-off", lifttypes: ["Squat"], mode: undefined, rules: undefined };
+const ended = { ...club, end_date: "2026-01-02" };
+
+describe("One tap to the recorder in the Android app", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockInApp.mockReturnValue(false);
+  });
+
+  it("opens the recorder with one tap and no form when the page has an email and Automatic", async () => {
+    appPage();
+    const record = await stickyButton("record");
+    expect(record).toHaveTextContent("Record now");
+    expect(screen.getByTestId("upload-more-options")).toHaveTextContent("More options");
+    expect(screen.getByTestId("header-upload-cta")).toHaveAttribute("data-mode", "record");
+    fireEvent.click(record);
+    expect(screen.getByTestId("in-app-recorder")).toBeInTheDocument();
+    expect(screen.getByTestId("recorder-context")).toHaveTextContent("The 100 Club · Automatic");
+    expect(screen.queryByText("Upload Your Lift")).toBeNull();
+  });
+
+  it("names delete-after on the recorder when it is on, and sends it with the take", async () => {
+    mockUpload.mockReturnValue(new Promise(() => {}));
+    appPage({ deleteAfter: true });
+    fireEvent.click(await stickyButton("record"));
+    expect(screen.getByTestId("recorder-context")).toHaveTextContent("The 100 Club · Automatic / Video deleted after analysis");
+    fireEvent.click(screen.getByTestId("stub-capture"));
+    await waitFor(() => expect(mockUpload).toHaveBeenCalledTimes(1));
+    expect(mockUpload.mock.calls[0][1]).toMatchObject({ delete_video_after_analysis: true });
+  });
+
+  it("More options opens the full form instead", async () => {
+    appPage();
+    await stickyButton("record");
+    fireEvent.click(screen.getByTestId("upload-more-options"));
+    expect(await screen.findByText("Upload Your Lift")).toBeInTheDocument();
+    expect(screen.queryByTestId("in-app-recorder")).toBeNull();
+  });
+
+  it("opens the form, with the one-time email hint, when no email is stored", async () => {
+    appPage({ savedEmail: null });
+    const cta = await stickyButton("form");
+    expect(cta).toHaveTextContent("Log this week's lifts");
+    expect(screen.queryByTestId("upload-more-options")).toBeNull();
+    fireEvent.click(cta);
+    expect(await screen.findByText("Upload Your Lift")).toBeInTheDocument();
+    expect(screen.getByTestId("quick-record-email-hint")).toHaveTextContent(
+      "Add your email once. After that, Record now opens the camera in one tap.",
+    );
+    expect(screen.queryByTestId("in-app-recorder")).toBeNull();
+  });
+
+  it("opens the form for a lift that needs a weight", async () => {
+    appPage({ comp: weighted, autoOn: false });
+    fireEvent.click(await stickyButton("form"));
+    expect(await screen.findByText("Upload Your Lift")).toBeInTheDocument();
+    expect(screen.queryByTestId("in-app-recorder")).toBeNull();
+  });
+
+  it("opens the form on a multi-type board without Automatic: the default type was never picked", async () => {
+    appPage({ comp: { ...club, lifttypes: ["Plank", "Pushup"] }, autoOn: false });
+    await stickyButton("form");
+    expect((await screen.findAllByText("Log this week's lifts")).length).toBeGreaterThan(0);
+  });
+
+  it("drops to the form while the typed email would not pass, and comes back with the remembered one", async () => {
+    appPage();
+    await stickyButton("record");
+    fireEvent.click(screen.getByTestId("upload-more-options"));
+    const email = (await screen.findByText("Lift Type")).closest("form")!.querySelector('input[type="email"]') as HTMLInputElement;
+    fireEvent.change(email, { target: { value: "tom@" } });
+    await stickyButton("form");
+    expect(screen.getByTestId("quick-record-email-hint")).toBeInTheDocument();
+    fireEvent.change(email, { target: { value: "sam@example.com" } });
+    await stickyButton("record");
+    expect(screen.queryByTestId("quick-record-email-hint")).toBeNull();
+  });
+
+  it("uploads the take with the same fields as the form's Record now and shows progress in the button", async () => {
+    mockUpload.mockImplementation((_f: File, _fields: object, onProgress: (p: number) => void) => {
+      onProgress(42);
+      return new Promise(() => {});
+    });
+    appPage();
+    fireEvent.click(await stickyButton("record"));
+    fireEvent.click(screen.getByTestId("stub-capture"));
+    expect(screen.queryByTestId("in-app-recorder")).toBeNull();
+    await waitFor(() => expect(mockUpload).toHaveBeenCalledTimes(1));
+    expect(mockUpload.mock.calls[0][1]).toEqual({
+      competition_id: ID,
+      lift_type: "Auto",
+      weight: "0",
+      email: "sam@example.com",
+      delete_video_after_analysis: false,
+      video_rotation: 90,
+    });
+    expect(mockUpload.mock.calls[0][3]).toEqual({ compression: "off" });
+    const bar = await stickyButton("uploading");
+    expect(bar).toBeDisabled();
+    expect(bar).toHaveTextContent("Uploading 42% · keep this page open");
+    expect(screen.getByTestId("quick-upload-progress")).toHaveAttribute("aria-valuenow", "42");
+    expect(screen.getByTestId("header-upload-cta")).toBeDisabled();
+    expect(screen.queryByTestId("upload-more-options")).toBeNull();
+    expect(screen.getByTestId("mobile-upload-cta").className).not.toMatch(/sm:hidden/);
+    expect(screen.queryByText("Upload Your Lift")).toBeNull();
+  });
+
+  it("returns to Record now after a successful take", async () => {
+    mockUpload.mockResolvedValue({ url: "https://storage.example/a.mp4", attempt_id: "a-9", user_id: "u-1" });
+    appPage();
+    fireEvent.click(await stickyButton("record"));
+    fireEvent.click(screen.getByTestId("stub-capture"));
+    await waitFor(() => expect(api.triggerLiftingAnalysis).toHaveBeenCalledWith("a-9"));
+    await stickyButton("record");
+    expect(screen.queryByTestId("quick-upload-error")).toBeNull();
+  });
+
+  it("keeps a failed take, says why, and Try again sends the same file", async () => {
+    mockUpload
+      .mockRejectedValueOnce(new Error("Network Error"))
+      .mockResolvedValueOnce({ url: "https://storage.example/a.mp4", attempt_id: "a-2", user_id: "u-1" });
+    appPage();
+    fireEvent.click(await stickyButton("record"));
+    fireEvent.click(screen.getByTestId("stub-capture"));
+    const retry = await stickyButton("retry");
+    expect(retry).toHaveTextContent("Try again");
+    expect(screen.getByTestId("quick-upload-error")).toHaveTextContent("Upload failed · no connection. Your take is kept.");
+    expect(screen.getByRole("alert")).toBe(screen.getByTestId("quick-upload-error"));
+    expect(screen.getByTestId("header-upload-cta")).toHaveAttribute("data-mode", "retry");
+    fireEvent.click(retry);
+    await waitFor(() => expect(mockUpload).toHaveBeenCalledTimes(2));
+    expect(mockUpload.mock.calls[1][0]).toBe(mockUpload.mock.calls[0][0]);
+    await waitFor(() => expect(api.triggerLiftingAnalysis).toHaveBeenCalledWith("a-2"));
+    await stickyButton("record");
+  });
+
+  it("More options after a failed take opens the form with the kept file and the full error", async () => {
+    mockUpload.mockRejectedValueOnce({ response: { status: 500, data: { error: "Database is busy, try again" } } });
+    appPage();
+    fireEvent.click(await stickyButton("record"));
+    fireEvent.click(screen.getByTestId("stub-capture"));
+    await stickyButton("retry");
+    expect(screen.getByTestId("quick-upload-error")).toHaveTextContent("Upload failed · Database is busy, try again.");
+    fireEvent.click(screen.getByTestId("upload-more-options"));
+    expect(await screen.findByText("Upload Your Lift")).toBeInTheDocument();
+    expect(screen.getByText("recording-20261213-101500.mp4")).toBeInTheDocument();
+    expect(screen.getAllByText("Database is busy, try again").length).toBeGreaterThan(0);
+    await stickyButton("record");
+  });
+
+  it("a take stopped by the form's own checks opens the form, never Try again", async () => {
+    appPage({ savedEmail: null });
+    await stickyButton("form");
+    fireEvent.change(screen.getByTestId("challenge-quick-camera"), {
+      target: { files: [new File(["x"], "VID_1.mp4", { type: "video/mp4" })] },
+    });
+    expect(await screen.findByText(/enter your email address/i)).toBeInTheDocument();
+    expect(screen.queryByTestId("quick-upload-retry")).toBeNull();
+    expect(screen.queryByTestId("quick-upload-error")).toBeNull();
+    await stickyButton("form");
+    expect(mockUpload).not.toHaveBeenCalled();
+  });
+
+  it("'Use the camera app' in the one-tap recorder reaches a capture input while the form is closed", async () => {
+    appPage();
+    fireEvent.click(await stickyButton("record"));
+    expect(screen.queryByText("Upload Your Lift")).toBeNull();
+    const input = screen.getByTestId("challenge-quick-camera") as HTMLInputElement;
+    expect(input).toHaveAttribute("capture", "user");
+    const click = jest.spyOn(input, "click").mockImplementation(() => {});
+    fireEvent.click(screen.getByTestId("stub-camera-app"));
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("in-app-recorder")).toBeNull();
+  });
+
+  it("disables Record now while a form upload is running", async () => {
+    mockUpload.mockReturnValue(new Promise(() => {}));
+    appPage({ path: `/challenges/${ID}?upload=1` });
+    const camera = (await screen.findByText("Lift Type")).closest("form")!.querySelector("#challenge-video-camera") as HTMLInputElement;
+    const record = await stickyButton("record");
+    expect(record).toBeEnabled();
+    fireEvent.change(camera, { target: { files: [new File(["x"], "VID_2.mp4", { type: "video/mp4" })] } });
+    await waitFor(() => expect(mockUpload).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(record).toBeDisabled());
+    expect(record).toHaveAttribute("data-mode", "record");
+    expect(screen.getByTestId("header-upload-cta")).toBeDisabled();
+  });
+});
+
+describe("?record=1 from Home and the Lift tab", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockInApp.mockReturnValue(false);
+  });
+
+  it("opens the recorder, not the form, once the lift type is seeded, and drops record from the URL", async () => {
+    const { unmount, tree } = appPage({ path: `/challenges/${ID}?record=1&from=home` });
+    expect(await screen.findByTestId("in-app-recorder")).toBeInTheDocument();
+    expect(screen.getByTestId("recorder-context")).toHaveTextContent("The 100 Club · Automatic");
+    expect(screen.queryByText("Upload Your Lift")).toBeNull();
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("?from=home"));
+    const search = screen.getByTestId("location").textContent;
+    unmount();
+    render(tree(`/challenges/${ID}${search}`));
+    await stickyButton("record");
+    expect(screen.queryByTestId("in-app-recorder")).toBeNull();
+  });
+
+  it("opens the form when no email is stored", async () => {
+    appPage({ path: `/challenges/${ID}?record=1`, savedEmail: null });
+    expect(await screen.findByText("Upload Your Lift")).toBeInTheDocument();
+    expect(screen.queryByTestId("in-app-recorder")).toBeNull();
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent(/^$/));
+  });
+
+  it("opens the form for a weighted lift", async () => {
+    appPage({ path: `/challenges/${ID}?record=1`, comp: weighted, autoOn: false });
+    expect(await screen.findByText("Upload Your Lift")).toBeInTheDocument();
+    expect(screen.queryByTestId("in-app-recorder")).toBeNull();
+  });
+
+  it("opens neither on an ended challenge", async () => {
+    appPage({ path: `/challenges/${ID}?record=1`, comp: ended });
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent(/^$/));
+    expect(screen.queryByTestId("in-app-recorder")).toBeNull();
+    expect(screen.queryByText("Upload Your Lift")).toBeNull();
   });
 });

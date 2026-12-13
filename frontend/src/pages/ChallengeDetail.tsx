@@ -1,7 +1,7 @@
 import React, { Fragment, useEffect, useMemo, useState, useRef } from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, Dumbbell, Upload } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Dumbbell, RefreshCw, Upload } from "lucide-react";
 import VideoCaptureInput, { type VideoSource } from "../components/challenge/VideoCaptureInput";
 import axios from "axios";
 import { Challenge, ChallengeLeaderboard, ChallengeLeaderboardRow, LiftingResult } from "../lib/types";
@@ -37,7 +37,9 @@ import { rankChange, readRank, writeRank, RankShift } from "../lib/rankMemory";
 import { forget, getEmail, getUserId, remember } from "../lib/identity";
 import { AUTO_HELPER, AUTO_LIFT_TYPE, autoLiftTypeEnabled, isAutoLiftType, offersAutomatic } from "../lib/autoLiftType";
 import { getDeleteAfterAnalysis, setDeleteAfterAnalysis } from "../lib/videoRetention";
-import { isRecorderTake, recorderUploadFields } from "../lib/inAppRecorder";
+import { canRecordInApp, isRecorderTake, recorderUploadFields } from "../lib/inAppRecorder";
+import InAppRecorder from "../components/InAppRecorder";
+import { canQuickRecord, ctaMode as pickCtaMode, emailReady, isBodyweightLift, quickFailReason, uploadsOpen, type QuickTake } from "../lib/quickRecord";
 import { DeleteAfterAnalysisCheckbox } from "../components/VideoRetention";
 
 // Use the local API URL for competitions
@@ -75,12 +77,17 @@ function genderToCategories(gender: string | null | undefined): string[] {
   return ['Men', 'Women'];
 }
 
-// Lifts scored by the body, not the bar — the upload form hides the weight
-// field for these. Module-level so it can never be shadowed by a block-scoped
-// binding inside the render tree.
-function isBodyweightLift(liftType: string): boolean {
-  return liftType === 'Plank' || liftType === 'Pushup' || liftType === 'Situp' || liftType === AUTO_LIFT_TYPE;
-}
+const LIFT_FORM_IDS: Record<string, string> = {
+  'Squat': 'Squat',
+  'Bench Press': 'Bench',
+  'Deadlift': 'Deadlift',
+  'Bicep Curl': 'BicepCurl',
+  'Plank': 'Plank',
+  'Pushup': 'Pushup',
+  'Situp': 'Situp',
+};
+
+type UploadEnd = { kind: "ok" } | { kind: "invalid" } | { kind: "busy" } | { kind: "failed"; reason: string };
 
 const readStoredUserId = getUserId;
 const VISIBLE_REFRESH_GAP_MS = 5000;
@@ -147,6 +154,12 @@ const ChallengeDetail: React.FC = () => {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const uploadInFlight = useRef(false);
   const uploadFormRef = useRef<HTMLFormElement>(null);
+  const [inApp] = useState(canRecordInApp);
+  const [quickTake, setQuickTake] = useState<QuickTake>("idle");
+  const [quickError, setQuickError] = useState<string | null>(null);
+  const [quickRecorderOpen, setQuickRecorderOpen] = useState(false);
+  const quickCameraRef = useRef<HTMLInputElement>(null);
+  const [seeded, setSeeded] = useState(false);
 
   // Keep the device awake + warn before navigating away during an upload.
   useUploadGuard(isUploading);
@@ -247,8 +260,8 @@ const ChallengeDetail: React.FC = () => {
   };
 
   // Takes the File as an argument: a capture handler runs before setSelectedFile lands.
-  const startUpload = async (file: File, { fromCapture }: { fromCapture: boolean }) => {
-    if (uploadInFlight.current) return;
+  const startUpload = async (file: File, { fromCapture }: { fromCapture: boolean }): Promise<UploadEnd> => {
+    if (uploadInFlight.current) return { kind: "busy" };
 
     const missing = !email.trim()
       ? "your email address"
@@ -257,13 +270,13 @@ const ChallengeDetail: React.FC = () => {
         : null;
     if (missing) {
       setUploadError(`Enter ${missing}, then tap Upload Video. Your video is kept.`);
-      return;
+      return { kind: "invalid" };
     }
     // The auto path skips the browser's own checks (type="email", min) that Submit runs.
     if (fromCapture && uploadFormRef.current && !uploadFormRef.current.checkValidity()) {
       uploadFormRef.current.reportValidity();
       setUploadError("Fix the highlighted field, then tap Upload Video. Your video is kept.");
-      return;
+      return { kind: "invalid" };
     }
 
     uploadInFlight.current = true;
@@ -348,7 +361,9 @@ const ChallengeDetail: React.FC = () => {
 
         // Update hasJoined status
         setHasJoined(true);
+        return { kind: "ok" };
       }
+      return { kind: "failed", reason: "server error" };
     } catch (err: any) {
       console.error("Upload error:", err);
       reportUploadError("ChallengeDetail", file, err, {
@@ -360,6 +375,7 @@ const ChallengeDetail: React.FC = () => {
         errorMsg = err.response.data.error;
       }
       setUploadError(errorMsg);
+      return { kind: "failed", reason: quickFailReason(err) };
     } finally {
       uploadInFlight.current = false;
       setIsUploading(false);
@@ -578,26 +594,23 @@ const ChallengeDetail: React.FC = () => {
     fetchData();
   }, [id]);
 
+  const allowedFormIds = useMemo(
+    () =>
+      (challenge?.categories ?? [])
+        .filter((c) => !c.includes('kg') && c !== 'Men' && c !== 'Women')
+        .map((d) => LIFT_FORM_IDS[d])
+        .filter(Boolean),
+    [challenge],
+  );
+
   useEffect(() => {
-    if (challenge?.categories) {
+    if (!challenge) return;
+    if (challenge.categories) {
       const weightClasses = challenge.categories.filter(cat => cat.includes('kg'));
       if (weightClasses.length > 0) {
         setSelectedWeightClass(weightClasses[0]);
       }
       // Auto-select the challenge's lift type if the form's current selection isn't allowed.
-      const allowedDbValues = challenge.categories.filter(
-        c => !c.includes('kg') && c !== 'Men' && c !== 'Women'
-      );
-      const dbToFormId: Record<string, string> = {
-        'Squat': 'Squat',
-        'Bench Press': 'Bench',
-        'Deadlift': 'Deadlift',
-        'Bicep Curl': 'BicepCurl',
-        'Plank': 'Plank',
-        'Pushup': 'Pushup',
-        'Situp': 'Situp',
-      };
-      const allowedFormIds = allowedDbValues.map(d => dbToFormId[d]).filter(Boolean);
       if (autoOffered) {
         setLiftType(AUTO_LIFT_TYPE);
         setWeight("0");
@@ -606,6 +619,7 @@ const ChallengeDetail: React.FC = () => {
         setWeight(defaultWeights[allowedFormIds[0]] || "60");
       }
     }
+    setSeeded(true);
   }, [challenge]);
 
   // 100 Club: squats default to air squats and bodyweight lifts post 0.
@@ -694,13 +708,70 @@ const ChallengeDetail: React.FC = () => {
     setTimeout(() => uploadRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
   };
 
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const uploadFromLink = useRef(searchParams.get("upload") === "1");
   useEffect(() => {
     if (!challenge || !uploadFromLink.current) return;
     uploadFromLink.current = false;
     openUpload();
   }, [challenge]);
+
+  const quickReady =
+    !!challenge &&
+    canQuickRecord({
+      inApp,
+      status: challenge.status,
+      email,
+      rememberedEmail: getEmail(),
+      liftType,
+      allowedLiftTypes: allowedFormIds,
+    });
+  const ctaMode = pickCtaMode({ inApp, quickTake, hasTake: !!selectedFile, ready: quickReady });
+
+  const runQuickTake = async (file: File) => {
+    setSelectedFile(file);
+    setUploadError(null);
+    setQuickError(null);
+    setQuickTake("uploading");
+    const end = await startUpload(file, { fromCapture: true });
+    if (unmountedRef.current) return;
+    if (end.kind === "failed") {
+      setQuickTake("failed");
+      setQuickError(end.reason);
+      return;
+    }
+    setQuickTake("idle");
+    if (end.kind === "invalid") openUpload();
+  };
+
+  const openMoreOptions = () => {
+    setQuickTake("idle");
+    setQuickError(null);
+    openUpload();
+  };
+
+  const pressCta = () => {
+    if (ctaMode === "record") setQuickRecorderOpen(true);
+    else if (ctaMode === "retry" && selectedFile) void runQuickTake(selectedFile);
+    else if (ctaMode === "form") handleUploadClick();
+  };
+
+  const recordFromLink = useRef(searchParams.get("record") === "1");
+  useEffect(() => {
+    if (!challenge || !seeded || !recordFromLink.current) return;
+    recordFromLink.current = false;
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete("record");
+        return next;
+      },
+      { replace: true },
+    );
+    if (!uploadsOpen(challenge.status)) return;
+    if (quickReady) setQuickRecorderOpen(true);
+    else openUpload();
+  }, [challenge, seeded, liftType, autoOffered, email]);
 
   // The viewer's uploads in the week in progress, with lifts from the
   // analysis results the page already fetches for every video.
@@ -889,6 +960,25 @@ const ChallengeDetail: React.FC = () => {
   const uploadCta = leaderboard
     ? ctaLabelFor(standing, leaderboard.metric, leaderboard.lift_types)
     : "Upload Lift";
+  const ctaContent =
+    ctaMode === "record" ? (
+      <>
+        <span aria-hidden className="h-3 w-3 rounded-full bg-white shadow-[0_0_0_3px_rgba(255,255,255,.25)]" />
+        Record now
+      </>
+    ) : ctaMode === "retry" ? (
+      <>
+        <RefreshCw className="h-4 w-4" />
+        Try again
+      </>
+    ) : ctaMode === "uploading" ? (
+      uploadProgress < 100 ? `Uploading ${uploadProgress}% · keep this page open` : "Finishing up…"
+    ) : (
+      <>
+        <Upload className="h-4 w-4" />
+        {uploadCta}
+      </>
+    );
   const consistencyBlock =
     leaderboard?.metric === "consistency" ? leaderboard.consistency ?? null : null;
   const viewerBoardRow =
@@ -950,7 +1040,7 @@ const ChallengeDetail: React.FC = () => {
                   </span>
                 )}
               </div>
-              {(challenge.status === "upcoming" || challenge.status === "ongoing") && (
+              {(challenge.status === "upcoming" || challenge.status === "ongoing") && !ctaMode && (
                 <button
                   onClick={handleUploadClick}
                   className="hidden sm:inline-flex flex-none items-center gap-2 rounded-lg bg-[#2f7bf6] px-4 py-2 font-medium text-white transition-colors hover:bg-blue-600 lg:gap-2.5 lg:rounded-xl lg:px-[22px] lg:py-3.5 lg:text-[15px] lg:shadow-[0_10px_26px_-6px_rgba(47,123,246,.7)]"
@@ -958,6 +1048,30 @@ const ChallengeDetail: React.FC = () => {
                   <Upload className="w-4 h-4 lg:h-[18px] lg:w-[18px]" />
                   {uploadCta}
                 </button>
+              )}
+              {uploadsOpen(challenge.status) && ctaMode && (
+                <div className="hidden sm:flex flex-none items-center gap-3">
+                  {(ctaMode === "record" || ctaMode === "retry") && (
+                    <button
+                      type="button"
+                      data-testid="header-upload-more-options"
+                      onClick={openMoreOptions}
+                      className="min-h-[44px] px-1 text-sm font-medium text-white/70 hover:text-white"
+                    >
+                      More options
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    data-testid="header-upload-cta"
+                    data-mode={ctaMode}
+                    onClick={pressCta}
+                    disabled={ctaMode === "uploading" || (ctaMode === "record" && isUploading)}
+                    className={`inline-flex items-center gap-2 rounded-lg bg-[#2f7bf6] px-4 py-2 font-medium text-white transition-colors hover:bg-blue-600 disabled:opacity-60 lg:gap-2.5 lg:rounded-xl lg:px-[22px] lg:py-3.5 lg:text-[15px] lg:shadow-[0_10px_26px_-6px_rgba(47,123,246,.7)] ${ctaMode === "retry" ? "border border-[rgba(252,211,77,.6)]" : ""}`}
+                  >
+                    {ctaContent}
+                  </button>
+                </div>
               )}
             </div>
             <h1 className="mb-2 text-[27px] sm:text-4xl lg:text-[42px] lg:leading-[1.05] font-bold leading-tight tracking-tight">
@@ -1270,6 +1384,11 @@ const ChallengeDetail: React.FC = () => {
                     required
                     className="w-full px-3 py-2 bg-background border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                   />
+                  {inApp && !emailReady(email, getEmail()) && (
+                    <p data-testid="quick-record-email-hint" className="mt-1 text-xs text-[#60a5fa]">
+                      Add your email once. After that, Record now opens the camera in one tap.
+                    </p>
+                  )}
                 </div>
 
                 {(() => {
@@ -1392,7 +1511,7 @@ const ChallengeDetail: React.FC = () => {
         </div>
 
         {/* Mobile sticky CTA — opens the existing upload flow. */}
-        {(challenge.status === "upcoming" || challenge.status === "ongoing") && (
+        {(challenge.status === "upcoming" || challenge.status === "ongoing") && !ctaMode && (
           <div
             data-testid="mobile-upload-cta"
             className="sm:hidden fixed inset-x-0 above-tab-bar z-40 px-4 pb-3 pt-8 bg-gradient-to-t from-background via-background to-transparent"
@@ -1405,6 +1524,106 @@ const ChallengeDetail: React.FC = () => {
               {uploadCta}
             </button>
           </div>
+        )}
+        {uploadsOpen(challenge.status) && ctaMode && (
+          <div
+            data-testid="mobile-upload-cta"
+            className={`${ctaMode === "uploading" || ctaMode === "retry" ? "" : "sm:hidden "}fixed inset-x-0 above-tab-bar z-40 px-4 pb-3 pt-8 ${ctaMode === "retry" ? "" : "bg-gradient-to-t from-background via-background to-transparent"}`}
+            style={ctaMode === "retry" ? { background: "linear-gradient(to top, hsl(var(--background)) 78%, hsl(var(--background) / 0))" } : undefined}
+          >
+            {ctaMode === "retry" && (
+              <p
+                role="alert"
+                data-testid="quick-upload-error"
+                className="mx-0.5 mb-2 flex items-start gap-1.5 text-[13px] font-semibold leading-[18px] text-[#fcd34d]"
+              >
+                <AlertTriangle className="mt-px h-4 w-4 shrink-0" />
+                <span>
+                  Upload failed · {quickError}.{" "}
+                  <span className="font-medium text-white/75">Your take is kept.</span>
+                </span>
+              </p>
+            )}
+            {ctaMode === "uploading" ? (
+              <button
+                type="button"
+                disabled
+                data-testid="mobile-upload-cta-button"
+                data-mode="uploading"
+                className="relative flex h-14 w-full items-center justify-center overflow-hidden rounded-xl border border-[rgba(47,123,246,.45)] bg-[rgba(47,123,246,.22)]"
+              >
+                <span
+                  role="progressbar"
+                  data-testid="quick-upload-progress"
+                  aria-label="Upload progress"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.min(uploadProgress, 100)}
+                  className="absolute inset-y-0 left-0 bg-[#2f7bf6] transition-all duration-200"
+                  style={{ width: `${Math.min(uploadProgress, 100)}%` }}
+                />
+                <span className="relative text-[15px] font-bold text-white">{ctaContent}</span>
+              </button>
+            ) : (
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  data-testid={ctaMode === "retry" ? "quick-upload-retry" : "mobile-upload-cta-button"}
+                  data-mode={ctaMode}
+                  onClick={pressCta}
+                  disabled={ctaMode === "record" && isUploading}
+                  className={`flex h-14 flex-1 items-center justify-center gap-2 rounded-xl bg-[#2f7bf6] text-base font-bold text-white shadow-[0_8px_22px_-6px_rgba(47,123,246,.7)] disabled:opacity-60 ${ctaMode === "retry" ? "border border-[rgba(252,211,77,.6)]" : ""}`}
+                >
+                  {ctaContent}
+                </button>
+                {(ctaMode === "record" || ctaMode === "retry") && (
+                  <button
+                    type="button"
+                    data-testid="upload-more-options"
+                    onClick={openMoreOptions}
+                    className="flex h-14 w-[124px] flex-none items-center justify-center rounded-xl border border-white/[.16] bg-white/[.06] text-[15px] font-semibold text-white/90"
+                  >
+                    More options
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+        {inApp && uploadsOpen(challenge.status) && (
+          <input
+            ref={quickCameraRef}
+            type="file"
+            accept="video/*"
+            capture="user"
+            className="hidden"
+            id="challenge-quick-camera"
+            data-testid="challenge-quick-camera"
+            disabled={isUploading}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) void runQuickTake(file);
+            }}
+          />
+        )}
+        {quickRecorderOpen && (
+          <InAppRecorder
+            context={{
+              title: challenge.title,
+              lift: liftType === AUTO_LIFT_TYPE ? "Automatic" : liftType,
+              note: deleteAfter ? "Video deleted after analysis" : undefined,
+            }}
+            onCapture={(file) => {
+              setQuickRecorderOpen(false);
+              void runQuickTake(file);
+            }}
+            onClose={() => setQuickRecorderOpen(false)}
+            onUseCameraApp={() => {
+              setQuickRecorderOpen(false);
+              quickCameraRef.current?.click();
+            }}
+          />
         )}
       </motion.div>
     </Layout>
