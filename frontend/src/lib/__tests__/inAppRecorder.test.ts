@@ -8,6 +8,11 @@ import {
   markRecorderTake,
   medianGravity,
   pickRecorderMimeType,
+  readoutClock,
+  readoutFit,
+  readoutLines,
+  readoutRun,
+  readoutTurn,
   recorderRotation,
   recorderUploadFields,
   recordingFileName,
@@ -120,6 +125,79 @@ describe("rotationFromGravity", () => {
   it("does not know when the screen itself is rotated", () => {
     expect(rotationFromGravity({ x: G, y: 0, z: 0 }, "user", 90)).toBeNull();
     expect(rotationFromGravity({ x: 0, y: G, z: 0 }, "user", 270)).toBeNull();
+  });
+});
+
+describe("readoutTurn", () => {
+  const G = 9.8;
+  it.each`
+    edge        | g                          | turn
+    ${"bottom"} | ${{ x: 0, y: G, z: 0 }}    | ${0}
+    ${"top"}    | ${{ x: 0, y: -G, z: 0 }}   | ${180}
+    ${"left"}   | ${{ x: G, y: 0, z: 0 }}    | ${90}
+    ${"right"}  | ${{ x: -G, y: 0, z: 0 }}   | ${270}
+  `("$edge edge down turns the readout $turn", ({ g, turn }) => {
+    expect(readoutTurn(g)).toBe(turn);
+  });
+
+  it("is the same for either camera: left edge down is 90 where the back-camera take is tagged 270", () => {
+    const left = { x: G, y: 0, z: 0 };
+    expect(rotationFromGravity(left, "environment", 0)).toBe(270);
+    expect(readoutTurn(left)).toBe(90);
+  });
+
+  it("is null when the phone lies flat, using the same threshold as the take", () => {
+    expect(readoutTurn({ x: 1, y: 2, z: 9.5 })).toBeNull();
+    expect(readoutTurn({ x: -4.8, y: 4.8, z: 7 })).toBeNull();
+    expect(readoutTurn({ x: 4.9, y: 0, z: 8.5 })).toBe(90);
+    expect(readoutTurn({ x: 0, y: -4.9, z: 8.5 })).toBe(180);
+  });
+
+  it("at 45 degrees |y| wins, as in rotationFromGravity", () => {
+    const d = G * Math.SQRT1_2;
+    expect(readoutTurn({ x: d, y: d, z: 0 })).toBe(0);
+    expect(readoutTurn({ x: d, y: -d, z: 0 })).toBe(180);
+    expect(readoutTurn({ x: -d, y: d, z: 0 })).toBe(0);
+    expect(readoutTurn({ x: d + 0.01, y: d, z: 0 })).toBe(90);
+    expect(readoutTurn({ x: -d - 0.01, y: -d, z: 0 })).toBe(270);
+  });
+});
+
+describe("readout text", () => {
+  it.each`
+    ms                    | clock      | lines           | run
+    ${0}                  | ${"0:00"}  | ${["00", "00"]} | ${2.17}
+    ${999}                | ${"0:00"}  | ${["00", "00"]} | ${2.17}
+    ${102_400}            | ${"1:42"}  | ${["01", "42"]} | ${2.17}
+    ${599_999}            | ${"9:59"}  | ${["09", "59"]} | ${2.17}
+    ${600_000}            | ${"10:00"} | ${["10", "00"]} | ${2.74}
+  `("$ms ms reads $clock", ({ ms, clock, lines, run }) => {
+    expect(readoutClock(ms)).toBe(clock);
+    expect(readoutLines(ms)).toEqual(lines);
+    expect(readoutRun(readoutClock(ms))).toBe(run);
+  });
+});
+
+describe("readoutFit", () => {
+  const area = { w: 360, h: 594 };
+  it("is 1 while the box fits the layout's own limits", () => {
+    expect(readoutFit("stack", area, { w: 300, h: 380 })).toBe(1);
+    expect(readoutFit("line", area, { w: 500, h: 200 })).toBe(1);
+    expect(readoutFit("land", { w: 688, h: 312 }, { w: 670, h: 290 })).toBe(1);
+  });
+
+  it("shrinks a box inflated by text zoom to the tighter limit", () => {
+    expect(readoutFit("stack", area, { w: 0.86 * 360 * 2, h: 100 })).toBeCloseTo(0.5);
+    expect(readoutFit("stack", area, { w: 100, h: (594 - 140) * 4 })).toBeCloseTo(0.25);
+    expect(readoutFit("line", area, { w: (594 - 8) * 2, h: 100 })).toBeCloseTo(0.5);
+    expect(readoutFit("line", area, { w: 100, h: 0.57 * 360 * 4 })).toBeCloseTo(0.25);
+    expect(readoutFit("land", { w: 688, h: 312 }, { w: 100, h: (312 - 16) * 2 })).toBeCloseTo(0.5);
+  });
+
+  it("leaves the box alone when nothing has been measured, and never flips it", () => {
+    expect(readoutFit("stack", area, { w: 0, h: 0 })).toBe(1);
+    expect(readoutFit("stack", { w: 0, h: 0 }, { w: 300, h: 380 })).toBe(1);
+    expect(readoutFit("stack", { w: 360, h: 100 }, { w: 300, h: 380 })).toBe(0);
   });
 });
 

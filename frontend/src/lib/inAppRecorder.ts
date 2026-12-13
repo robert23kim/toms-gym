@@ -44,6 +44,46 @@ export const rotationFromGravity = (g: Gravity, facing: CameraFacing, screenAngl
   return leftEdgeDown ? 270 : 90;
 };
 
+/** Clockwise degrees the on-screen readout turns so it reads upright on a turned phone; camera facing does not matter. */
+export type ReadoutTurn = 0 | 90 | 180 | 270;
+
+export const TURN_HOLD_MS = 400;
+
+export const readoutTurn = (g: Gravity): ReadoutTurn | null => {
+  const ax = Math.abs(g.x);
+  const ay = Math.abs(g.y);
+  if (Math.max(ax, ay) < FLAT_BELOW) return null;
+  if (ay >= ax) return g.y > 0 ? 0 : 180;
+  return g.x > 0 ? 90 : 270;
+};
+
+export const readoutClock = (ms: number): string => {
+  const total = Math.floor(ms / 1000);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+};
+
+export const readoutLines = (ms: number): [string, string] => {
+  const total = Math.floor(ms / 1000);
+  return [String(Math.floor(total / 60)).padStart(2, "0"), String(total % 60).padStart(2, "0")];
+};
+
+/** The one-line readout's width in em (digits, colon and padding, Roboto Bold), which sizes its font. */
+export const readoutRun = (line: string): number => (line.length > 4 ? 2.74 : 2.17);
+
+export type ReadoutLayout = "stack" | "line" | "land";
+interface Size {
+  w: number;
+  h: number;
+}
+
+/** Scale that keeps the readout inside its layout's limits when text zoom or a fallback font inflates it; 1 otherwise. */
+export const readoutFit = (layout: ReadoutLayout, area: Size, box: Size): number => {
+  if (area.w <= 0 || area.h <= 0 || box.w <= 0 || box.h <= 0) return 1;
+  const [availW, availH] =
+    layout === "stack" ? [0.86 * area.w, area.h - 140] : layout === "line" ? [area.h - 8, 0.57 * area.w] : [area.w - 16, area.h - 16];
+  return Math.max(0, Math.min(1, availW / box.w, availH / box.h));
+};
+
 const median = (values: number[]): number => {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
