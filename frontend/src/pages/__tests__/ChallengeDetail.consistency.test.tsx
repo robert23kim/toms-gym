@@ -820,6 +820,52 @@ describe("another athlete's weeks on a 100 Club board", () => {
     expect(api.getChallengeLeaderboard).toHaveBeenCalledTimes(2);
   });
 
+  it("can't compare when the board refetch fails, never amber, and Try again refetches it", async () => {
+    mountWith({
+      ...results,
+      "b-w3-plank2": { processing_status: "completed", needs_lift_type: true, report: { lift_type: "auto" } },
+    });
+    await screen.findByTestId("consistency-hero");
+    (api.getChallengeLeaderboard as jest.Mock).mockRejectedValueOnce(new Error("board down"));
+    fireEvent.click(screen.getByRole("button", { name: /Ben.*weeks/ }));
+    const line = await screen.findByTestId("week-check-3");
+    await waitFor(() => expect(line).toHaveAttribute("data-state", "unknown"));
+    expect(line).toHaveTextContent("Can't compare yetThe board couldn't reload");
+    expect(api.getChallengeLeaderboard).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByTestId("week-retry-3"));
+    await waitFor(() => expect(screen.getByTestId("week-check-3")).toHaveAttribute("data-state", "differs"));
+    expect(api.getChallengeLeaderboard).toHaveBeenCalledTimes(3);
+  });
+
+  it("refetches the lifts list with the board before amber, so a stale list does not cry wolf", async () => {
+    mountWith(results, lifts.filter((l) => l.id !== "b-w3-plank2"));
+    await screen.findByTestId("consistency-hero");
+    await flush();
+    const base = mockGet.getMockImplementation()!;
+    let freshGets = 0;
+    mockGet.mockImplementation((url: string) => {
+      if (!url.endsWith(`/competitions/${ID}/lifts`)) return base(url);
+      freshGets++;
+      return Promise.resolve({ data: { lifts } });
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Ben.*weeks/ }));
+    await waitFor(() => expect(freshGets).toBe(1));
+    await waitFor(() => expect(screen.getByTestId("week-check-3")).toHaveAttribute("data-state", "same"));
+    expect(screen.getByTestId("week-check-3")).toHaveTextContent("Uploads add up to 10, same as the board");
+    expect(within(screen.getByTestId("week-uploads")).getByTestId("week-upload-b-w3-plank2")).toBeInTheDocument();
+  });
+
+  it("groups and times another athlete's uploads in the challenge's time zone", async () => {
+    const lateNight = lifts.map((l) => (l.id === "b-w3-plank1" ? { ...l, created_at: "2026-11-18T03:30:00+00:00" } : l));
+    mountWith(results, lateNight);
+    await screen.findByTestId("consistency-hero");
+    fireEvent.click(screen.getByRole("button", { name: /Ben.*weeks/ }));
+    const panel = await screen.findByTestId("week-uploads");
+    await waitFor(() => expect(screen.getByTestId("week-check-3")).toHaveAttribute("data-state", "same"));
+    expect(within(panel).getByTestId("week-upload-b-w3-plank1")).toHaveTextContent("10:30 pm");
+    expect(within(panel).getByText("Tue 17 Nov")).toBeInTheDocument();
+  });
+
   it("says what is still loading or analysing instead of crying wolf", async () => {
     mountWith({
       ...results,
