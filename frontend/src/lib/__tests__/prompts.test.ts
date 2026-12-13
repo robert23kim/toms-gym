@@ -106,12 +106,20 @@ describe("100 Club home row", () => {
       title: "The 100 Club",
       to: "/challenges/club-100",
       pill: "42 / 150 · 4 days left",
+      recordTo: "/challenges/club-100?record=1",
     });
   });
 
   it("is a plain link row with no pill for anonymous visitors, never the bare upload route", () => {
     const prompts = buildPrompts([club]);
-    expect(prompts[2]).toEqual({ id: "challenge:club-100", kind: "link", title: "The 100 Club", to: "/challenges/club-100", pill: undefined });
+    expect(prompts[2]).toEqual({
+      id: "challenge:club-100",
+      kind: "link",
+      title: "The 100 Club",
+      to: "/challenges/club-100",
+      pill: undefined,
+      recordTo: "/challenges/club-100?record=1",
+    });
   });
 
   it("stays a link row even if the club only listed one bodyweight lift", () => {

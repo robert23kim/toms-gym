@@ -13,7 +13,7 @@ export type Prompt =
       liftType: string;
       fallbackTo: string;
     }
-  | { id: string; kind: "link"; title: string; to: string; pill?: string };
+  | { id: string; kind: "link"; title: string; to: string; pill?: string; recordTo?: string };
 
 type OpenChallenge = Pick<Competition, "id" | "title" | "categories"> & Partial<Pick<Competition, "mode">>;
 
@@ -74,6 +74,9 @@ export const buildPrompts = (
         liftType,
         fallbackTo: `/challenges/${c.id}`,
       };
+    }
+    if (isConsistencyChallenge(c)) {
+      return { id: `challenge:${c.id}`, kind: "link", title: c.title, to: `/challenges/${c.id}`, pill, recordTo: `/challenges/${c.id}?record=1` };
     }
     return { id: `challenge:${c.id}`, kind: "link", title: c.title, to: `/challenges/${c.id}`, pill };
   }),

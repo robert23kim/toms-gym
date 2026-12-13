@@ -308,3 +308,52 @@ describe("Challenge page upload button in a browser (unchanged)", () => {
     expect(screen.queryByTestId("in-app-recorder")).toBeNull();
   });
 });
+
+describe("Home 100 Club row", () => {
+  const clubPrompts = buildPrompts(
+    [{ id: "club-100", title: "The 100 Club", categories: ["Situp", "Pushup", "Squat", "Plank"], mode: "consistency" }],
+    { "club-100": "261.5 / 225 · 1 day left" },
+  );
+  const renderClubRow = (email: string | null) => {
+    (localStorage.getItem as jest.Mock).mockImplementation((k: string) => (k === "userEmail" ? email : null));
+    return render(
+      <MemoryRouter>
+        <PromptList prompts={clubPrompts} userId="u1" />
+      </MemoryRouter>,
+    );
+  };
+  const todaysRow = () => {
+    const link = screen.getByText("The 100 Club").closest("a")!;
+    expect(link).toHaveAttribute("href", "/challenges/club-100");
+    expect(link.querySelector("svg.lucide-arrow-right")).not.toBeNull();
+    expect(link).toHaveTextContent("261.5 / 225 · 1 day left");
+    expect(screen.queryByTestId("home-club-record-club-100")).toBeNull();
+    expect(screen.queryByTestId("home-club-open-club-100")).toBeNull();
+    expect(document.querySelector('a[href*="record=1"]')).toBeNull();
+  };
+
+  it("in a browser stays one link to the board, even with a stored email", () => {
+    renderClubRow("sam@example.com");
+    todaysRow();
+  });
+
+  it("in the app without a stored email stays one link to the board", () => {
+    mockCanRecordInApp.mockReturnValue(true);
+    renderClubRow(null);
+    todaysRow();
+  });
+
+  it("in the app with a stored email: the body opens the board, the video button opens ?record=1", () => {
+    mockCanRecordInApp.mockReturnValue(true);
+    renderClubRow("sam@example.com");
+    const open = screen.getByTestId("home-club-open-club-100");
+    expect(open).toHaveAttribute("href", "/challenges/club-100");
+    expect(open).toHaveTextContent("The 100 Club");
+    expect(open).toHaveTextContent("261.5 / 225 · 1 day left");
+    const record = screen.getByTestId("home-club-record-club-100");
+    expect(record).toHaveAttribute("href", "/challenges/club-100?record=1");
+    expect(record).toHaveAttribute("aria-label", "Record for The 100 Club");
+    expect(screen.getByLabelText("Record for The 100 Club")).toBe(record);
+    expect(open.contains(record)).toBe(false);
+  });
+});

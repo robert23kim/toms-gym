@@ -11,6 +11,7 @@ import { useUploadGuard } from "../../lib/useUploadGuard";
 import { reportUploadError } from "../../lib/telemetry";
 import { DELETE_AFTER_ANALYSIS_LABEL, getDeleteAfterAnalysis } from "../../lib/videoRetention";
 import { canRecordInApp, isRecorderTake, recorderUploadFields } from "../../lib/inAppRecorder";
+import { getEmail } from "../../lib/identity";
 import InAppRecorder from "../InAppRecorder";
 
 interface Props {
@@ -238,7 +239,41 @@ const ChallengeVideoRow: React.FC<{ prompt: Extract<Prompt, { kind: "video" }>; 
   );
 };
 
-const PromptList: React.FC<Props> = ({ prompts, userId }) => (
+const ClubRecordRow: React.FC<{ prompt: Extract<Prompt, { kind: "link" }>; recordTo: string }> = ({ prompt, recordTo }) => {
+  const competitionId = prompt.id.replace(/^challenge:/, "");
+  return (
+    <div className="group flex items-center gap-3 glass rounded-2xl pr-2.5 text-left transition-colors hover:bg-secondary/40">
+      <Link
+        to={prompt.to}
+        data-testid={`home-club-open-${competitionId}`}
+        className="flex flex-1 min-w-0 items-center gap-3 self-stretch py-2.5 pl-3"
+      >
+        <span className={chipClass}>{iconFor(prompt)}</span>
+        <span className="flex-1 min-w-0">
+          <span className="block font-medium leading-tight truncate">{prompt.title}</span>
+          {prompt.pill && (
+            <span className="inline-block text-[11px] font-semibold px-2 py-0.5 mt-0.5 rounded-full bg-accent/10 text-accent">
+              {prompt.pill}
+            </span>
+          )}
+        </span>
+      </Link>
+      <Link
+        to={recordTo}
+        data-testid={`home-club-record-${competitionId}`}
+        aria-label={`Record for ${prompt.title}`}
+        title={`Record for ${prompt.title}`}
+        className={primaryAction}
+      >
+        <Video className="w-5 h-5" />
+      </Link>
+    </div>
+  );
+};
+
+const PromptList: React.FC<Props> = ({ prompts, userId }) => {
+  const [recordInApp] = useState(() => canRecordInApp() && !!getEmail());
+  return (
   <section aria-label="To-do" className="flex flex-col gap-2.5 text-left">
     <h2 className="text-xs uppercase tracking-widest text-muted-foreground text-center mb-1">
       Tonight's to-do
@@ -246,6 +281,9 @@ const PromptList: React.FC<Props> = ({ prompts, userId }) => (
     {prompts.map((prompt) => {
       if (prompt.kind === "camera" && userId) return <BowlSnapRow key={prompt.id} prompt={prompt} userId={userId} />;
       if (prompt.kind === "video" && userId) return <ChallengeVideoRow key={prompt.id} prompt={prompt} userId={userId} />;
+      if (prompt.kind === "link" && prompt.recordTo && recordInApp) {
+        return <ClubRecordRow key={prompt.id} prompt={prompt} recordTo={prompt.recordTo} />;
+      }
       const to = prompt.kind === "link" ? prompt.to : prompt.fallbackTo;
       const pill = prompt.kind === "camera" ? undefined : prompt.pill;
       return (
@@ -264,6 +302,7 @@ const PromptList: React.FC<Props> = ({ prompts, userId }) => (
       );
     })}
   </section>
-);
+  );
+};
 
 export default PromptList;
