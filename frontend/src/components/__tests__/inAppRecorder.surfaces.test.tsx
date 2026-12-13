@@ -70,8 +70,8 @@ import { liveClubBoard } from "../../__fixtures__/liveClubBoard";
 Element.prototype.scrollIntoView = jest.fn();
 
 const CLUB_ID = CONSISTENCY_COMPETITION_ID;
-const renderClubPage = (path = `/challenges/${CLUB_ID}`) => {
-  (localStorage.getItem as jest.Mock).mockImplementation((k: string) => (k === "userEmail" ? "sam@example.com" : null));
+const renderClubPage = (path = `/challenges/${CLUB_ID}`, email: string | null = "sam@example.com") => {
+  (localStorage.getItem as jest.Mock).mockImplementation((k: string) => (k === "userEmail" ? email : null));
   (api.getChallengeLeaderboard as jest.Mock).mockResolvedValue(liveClubBoard);
   (api.fetchChampions as jest.Mock).mockResolvedValue([]);
   (api.triggerLiftingAnalysis as jest.Mock).mockResolvedValue({});
@@ -302,10 +302,19 @@ describe("Challenge page upload button in a browser (unchanged)", () => {
     expectTodaysCta();
   });
 
-  it("does not open the recorder from ?record=1", async () => {
+  it("opens the form, never the recorder, from ?record=1", async () => {
     renderClubPage(`/challenges/${CLUB_ID}?record=1`);
-    await screen.findByTestId("mobile-upload-cta");
+    expect(await screen.findByText("Upload Your Lift")).toBeInTheDocument();
     expect(screen.queryByTestId("in-app-recorder")).toBeNull();
+  });
+
+  it("with no stored email and the form open: no app hint and no page-level camera input", async () => {
+    renderClubPage(`/challenges/${CLUB_ID}?upload=1`, null);
+    expect(await screen.findByText("Upload Your Lift")).toBeInTheDocument();
+    expect(screen.queryByTestId("quick-record-email-hint")).toBeNull();
+    expect(screen.queryByTestId("challenge-quick-camera")).toBeNull();
+    expect(document.querySelectorAll('input[capture="user"]')).toHaveLength(1);
+    expectTodaysCta();
   });
 });
 

@@ -1,7 +1,7 @@
 import React from "react";
 import "@testing-library/jest-dom";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import ChallengeDetail from "../ChallengeDetail";
 import * as api from "../../lib/api";
@@ -274,12 +274,21 @@ const appPage = ({
   comp = club,
   autoOn = true,
   deleteAfter = false,
-}: { path?: string; savedEmail?: string | null; comp?: Record<string, unknown>; autoOn?: boolean; deleteAfter?: boolean } = {}) => {
+  boardFails = false,
+}: {
+  path?: string;
+  savedEmail?: string | null;
+  comp?: Record<string, unknown>;
+  autoOn?: boolean;
+  deleteAfter?: boolean;
+  boardFails?: boolean;
+} = {}) => {
   mockInApp.mockReturnValue(true);
   (localStorage.getItem as jest.Mock).mockImplementation((k: string) =>
     k === "userEmail" ? savedEmail : k === "deleteVideoAfterAnalysis" && deleteAfter ? "true" : null,
   );
-  (api.getChallengeLeaderboard as jest.Mock).mockResolvedValue(liveClubBoard);
+  if (boardFails) (api.getChallengeLeaderboard as jest.Mock).mockRejectedValue(new Error("board down"));
+  else (api.getChallengeLeaderboard as jest.Mock).mockResolvedValue(liveClubBoard);
   (api.fetchChampions as jest.Mock).mockResolvedValue([]);
   (api.triggerLiftingAnalysis as jest.Mock).mockResolvedValue({});
   (api.getLiftingResult as jest.Mock).mockResolvedValue({ processing_status: "processing" });
@@ -302,9 +311,8 @@ const appPage = ({
 };
 
 const stickyButton = async (mode: string) => {
-  const button = await screen.findByTestId(mode === "retry" ? "quick-upload-retry" : "mobile-upload-cta-button");
-  await waitFor(() => expect(button).toHaveAttribute("data-mode", mode));
-  return button;
+  await waitFor(() => expect(screen.getByTestId("mobile-upload-cta-button")).toHaveAttribute("data-mode", mode));
+  return screen.getByTestId("mobile-upload-cta-button");
 };
 
 const weighted = { ...club, name: "Squat-off", lifttypes: ["Squat"], mode: undefined, rules: undefined };
@@ -433,6 +441,7 @@ describe("One tap to the recorder in the Android app", () => {
     fireEvent.click(screen.getByTestId("stub-capture"));
     const retry = await stickyButton("retry");
     expect(retry).toHaveTextContent("Try again");
+    expect(retry).toContainElement(screen.getByTestId("quick-upload-retry"));
     expect(screen.getByTestId("quick-upload-error")).toHaveTextContent("Upload failed · no connection. Your take is kept.");
     expect(screen.getByRole("alert")).toBe(screen.getByTestId("quick-upload-error"));
     expect(screen.getByTestId("header-upload-cta")).toHaveAttribute("data-mode", "retry");
@@ -486,12 +495,11 @@ describe("One tap to the recorder in the Android app", () => {
     mockUpload.mockReturnValue(new Promise(() => {}));
     appPage({ path: `/challenges/${ID}?upload=1` });
     const camera = (await screen.findByText("Lift Type")).closest("form")!.querySelector("#challenge-video-camera") as HTMLInputElement;
-    const record = await stickyButton("record");
-    expect(record).toBeEnabled();
+    expect(await stickyButton("record")).toBeEnabled();
     fireEvent.change(camera, { target: { files: [new File(["x"], "VID_2.mp4", { type: "video/mp4" })] } });
     await waitFor(() => expect(mockUpload).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(record).toBeDisabled());
-    expect(record).toHaveAttribute("data-mode", "record");
+    await waitFor(() => expect(screen.getByTestId("mobile-upload-cta-button")).toBeDisabled());
+    expect(screen.getByTestId("mobile-upload-cta-button")).toHaveAttribute("data-mode", "record");
     expect(screen.getByTestId("header-upload-cta")).toBeDisabled();
   });
 });
@@ -533,5 +541,63 @@ describe("?record=1 from Home and the Lift tab", () => {
     await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent(/^$/));
     expect(screen.queryByTestId("in-app-recorder")).toBeNull();
     expect(screen.queryByText("Upload Your Lift")).toBeNull();
+  });
+
+  it("replaces the history entry: one step back leaves the board, it does not return to ?record=1", async () => {
+    mockInApp.mockReturnValue(true);
+    (localStorage.getItem as jest.Mock).mockImplementation((k: string) => (k === "userEmail" ? "sam@example.com" : null));
+    (api.getChallengeLeaderboard as jest.Mock).mockResolvedValue(liveClubBoard);
+    (api.fetchChampions as jest.Mock).mockResolvedValue([]);
+    (axios.get as jest.Mock).mockImplementation((url: string) => {
+      if (url.endsWith(`/competitions/${ID}`)) return Promise.resolve({ data: { competition: club, auto_lift_type_enabled: true } });
+      if (url.endsWith("/participants")) return Promise.resolve({ data: { participants: [] } });
+      if (url.endsWith("/lifts")) return Promise.resolve({ data: { lifts: [] } });
+      return Promise.reject(new Error(`unexpected GET ${url}`));
+    });
+    const Back = () => {
+      const navigate = useNavigate();
+      return <button data-testid="back" onClick={() => navigate(-1)} />;
+    };
+    render(
+      <MemoryRouter initialEntries={["/", `/challenges/${ID}?record=1`]} initialIndex={1}>
+        <Routes>
+          <Route path="/" element={<p data-testid="home-marker" />} />
+          <Route path="/challenges/:id" element={<><ChallengeDetail /><LocationProbe /><Back /></>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByTestId("in-app-recorder")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent(/^$/));
+    fireEvent.click(screen.getByTestId("back"));
+    expect(await screen.findByTestId("home-marker")).toBeInTheDocument();
+  });
+});
+
+describe("One tap on a single bodyweight board without Automatic", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockInApp.mockReturnValue(false);
+  });
+
+  it("records in one tap and sends the board's lift type", async () => {
+    mockUpload.mockReturnValue(new Promise(() => {}));
+    appPage({
+      comp: { ...club, name: "Plank challenge", lifttypes: ["Plank"], mode: undefined, rules: undefined },
+      autoOn: false,
+      boardFails: true,
+    });
+    const record = await stickyButton("record");
+    fireEvent.click(record);
+    expect(screen.getByTestId("recorder-context")).toHaveTextContent("Plank challenge · Plank");
+    fireEvent.click(screen.getByTestId("stub-capture"));
+    await waitFor(() => expect(mockUpload).toHaveBeenCalledTimes(1));
+    expect(mockUpload.mock.calls[0][1]).toEqual({
+      competition_id: ID,
+      lift_type: "Plank",
+      weight: "60",
+      email: "sam@example.com",
+      delete_video_after_analysis: false,
+      video_rotation: 90,
+    });
   });
 });

@@ -1568,13 +1568,13 @@ const ChallengeDetail: React.FC = () => {
               <div className="flex gap-2">
                 <button
                   type="button"
-                  data-testid={ctaMode === "retry" ? "quick-upload-retry" : "mobile-upload-cta-button"}
+                  data-testid="mobile-upload-cta-button"
                   data-mode={ctaMode}
                   onClick={pressCta}
                   disabled={ctaMode === "record" && isUploading}
                   className={`flex h-14 flex-1 items-center justify-center gap-2 rounded-xl bg-[#2f7bf6] text-base font-bold text-white shadow-[0_8px_22px_-6px_rgba(47,123,246,.7)] disabled:opacity-60 ${ctaMode === "retry" ? "border border-[rgba(252,211,77,.6)]" : ""}`}
                 >
-                  {ctaContent}
+                  {ctaMode === "retry" ? <span data-testid="quick-upload-retry" className="contents">{ctaContent}</span> : ctaContent}
                 </button>
                 {(ctaMode === "record" || ctaMode === "retry") && (
                   <button
