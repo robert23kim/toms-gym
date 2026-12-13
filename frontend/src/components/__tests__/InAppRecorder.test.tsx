@@ -565,3 +565,42 @@ describe("InAppRecorder", () => {
     expect(track.stop).toHaveBeenCalled();
   });
 });
+
+describe("InAppRecorder readout fit", () => {
+  const sizes: Array<[string, number]> = [
+    ["offsetWidth", 600],
+    ["offsetHeight", 400],
+    ["clientWidth", 360],
+    ["clientHeight", 708],
+  ];
+  const saved = sizes.map(([k]) => [k, Object.getOwnPropertyDescriptor(HTMLElement.prototype, k)] as const);
+  const savedObserver = (globalThis as unknown as { ResizeObserver?: unknown }).ResizeObserver;
+  let resized: () => void = () => {};
+
+  beforeEach(() => {
+    for (const [k, v] of sizes) Object.defineProperty(HTMLElement.prototype, k, { configurable: true, get: () => v });
+    (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class {
+      constructor(cb: () => void) {
+        resized = cb;
+      }
+      observe(): void {}
+      disconnect(): void {}
+    };
+  });
+
+  afterEach(() => {
+    for (const [k, d] of saved) {
+      if (d) Object.defineProperty(HTMLElement.prototype, k, d);
+      else delete (HTMLElement.prototype as unknown as Record<string, unknown>)[k];
+    }
+    (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = savedObserver;
+  });
+
+  it("shrinks the digits with --fit when the box is wider than the preview", async () => {
+    mount();
+    await ready();
+    act(() => resized());
+    const fit = Number(screen.getByTestId("recorder-timer").style.getPropertyValue("--fit"));
+    expect(fit).toBeCloseTo((0.86 * 360) / 600, 5);
+  });
+});
