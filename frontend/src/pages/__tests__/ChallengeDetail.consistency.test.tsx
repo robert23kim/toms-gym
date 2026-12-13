@@ -63,7 +63,17 @@ const competition = {
 
 const mockGet = axios.get as jest.Mock;
 
-type LiftRow = { id: string; participant_id: string; lift_type: string; created_at: string; video_url: string; status: string };
+type LiftRow = {
+  id: string;
+  participant_id: string;
+  lift_type: string;
+  created_at: string;
+  video_url: string | null;
+  status: string;
+  video_deleted?: boolean;
+  competition_id?: string;
+  weight?: string;
+};
 
 const setup = (
   board: ChallengeLeaderboard | null,
@@ -708,5 +718,191 @@ describe("ChallengeDetail on a 100 Club board", () => {
       await waitFor(() => expect(within(list).getByTestId("consistency-upload-late")).toHaveTextContent("+2"));
       expect(api.triggerLiftingAnalysis).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe("another athlete's weeks on a 100 Club board", () => {
+  type LiveLift = Required<LiftRow>;
+  const lift = (id: string, participant_id: string, created_at: string, lift_type: string, extra: Partial<LiveLift> = {}): LiveLift => ({
+    id,
+    participant_id,
+    competition_id: ID,
+    lift_type,
+    created_at,
+    status: "completed",
+    video_deleted: false,
+    video_url: `https://storage.googleapis.com/test-bucket/videos/${id}.MOV`,
+    weight: "0.00",
+    ...extra,
+  });
+  const done = (report: Record<string, unknown>) => ({ processing_status: "completed", report });
+  const results: Record<string, unknown> = {
+    "a-w3-situp": done({ lift_type: "Situp", total_reps: 2, rep_metrics: [{ form_score: 90 }, { form_score: 90 }] }),
+    "b-w3-plank1": done({ lift_type: "Plank", total_in_plank_s: 52.4 }),
+    "b-w3-plank2": done({ lift_type: "Plank", total_in_plank_s: 51.0 }),
+    "b-w2-squat1": done({ lift_type: "Squat", total_reps: 60 }),
+    "b-w2-squat2": done({ lift_type: "Squat", total_reps: 40 }),
+  };
+  const lifts = [
+    lift("a-w3-situp", "a1", "2026-11-17T15:00:00+00:00", "Situp"),
+    lift("b-w3-plank1", "b1", "2026-11-17T13:05:00+00:00", "Plank"),
+    lift("b-w3-plank2", "b1", "2026-11-18T23:40:00+00:00", "Plank", { video_deleted: true, video_url: null }),
+    lift("b-w3-failed", "b1", "2026-11-18T12:00:00+00:00", "Plank", { status: "failed" }),
+    lift("b-w2-squat1", "b1", "2026-11-10T14:00:00+00:00", "Squat"),
+    lift("b-w2-squat2", "b1", "2026-11-12T22:00:00+00:00", "Squat"),
+    lift("b-warmup", "b1", "2026-10-30T15:00:00+00:00", "Situp"),
+  ];
+  const asked = () => (api.getLiftingResult as jest.Mock).mock.calls.map(([a]) => a as string);
+  const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+  const mountWith = (got: Record<string, unknown>, rows = lifts) => {
+    (api.getLiftingResult as jest.Mock).mockImplementation(async (attemptId: string) => {
+      const r = got[attemptId];
+      if (r === "never") return new Promise(() => {});
+      return r ?? undefined;
+    });
+    setup(consistencyLeaderboard, "a1", competition, rows);
+  };
+
+  beforeEach(() => jest.clearAllMocks());
+
+  it("fetches nothing for other athletes on load, then only the opened week's results, and reopening is free", async () => {
+    mountWith(results);
+    await screen.findByTestId("consistency-hero");
+    await waitFor(() => expect(asked()).toEqual(["a-w3-situp"]));
+    await flush();
+    expect(asked()).toEqual(["a-w3-situp"]);
+
+    fireEvent.click(screen.getByRole("button", { name: /Ben.*weeks/ }));
+    const panel = await screen.findByTestId("week-uploads");
+    expect(panel).toHaveAttribute("id", "week-uploads-3");
+    await waitFor(() => expect(screen.getByTestId("week-check-3")).toHaveAttribute("data-state", "same"));
+    expect(screen.getByTestId("week-check-3")).toHaveTextContent("Uploads add up to 10, same as the board");
+    expect(asked().slice(1).sort()).toEqual(["b-w3-plank1", "b-w3-plank2"]);
+
+    expect(within(panel).getByTestId("week-upload-b-w3-plank1").closest("a")).toHaveAttribute(
+      "href",
+      `/challenges/${ID}/participants/b1/video/b-w3-plank1`,
+    );
+    expect(within(panel).getByTestId("week-upload-b-w3-plank1")).toHaveTextContent("+5");
+    const deleted = within(panel).getByTestId("week-upload-b-w3-plank2");
+    expect(deleted).toHaveAttribute("data-link", "false");
+    expect(deleted.closest("a")).toBeNull();
+    expect(deleted).toHaveTextContent("video deleted+5");
+    expect(within(panel).queryByTestId("week-upload-b-w3-failed")).toBeNull();
+    expect(within(panel).queryByTestId("consistency-upload-action-b-w3-plank1")).toBeNull();
+    expect(within(panel).queryByRole("button", { name: /Retry|Re-analyse/ })).toBeNull();
+
+    fireEvent.click(screen.getByTestId("week-toggle-2"));
+    await waitFor(() => expect(screen.getByTestId("week-check-2")).toHaveTextContent("Uploads add up to 100, same as the board"));
+    expect(asked().slice(3).sort()).toEqual(["b-w2-squat1", "b-w2-squat2"]);
+
+    fireEvent.click(screen.getByTestId("week-toggle-3"));
+    expect(await screen.findByTestId("week-check-3")).toHaveAttribute("data-state", "same");
+    await flush();
+    expect(asked()).toHaveLength(5);
+    expect(asked()).not.toContain("b-warmup");
+    expect(api.getChallengeLeaderboard).toHaveBeenCalledTimes(1);
+  });
+
+  it("goes amber only after one board refetch still disagrees, naming what is not counted", async () => {
+    mountWith({
+      ...results,
+      "b-w3-plank2": { processing_status: "completed", needs_lift_type: true, report: { lift_type: "auto" } },
+    });
+    await screen.findByTestId("consistency-hero");
+    fireEvent.click(screen.getByRole("button", { name: /Ben.*weeks/ }));
+    const line = await screen.findByTestId("week-check-3");
+    await waitFor(() => expect(line).toHaveAttribute("data-state", "differs"));
+    expect(line).toHaveTextContent("Board says 10, uploads add up to 5");
+    expect(line).toHaveTextContent("1 upload not counted here: pick lift type");
+    expect(api.getChallengeLeaderboard).toHaveBeenCalledTimes(2);
+    await flush();
+    expect(api.getChallengeLeaderboard).toHaveBeenCalledTimes(2);
+  });
+
+  it("says what is still loading or analysing instead of crying wolf", async () => {
+    mountWith({
+      ...results,
+      "b-w3-plank2": { processing_status: "processing", updated_at: new Date().toISOString() },
+      "b-w3-plank3": "never",
+    }, [...lifts, lift("b-w3-plank3", "b1", "2026-11-19T12:00:00+00:00", "Plank")]);
+    await screen.findByTestId("consistency-hero");
+    fireEvent.click(screen.getByRole("button", { name: /Ben.*weeks/ }));
+    const line = await screen.findByTestId("week-check-3");
+    await waitFor(() => expect(line).toHaveTextContent("Adding up… 2 of 3 loaded"));
+    expect(line).toHaveTextContent("1 still analysing");
+    await flush();
+    expect(line).toHaveAttribute("data-state", "loading");
+    expect(within(screen.getByTestId("week-uploads")).getByTestId("week-upload-b-w3-plank2")).toHaveTextContent("analysing");
+  });
+
+  it("can't compare while a result fails to load, asks once per opening, and Try again asks only for that row", async () => {
+    let down = true;
+    (api.getLiftingResult as jest.Mock).mockImplementation(async (attemptId: string) => {
+      if (attemptId === "b-w3-plank1" && down) throw Object.assign(new Error("HTTP 500"), { response: { status: 500 } });
+      return results[attemptId];
+    });
+    setup(consistencyLeaderboard, "a1", competition, lifts);
+    await screen.findByTestId("consistency-hero");
+    fireEvent.click(screen.getByRole("button", { name: /Ben.*weeks/ }));
+    const line = await screen.findByTestId("week-check-3");
+    await waitFor(() => expect(line).toHaveAttribute("data-state", "unknown"), { timeout: 5000 });
+    expect(line).toHaveTextContent("Can't compare yet1 couldn't load");
+    const plank1 = () => asked().filter((a) => a === "b-w3-plank1").length;
+    expect(plank1()).toBe(3);
+    await act(async () => { await new Promise((r) => setTimeout(r, 300)); });
+    expect(plank1()).toBe(3);
+    down = false;
+    const before = asked().length;
+    fireEvent.click(screen.getByTestId("week-retry-3"));
+    await waitFor(() => expect(screen.getByTestId("week-check-3")).toHaveAttribute("data-state", "same"));
+    expect(asked().slice(before)).toEqual(["b-w3-plank1"]);
+  });
+
+  it("an athlete with nothing this season has no week to open and costs no requests", async () => {
+    mountWith(results);
+    await screen.findByTestId("consistency-hero");
+    await waitFor(() => expect(asked()).toEqual(["a-w3-situp"]));
+    const cy = screen.getAllByTestId("leaderboard-row").find((r) => r.textContent?.includes("Cy"))!;
+    fireEvent.click(within(cy).getByRole("button", { name: /Weeks/ }));
+    await screen.findByTestId("week-table");
+    expect(screen.queryByTestId("week-toggle-3")).toBeNull();
+    expect(screen.queryByTestId("week-uploads")).toBeNull();
+    await flush();
+    expect(asked()).toEqual(["a-w3-situp"]);
+  });
+
+  it("leaves a legacy board's attempt history as it was: no week panel, no result requests for others", async () => {
+    const legacyDescription = `Hold it. - ${JSON.stringify({ lifttypes: ["Plank"], weightclasses: [], gender: "" })}`;
+    const legacyBoard: ChallengeLeaderboard = {
+      competition_id: ID,
+      metric: "time",
+      lift_types: ["Plank"],
+      momentum: { joined: 2, uploaded_today: 0 },
+      rows: [
+        {
+          rank: 1, user_id: "a1", name: "Ana", score: 61.2, best_by_lift: { Plank: 61.2 }, form_score: 88,
+          steadiness: 2.1, attempt_id: "a-w3-situp", clip_url: null, thumbnail_url: null, date: "2026-11-17",
+          weight_class: null, gender: null, attempt_count: 1, history: [{ score: 61.2, date: "2026-11-17" }],
+        },
+        {
+          rank: 2, user_id: "b1", name: "Ben", score: 52.4, best_by_lift: { Plank: 52.4 }, form_score: 80,
+          steadiness: 3.0, attempt_id: "b-w3-plank1", clip_url: null, thumbnail_url: null, date: "2026-11-17",
+          weight_class: null, gender: null, attempt_count: 2, history: [{ score: 52.4, date: "2026-11-17" }],
+        },
+      ],
+    };
+    (api.getLiftingResult as jest.Mock).mockResolvedValue(undefined);
+    setup(legacyBoard, "a1", { id: ID, name: "Plank Off", start_date: "2026-01-01", end_date: "2099-12-27", description: legacyDescription, lifttypes: ["Plank"] }, lifts);
+    const base = mockGet.getMockImplementation()!;
+    mockGet.mockImplementation((url: string) =>
+      url.includes("/users/b1/lifts") ? Promise.resolve({ data: { lifts: [] } }) : base(url),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: /Ben.*2 attempts/ }));
+    await waitFor(() => expect(mockGet).toHaveBeenCalledWith(expect.stringContaining(`/users/b1/lifts?competition_id=${ID}`)));
+    await flush();
+    expect(screen.queryByTestId("week-table")).toBeNull();
+    expect(screen.queryByTestId("week-uploads")).toBeNull();
+    expect(asked().every((a) => a.startsWith("a-"))).toBe(true);
   });
 });

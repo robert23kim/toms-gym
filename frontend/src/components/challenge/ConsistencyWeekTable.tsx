@@ -1,6 +1,10 @@
-import React, { Fragment } from "react";
+import React, { Fragment, useEffect, useRef, useState } from "react";
+import { AlertTriangle, Check, ChevronDown, ChevronUp, Loader2, RefreshCw } from "lucide-react";
 import type { ConsistencyWeek } from "../../lib/types";
 import { formatScoreValue } from "./metric";
+import { groupUploadsByDay, type ClubUpload } from "./clubBreakdown";
+import { weekCheck, type WeekCheck } from "./weekUploads";
+import UploadRow from "./UploadRow";
 
 interface Props {
   weeks: ConsistencyWeek[];
@@ -8,6 +12,12 @@ interface Props {
   liveIndex?: number | null;
   /** Types the athlete leads in the week in progress (provisional). */
   leading?: string[];
+  /** The athlete's uploads by week index; without it the weeks do not open. */
+  uploads?: Record<number, ClubUpload[]>;
+  tz?: string;
+  onLoadWeek?: (ids: string[]) => void;
+  onRetry?: (ids: string[]) => void;
+  onRefetchBoard?: () => Promise<unknown>;
 }
 
 export const typeBreakdown = (w: ConsistencyWeek): string =>
@@ -20,8 +30,132 @@ export const typeBreakdown = (w: ConsistencyWeek): string =>
     )
     .join(" · ");
 
-/** Per-athlete week table shown in place of the attempt list on a 100 Club board. */
-const ConsistencyWeekTable: React.FC<Props> = ({ weeks, liveIndex = null, leading = [] }) => {
+const fmt = (n: number) => formatScoreValue(n, "consistency");
+
+const CheckLine: React.FC<{ index: number; check: WeekCheck; onRetry: () => void }> = ({ index, check: c, onRetry }) => {
+  const sub = (text: string) => <div className="text-[12px] font-medium text-white/60">{text}</div>;
+  const analysing = c.analysing > 0 ? sub(`${c.analysing} still analysing`) : null;
+  let icon: React.ReactNode;
+  let tone: string;
+  let body: React.ReactNode;
+  if (c.state === "loading") {
+    icon = <Loader2 className="h-5 w-5 animate-spin" />;
+    tone = "text-white/60";
+    body = (
+      <>
+        <div>Adding up… {c.loaded} of {c.total} loaded</div>
+        {analysing}
+      </>
+    );
+  } else if (c.state === "unknown") {
+    icon = <AlertTriangle className="h-5 w-5" />;
+    tone = "text-white/60";
+    body = (
+      <>
+        <div>Can&apos;t compare yet</div>
+        {sub(`${c.failedLoads} couldn't load`)}
+      </>
+    );
+  } else if (c.state === "same") {
+    icon = <Check className="h-5 w-5" />;
+    tone = "text-[#86efac]";
+    body = (
+      <>
+        <div>Uploads add up to {fmt(c.sum)}, same as the board</div>
+        {analysing}
+      </>
+    );
+  } else {
+    icon = <AlertTriangle className="h-5 w-5" />;
+    tone = "text-[#fcd34d]";
+    body = (
+      <>
+        <div>
+          Board says {fmt(c.board)}, uploads add up to {fmt(c.sum)}
+        </div>
+        {c.total === 0
+          ? sub("No uploads with a video on this page for this week")
+          : c.notCountedCount > 0
+            ? sub(`${c.notCountedCount} ${c.notCountedCount === 1 ? "upload" : "uploads"} not counted here: ${c.notCounted.join(", ")}`)
+            : null}
+      </>
+    );
+  }
+  return (
+    <div
+      data-testid={`week-check-${index}`}
+      data-state={c.state}
+      className={`flex items-center gap-3 py-2 text-[13.5px] font-semibold ${tone}`}
+      aria-live="polite"
+    >
+      <span className="flex-none" aria-hidden="true">
+        {icon}
+      </span>
+      <div className="min-w-0 flex-1">{body}</div>
+      {c.state === "unknown" && (
+        <button
+          type="button"
+          data-testid={`week-retry-${index}`}
+          onClick={onRetry}
+          className="inline-flex min-h-[44px] flex-none items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 text-[13px] font-semibold text-white hover:bg-white/10"
+        >
+          <RefreshCw className="h-4 w-4" aria-hidden="true" />
+          Try again
+        </button>
+      )}
+    </div>
+  );
+};
+
+/** Per-athlete week table shown in place of the attempt list on a 100 Club board; a week opens to its uploads. */
+const ConsistencyWeekTable: React.FC<Props> = ({
+  weeks,
+  liveIndex = null,
+  leading = [],
+  uploads,
+  tz = "UTC",
+  onLoadWeek,
+  onRetry,
+  onRefetchBoard,
+}) => {
+  const opens = (w: ConsistencyWeek) => !!uploads && ((uploads[w.index]?.length ?? 0) > 0 || w.lifts > 0);
+  const [openIndex, setOpenIndex] = useState<number | null>(() => {
+    const live = weeks.find((w) => w.index === liveIndex);
+    return live && opens(live) ? live.index : null;
+  });
+  const requested = useRef<Set<string>>(new Set());
+  const refetchAsked = useRef<number | null>(null);
+  const [refetchedFor, setRefetchedFor] = useState<number | null>(null);
+
+  const openWeek = weeks.find((w) => w.index === openIndex) ?? null;
+  const openUploads = openWeek && uploads ? uploads[openWeek.index] ?? [] : [];
+  const idsKey = openUploads.map((u) => u.id).join(",");
+  const check = openWeek ? weekCheck(openUploads, openWeek.lifts, { boardRefetched: refetchedFor === openWeek.index }) : null;
+  const settledMismatch = !!check && check.mismatch && check.total > 0 && check.loaded + check.failedLoads === check.total && check.failedLoads === 0;
+
+  useEffect(() => {
+    if (openIndex == null || !onLoadWeek) return;
+    const fresh = openUploads.map((u) => u.id).filter((id) => !requested.current.has(id));
+    if (!fresh.length) return;
+    fresh.forEach((id) => requested.current.add(id));
+    onLoadWeek(fresh);
+  }, [openIndex, idsKey]);
+
+  useEffect(() => {
+    if (openIndex == null || !settledMismatch || refetchAsked.current === openIndex) return;
+    refetchAsked.current = openIndex;
+    const done = () => setRefetchedFor(openIndex);
+    if (!onRefetchBoard) return done();
+    void onRefetchBoard().catch(() => undefined).finally(done);
+  }, [openIndex, settledMismatch]);
+
+  const toggle = (index: number) => {
+    requested.current = new Set();
+    refetchAsked.current = null;
+    setRefetchedFor(null);
+    setOpenIndex((cur) => (cur === index ? null : index));
+  };
+
   if (!weeks.length) {
     return (
       <div data-testid="week-table" className="px-4 py-3 text-[12.5px] text-white/50">
@@ -29,6 +163,7 @@ const ConsistencyWeekTable: React.FC<Props> = ({ weeks, liveIndex = null, leadin
       </div>
     );
   }
+  const cols = uploads ? 7 : 6;
   return (
     <div className="overflow-x-auto">
     <table data-testid="week-table" className="w-full bg-white/[.02] text-left text-[12px] tabular-nums lg:text-[12.5px]">
@@ -40,6 +175,7 @@ const ConsistencyWeekTable: React.FC<Props> = ({ weeks, liveIndex = null, leadin
           <th className="px-1.5 py-2 font-semibold lg:px-2">Met</th>
           <th className="px-1.5 py-2 font-semibold lg:px-2">Bonuses</th>
           <th className="px-2 py-2 lg:px-3 text-right font-semibold">Points</th>
+          {uploads && <th className="w-[34px] p-0" aria-hidden="true" />}
         </tr>
       </thead>
       <tbody className="divide-y divide-white/[.05]">
@@ -51,9 +187,16 @@ const ConsistencyWeekTable: React.FC<Props> = ({ weeks, liveIndex = null, leadin
               ? `${leading.join(", ")} · locks Sun`
               : "—";
           const types = typeBreakdown(w);
+          const expandable = opens(w);
+          const open = expandable && openIndex === w.index;
+          const shade = open ? "bg-[#2f7bf6]/[.08]" : "";
           return (
             <Fragment key={w.index}>
-            <tr data-testid={`week-row-${w.index}`} className="text-white/75">
+            <tr
+              data-testid={`week-row-${w.index}`}
+              className={`text-white/75 ${uploads ? "h-[46px]" : ""} ${expandable ? "cursor-pointer" : ""} ${shade}`}
+              onClick={expandable ? () => toggle(w.index) : undefined}
+            >
               <td className="px-2 py-2 lg:px-3 font-semibold">
                 {w.index}
                 {live && <span className="ml-1.5 text-[10px] font-semibold uppercase text-[#7fb0ff]">now</span>}
@@ -69,11 +212,52 @@ const ConsistencyWeekTable: React.FC<Props> = ({ weeks, liveIndex = null, leadin
               </td>
               <td data-testid={`week-bonus-${w.index}`} className={`px-1.5 py-2 lg:px-2 ${live && !w.bonuses.length && leading.length ? "text-amber-300/80" : ""}`}>{bonus}</td>
               <td className="px-2 py-2 lg:px-3 text-right font-semibold">{formatScoreValue(w.points, "consistency")}</td>
+              {uploads && (
+                <td className="w-[34px] p-0">
+                  {expandable && (
+                    <button
+                      type="button"
+                      data-testid={`week-toggle-${w.index}`}
+                      aria-expanded={open}
+                      aria-controls={`week-uploads-${w.index}`}
+                      aria-label={`Uploads in week ${w.index}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggle(w.index);
+                      }}
+                      className="mx-[-5px] inline-flex h-11 w-11 items-center justify-center text-white/60 hover:text-white"
+                    >
+                      {open ? <ChevronUp className="h-5 w-5 text-[#7fb0ff]" /> : <ChevronDown className="h-5 w-5" />}
+                    </button>
+                  )}
+                </td>
+              )}
             </tr>
             {types && (
-              <tr className="!border-t-0">
-                <td data-testid={`week-types-${w.index}`} colSpan={6} className="px-2 pb-2 pt-0 text-[11px] text-white/45 lg:px-3">
+              <tr className={`!border-t-0 ${shade}`}>
+                <td data-testid={`week-types-${w.index}`} colSpan={cols} className="px-2 pb-2 pt-0 text-[11px] text-white/45 lg:px-3">
                   {types}
+                </td>
+              </tr>
+            )}
+            {open && check && (
+              <tr>
+                <td colSpan={cols} className="px-3 pb-2 pt-1">
+                  <div data-testid="week-uploads" id={`week-uploads-${w.index}`} className="flex flex-col">
+                    <CheckLine
+                      index={w.index}
+                      check={check}
+                      onRetry={() => onRetry?.(openUploads.filter((u) => u.status === "error").map((u) => u.id))}
+                    />
+                    {groupUploadsByDay(openUploads, tz).map((d) => (
+                      <Fragment key={d.day}>
+                        <div className="pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-white/60">{d.day}</div>
+                        {d.items.map((u) => (
+                          <UploadRow key={u.id} upload={u} tz={tz} testIdPrefix="week-upload" deletedStyle="plain" arrow />
+                        ))}
+                      </Fragment>
+                    ))}
+                  </div>
                 </td>
               </tr>
             )}

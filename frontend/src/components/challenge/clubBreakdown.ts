@@ -97,7 +97,19 @@ export interface ClubUpload {
   status: UploadStatus;
   action: UploadAction;
   href: string;
+  videoDeleted?: boolean;
 }
+
+export const STATUS_LABEL: Record<Exclude<UploadStatus, "counted">, string> = {
+  loading: "loading…",
+  error: "couldn't load",
+  missing: "no analysis",
+  analysing: "analysing",
+  stuck: "stuck",
+  failed: "failed",
+  "pick-lift": "pick lift type",
+  uncounted: "0 counted",
+};
 
 /** Row status from the result fetch; never "analysing" unless the server said queued/processing recently. */
 export function uploadStatus(

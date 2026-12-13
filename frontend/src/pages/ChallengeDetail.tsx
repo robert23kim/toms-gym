@@ -22,8 +22,9 @@ import { athleteNickname } from "../lib/plankStats";
 import YouRow from "../components/challenge/YouRow";
 import AttemptHistory from "../components/challenge/AttemptHistory";
 import ConsistencyHero, { finalDayLabel } from "../components/challenge/ConsistencyHero";
-import { attemptLifts, attemptWeek, type ConsistencyReport } from "../components/challenge/ConsistencyResult";
-import { uploadStatus, type ClubUpload } from "../components/challenge/clubBreakdown";
+import { attemptWeek } from "../components/challenge/ConsistencyResult";
+import { type ClubUpload } from "../components/challenge/clubBreakdown";
+import { attemptsByWeek, clubUpload, COUNTED_LIFT_TYPES } from "../components/challenge/weekUploads";
 import { createResultLoader, httpStatusOf, instantMs, isSettled, mergeOutcomes, type ResultOutcome } from "../lib/resultFetch";
 import ConsistencyWeekTable from "../components/challenge/ConsistencyWeekTable";
 import { hasWeeks, tieLine } from "../components/challenge/ConsistencyMeta";
@@ -782,29 +783,57 @@ const ChallengeDetail: React.FC = () => {
     return attempts
       .filter((a) => String(a.participant_id) === String(viewerId) && a.created_at && (a.video_url || a.video_deleted))
       .filter((a) => attemptWeek(a.created_at, block.rules) === block.week_index)
-      .map((a) => {
-        const outcome = resultOutcomes[String(a.id)];
-        const result = outcome?.state === "ok" ? outcome.result : undefined;
-        const report = result?.report as ConsistencyReport | undefined;
-        const lifts = result?.processing_status === "completed" && report ? attemptLifts(report, block.rules) : null;
-        const { status, action } = uploadStatus(outcome, lifts, {
-          at: a.created_at!,
-          liftType: a.lift_type,
-          videoDeleted: !!a.video_deleted || deletedIds.has(String(a.id)),
+      .map((a) =>
+        clubUpload(a, resultOutcomes[String(a.id)], {
+          rules: block.rules,
           now,
-        });
-        return {
-          id: String(a.id),
-          liftType: a.lift_type,
-          at: a.created_at!,
-          lifts,
-          seconds: report?.total_in_plank_s ?? null,
-          status,
-          action,
+          deleted: deletedIds.has(String(a.id)),
           href: `/challenges/${id}/participants/${viewerId}/video/${a.id}`,
-        };
-      });
+        }),
+      );
   }, [attempts, resultOutcomes, deletedIds, leaderboard, viewerId, id, clock]);
+
+  // Another athlete's week: results load only when the week opens, through the page's pool, and stay once settled.
+  const weekUploadsFor = (r: ChallengeLeaderboardRow): Record<number, ClubUpload[]> => {
+    const block = leaderboard?.metric === "consistency" ? leaderboard.consistency : null;
+    if (!block) return {};
+    const now = Math.max(clock, Date.now());
+    const boardTypes = leaderboard?.lift_types?.length ? leaderboard.lift_types : COUNTED_LIFT_TYPES;
+    const scoring = boardTypes.filter((t) => COUNTED_LIFT_TYPES.includes(t));
+    const byWeek = attemptsByWeek(attempts, String(r.user_id), block.rules);
+    const out: Record<number, ClubUpload[]> = {};
+    for (const w of r.weeks ?? []) {
+      out[w.index] = (byWeek.get(w.index) ?? []).map((a) =>
+        clubUpload(a, resultOutcomes[String(a.id)], {
+          rules: block.rules,
+          now,
+          scoring,
+          deleted: deletedIds.has(String(a.id)),
+          href: `/challenges/${id}/participants/${r.user_id}/video/${a.id}`,
+        }),
+      );
+    }
+    return out;
+  };
+
+  const loadWeekResults = (ids: string[]) => {
+    const want = ids.filter((attemptId) => !isSettled(outcomesRef.current[attemptId]));
+    for (const attemptId of want) {
+      void loadResults([attemptId]).then((got) => setResultOutcomes((prev) => mergeOutcomes(prev, got)));
+    }
+  };
+
+  const retryWeekResults = (ids: string[]) => {
+    if (ids.length === 0) return;
+    setResultOutcomes((prev) => {
+      const next = { ...prev };
+      for (const attemptId of ids) delete next[attemptId];
+      return next;
+    });
+    loadWeekResults(ids);
+  };
+
+  const refetchBoardForCheck = () => Promise.all([fetchLeaderboard(), fetchVideos({ viewer: viewerId })]);
 
   const bannerNow = Math.max(clock, Date.now());
   const viewerAnalysing = viewerProcessingAttempts(videoData, liftingResults, viewerId, bannerNow).length > 0;
@@ -1170,7 +1199,16 @@ const ChallengeDetail: React.FC = () => {
               isConsistency ? hasWeeks(r) : r.attempt_count > 1;
             const detailPanel = (r: ChallengeLeaderboardRow) =>
               isConsistency ? (
-                <ConsistencyWeekTable weeks={r.weeks ?? []} liveIndex={liveWeekIndex} leading={r.this_week?.leading ?? []} />
+                <ConsistencyWeekTable
+                  weeks={r.weeks ?? []}
+                  liveIndex={liveWeekIndex}
+                  leading={r.this_week?.leading ?? []}
+                  uploads={weekUploadsFor(r)}
+                  tz={consistencyBlock?.rules.tz}
+                  onLoadWeek={loadWeekResults}
+                  onRetry={retryWeekResults}
+                  onRefetchBoard={refetchBoardForCheck}
+                />
               ) : (
                 <AttemptHistory userId={String(r.user_id)} competitionId={id!} metric={metric} />
               );

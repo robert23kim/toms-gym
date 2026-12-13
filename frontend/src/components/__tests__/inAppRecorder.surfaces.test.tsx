@@ -302,6 +302,16 @@ describe("Challenge page upload button in a browser (unchanged)", () => {
     expectTodaysCta();
   });
 
+  it("an athlete's week opens to its uploads for every viewer, and the CTA stays today's", async () => {
+    renderClubPage();
+    await screen.findByTestId("mobile-upload-cta");
+    fireEvent.click(await screen.findByRole("button", { name: /athlete\.two.*weeks/ }));
+    expect(await screen.findByTestId("week-uploads")).toBeInTheDocument();
+    expectTodaysCta();
+    expect(screen.queryByTestId("in-app-recorder")).toBeNull();
+    expect(api.getLiftingResult).not.toHaveBeenCalled();
+  });
+
   it("opens the form, never the recorder, from ?record=1", async () => {
     renderClubPage(`/challenges/${CLUB_ID}?record=1`);
     expect(await screen.findByText("Upload Your Lift")).toBeInTheDocument();

@@ -1,17 +1,15 @@
 import React, { Fragment, useState } from "react";
-import { Link } from "react-router-dom";
 import type { ChallengeLeaderboardRow, ConsistencyBlock, ConsistencyThisWeek } from "../../lib/types";
 import { formatScoreValue, typeBonusClause } from "./metric";
 import {
   groupUploadsByDay,
   pointsReceipt,
   ringSegments,
-  timeLabel,
   typeColor,
   type ClubUpload,
   type UploadAction,
-  type UploadStatus,
 } from "./clubBreakdown";
+import UploadRow from "./UploadRow";
 
 interface ConsistencyHeroProps {
   block: ConsistencyBlock;
@@ -207,17 +205,6 @@ const Receipt: React.FC<{ week: ConsistencyThisWeek; block: ConsistencyBlock; sc
   );
 };
 
-const STATUS_LABEL: Record<Exclude<UploadStatus, "counted">, string> = {
-  loading: "loading…",
-  error: "couldn't load",
-  missing: "no analysis",
-  analysing: "analysing",
-  stuck: "stuck",
-  failed: "failed",
-  "pick-lift": "pick lift type",
-  uncounted: "0 counted",
-};
-
 const ACTION_LABEL: Record<Exclude<UploadAction, null>, string> = { retry: "Retry", reanalyse: "Re-analyse" };
 
 type RefreshState = "idle" | "loading" | "done" | "failed";
@@ -296,48 +283,26 @@ const Uploads: React.FC<{
                 {d.day}
               </div>
               {d.items.map((u) => (
-                <div key={u.id} className="flex min-h-[52px] items-center gap-2 border-t border-white/[.06]">
-                  <Link
-                    to={u.href}
-                    data-testid={`consistency-upload-${u.id}`}
-                    data-status={u.status}
-                    className="flex min-h-[52px] min-w-0 flex-1 items-center gap-3 py-1.5 text-white no-underline hover:bg-white/5"
-                  >
-                    <span
-                      className="flex h-10 w-10 flex-none items-center justify-center rounded-[10px] border"
-                      style={{ background: `${typeColor(u.liftType)}22`, borderColor: `${typeColor(u.liftType)}55` }}
-                      aria-hidden="true"
-                    >
-                      <span className="h-2.5 w-2.5 rounded-full" style={{ background: typeColor(u.liftType) }} />
-                    </span>
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="flex items-baseline gap-1.5 text-[14px] font-bold">
-                        <span>{u.liftType}</span>
-                        {u.seconds != null && <span className="font-medium text-white/60">{u.seconds.toFixed(1)} s</span>}
-                      </span>
-                      <span className="text-[12px] text-white/60">{timeLabel(u.at, tz)}</span>
-                    </span>
-                    {u.status === "counted" && u.lifts != null ? (
-                      <span className="text-[16px] font-extrabold tabular-nums text-green-300">+{fmt(u.lifts)}</span>
-                    ) : (
-                      <span className="text-[12px] font-semibold text-white/60">
-                        {STATUS_LABEL[u.status === "counted" ? "uncounted" : u.status]}
-                      </span>
-                    )}
-                  </Link>
-                  {u.action && onAction && (
-                    <button
-                      type="button"
-                      data-testid={`consistency-upload-action-${u.id}`}
-                      onClick={() => runAction(u.id, u.action!)}
-                      disabled={busyId !== null}
-                      aria-busy={busyId === u.id}
-                      className="min-h-[44px] min-w-[44px] flex-none rounded-lg border border-white/15 px-2.5 text-[12px] font-semibold text-white hover:bg-white/10 disabled:opacity-60"
-                    >
-                      {busyId === u.id ? "…" : ACTION_LABEL[u.action]}
-                    </button>
-                  )}
-                </div>
+                <UploadRow
+                  key={u.id}
+                  upload={u}
+                  tz={tz}
+                  testIdPrefix="consistency-upload"
+                  trailing={
+                    u.action && onAction ? (
+                      <button
+                        type="button"
+                        data-testid={`consistency-upload-action-${u.id}`}
+                        onClick={() => runAction(u.id, u.action!)}
+                        disabled={busyId !== null}
+                        aria-busy={busyId === u.id}
+                        className="min-h-[44px] min-w-[44px] flex-none rounded-lg border border-white/15 px-2.5 text-[12px] font-semibold text-white hover:bg-white/10 disabled:opacity-60"
+                      >
+                        {busyId === u.id ? "…" : ACTION_LABEL[u.action]}
+                      </button>
+                    ) : null
+                  }
+                />
               ))}
             </Fragment>
           ))}
