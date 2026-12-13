@@ -93,10 +93,11 @@ h1.t{font-size:27px;font-weight:700;letter-spacing:-.01em;margin:12px 0 8px}
 .pchip.on{border-color:rgba(127,176,255,.5);background:rgba(47,123,246,.15);color:#fff}
 .pchip b{font-weight:500;color:rgba(255,255,255,.75)}
 .board{overflow:hidden;border-radius:12px;border:1px solid rgba(255,255,255,.07)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;flex:none;margin-top:2px}
 `;
 
-const page = (title, body, extraCss = '') => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=390,initial-scale=1"><title>${title}</title><style>${CSS}${extraCss}</style></head><body><div class="frame">${body}</div></body></html>`;
+const page = (title, body, extraCss = '', w = 390, h = 844) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=${w},initial-scale=1"><meta name="frame" content="${w}x${h}"><title>${title}</title><style>${CSS}${extraCss}${w !== 390 || h !== 844 ? `html,body,.frame{width:${w}px;height:${h}px}` : ''}</style></head><body><div class="frame">${body}</div></body></html>`;
 const header = `<div class="hdr"><span class="logo">${ic('dumbbell', 26)}</span>Tom's Gym</div>`;
 const tabs = (on, six = false) => {
   const t = six ? [['home','Home'],['dumbbell','Lift'],['dot','Bowl'],['flag','Golf'],['trophy','Champions'],['user','Me']] : [['home','Home'],['dumbbell','Lift'],['trophy','Champions'],['user','Me']];
@@ -121,52 +122,96 @@ const REC_CSS = `
 .topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:16px;z-index:3}
 .rbtn{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.5);display:grid;place-items:center;color:#fff}
 .rbtn.off{opacity:.4}
-.bottom{padding:20px 24px 22px;display:flex;flex-direction:column;align-items:center;gap:10px;background:#000;flex:none}
-.recbtn{width:64px;height:64px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center}
+.bottom{height:140px;padding:24px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#000;flex:none}
+.recbtn{width:64px;height:64px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;flex:none}
 .recbtn i{display:block;width:48px;height:48px;border-radius:50%;background:#dc2626}
 .recbtn i.sq{width:24px;height:24px;border-radius:3px}
-.hint{font-size:12px;color:rgba(255,255,255,.7);text-align:center}
-.ctx{font-size:13px;font-weight:600;color:#fff;text-align:center;line-height:1.35}
-.ctx span{color:rgba(255,255,255,.6);font-weight:500}
+.hint{font-size:12px;line-height:16px;color:rgba(255,255,255,.7);text-align:center}
+.ctx{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);z-index:3;
+ font-size:13px;font-weight:600;line-height:18px;color:#fff;text-align:center;padding:7px 12px;border-radius:12px;background:rgba(0,0,0,.7)}
+.ctx span{color:rgba(255,255,255,.7);font-weight:500}
+.rec.land{flex-direction:row}
+.rec.land .topbar{display:none}
+.lstrip{width:112px;flex:none;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 8px}
+.lstrip .mid{display:flex;flex-direction:column;align-items:center;gap:8px}
+.lstrip .hint{max-width:96px;font-size:11px;line-height:14px}
+.sysbar{position:absolute;background:#000;color:#e4e4e7;font-size:12px;display:flex;align-items:center;z-index:9}
+.app{position:absolute;overflow:hidden;background:#000}
 /* ---- the timer, exactly as specified ---- */
-.recorder-timer{position:absolute;left:50%;top:50%;width:max-content;white-space:nowrap;transform:translate(-50%,-50%) rotate(var(--turn,0deg));transition:transform 180ms ease-out;
+.recorder-timer{position:absolute;left:50%;top:50%;width:max-content;white-space:nowrap;transform:translate(-50%,-50%) rotate(var(--turn,0deg)) scale(var(--fit,1));transition:transform 180ms ease-out;
  font-family:Roboto,system-ui,sans-serif;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0;line-height:.86;text-align:center;color:#fff;
  padding:.06em .14em .02em;border-radius:.12em;background:rgba(0,0,0,.6);text-shadow:0 0 .03em #000;pointer-events:none;z-index:2}
-.recorder-timer[data-layout="stack"]{font-size:min(60cqw,calc((100cqh - 140px) / 1.8))}
-.recorder-timer[data-layout="line"]{font-size:min(60cqw,calc((100cqh - 16px) / var(--run)))}
+.recorder-timer[data-layout="stack"]{font-size:60vw;font-size:min(60cqw,calc((100cqh - 140px) / 1.8))}
+.recorder-timer[data-layout="line"]{padding:.06em .08em .02em;font-size:60vw;font-size:min(60cqw,calc((100cqh - 8px) / var(--run)))}
+.recorder-timer[data-layout="land"]{padding:.06em .08em .02em;font-size:60vh;font-size:min(calc((100cqh - 16px) / .94),calc((100cqw - 16px) / var(--run)))}
 .recorder-timer .ln{display:block}
 .recorder-timer .rd{position:absolute;top:.05em;left:.05em;width:.08em;height:.08em;border-radius:50%;background:#ef4444;box-shadow:0 0 0 .012em rgba(0,0,0,.7)}
-.recorder-timer[data-phase="ready"]{background:transparent;color:transparent;-webkit-text-stroke:max(2px,.012em) rgba(255,255,255,.85);text-shadow:none;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.95))}
-.recorder-timer[data-phase="ready"] .rd{display:none}
+.recorder-timer[data-phase="ready"]{background:rgba(0,0,0,.3);color:transparent;-webkit-text-stroke:max(3px,.014em) rgba(255,255,255,.95);text-shadow:none;filter:drop-shadow(0 0 2px rgba(0,0,0,.9))}
+.recorder-timer[data-phase="ready"] .rd{background:transparent;box-shadow:inset 0 0 0 max(2px,.012em) rgba(255,255,255,.95)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 `;
-const timer = ({ m, s, turn, phase }) => {
-  const line = turn === 90 || turn === 270;
+const RUN = { short: 2.17, long: 2.74 };
+const timer = ({ m, s, turn, phase, land = false }) => {
+  const line = !land && (turn === 90 || turn === 270);
   const text = `${m}:${String(s).padStart(2, '0')}`;
-  const run = m >= 10 ? 2.86 : 2.29;
-  const inner = line
+  const run = m >= 10 ? RUN.long : RUN.short;
+  const inner = line || land
     ? `<span class="ln">${text}</span>`
     : `<span class="ln">${String(m).padStart(2, '0')}</span><span class="ln">${String(s).padStart(2, '0')}</span>`;
-  const deg = turn === 270 ? -90 : turn;
-  return `<div class="recorder-timer" data-testid="recorder-timer" data-phase="${phase}" data-turn="${turn}" data-layout="${line ? 'line' : 'stack'}" aria-hidden="true" style="--turn:${deg}deg;--run:${run}"><i class="rd"></i>${inner}</div><span class="sr" data-testid="recorder-clock" role="timer">${text}</span>`;
+  const deg = land ? 0 : turn === 270 ? -90 : turn;
+  return `<div class="recorder-timer" data-testid="recorder-timer" data-phase="${phase}" data-turn="${land ? 0 : turn}" data-layout="${land ? 'land' : line ? 'line' : 'stack'}" aria-hidden="true" style="--turn:${deg}deg;--run:${run}"><i class="rd"></i>${inner}</div><span class="sr" data-testid="recorder-clock" role="timer">${text}</span>`;
 };
-const recorder = ({ phase, m = 0, s = 0, turn = 0, cam = 'up' }) => `
+const CTX = { plain: 'The 100 Club <span>· Automatic</span>', del: 'The 100 Club <span>· Automatic</span><br><span>Video deleted after analysis</span>' };
+const recorder = ({ phase, m = 0, s = 0, turn = 0, cam = 'up', ctx = 'plain' }) => `
 <div class="rec" data-testid="in-app-recorder" role="dialog" aria-label="Record a video">
-  <div class="video"><div class="cam ${cam}"></div>${timer({ m, s, turn, phase })}</div>
+  <div class="video"><div class="cam ${cam}"></div>${timer({ m, s, turn, phase })}${phase === 'ready' && ctx ? `<p class="ctx" data-testid="recorder-context">${CTX[ctx]}</p>` : ''}</div>
   <div class="topbar"><div class="rbtn" data-testid="recorder-cancel" aria-label="Close the recorder">${ic('x', 24)}</div><div class="rbtn ${phase === 'ready' ? '' : 'off'}" data-testid="recorder-flip" aria-label="Switch camera">${ic('refresh', 20)}</div></div>
   <div class="bottom">
     ${phase === 'ready'
-      ? `<div class="recbtn" data-testid="recorder-record" aria-label="Start recording"><i></i></div><p class="hint">Tap to start recording.</p><p class="ctx" data-testid="recorder-context">The 100 Club <span>· Automatic</span></p>`
+      ? `<div class="recbtn" data-testid="recorder-record" aria-label="Start recording"><i></i></div><p class="hint">Tap to start recording.</p>`
       : `<div class="recbtn" data-testid="recorder-stop" aria-label="Stop and upload"><i class="sq"></i></div><p class="hint">Tap to stop. Your video uploads straight away.</p>`}
   </div>
 </div>`;
+const landRecorder = ({ m, s }) => `
+<div class="rec land" data-testid="in-app-recorder" role="dialog" aria-label="Record a video">
+  <div class="video"><div class="cam up"></div>${timer({ m, s, phase: 'recording', land: true })}</div>
+  <div class="lstrip"><div class="rbtn" data-testid="recorder-cancel" aria-label="Close the recorder">${ic('x', 24)}</div>
+    <div class="mid"><div class="recbtn" data-testid="recorder-stop" aria-label="Stop and upload"><i class="sq"></i></div><p class="hint">Tap to stop. Your video uploads straight away.</p></div>
+    <div class="rbtn off" data-testid="recorder-flip" aria-label="Switch camera">${ic('refresh', 20)}</div></div>
+</div>`;
+const status = (w) => `<div class="sysbar" style="left:0;top:0;width:${w}px;height:24px;padding:0 16px;justify-content:space-between"><span>10:42</span><span>▾ ◢ ▮</span></div>`;
+const landFrame = ({ m, s, bars }) => {
+  const W = 800, H = 360;
+  const app = bars === 'gesture' ? { l: 0, t: 24, w: 800, h: 312 } : bars === 'buttons' ? { l: 0, t: 24, w: 752, h: 336 } : { l: 0, t: 0, w: 800, h: 360 };
+  const nav = bars === 'gesture'
+    ? `<div class="sysbar" style="left:0;bottom:0;width:${W}px;height:24px;justify-content:center"><i style="width:108px;height:4px;border-radius:2px;background:#e4e4e7"></i></div>`
+    : bars === 'buttons' ? `<div class="sysbar" style="right:0;top:0;width:48px;height:${H}px;flex-direction:column;justify-content:space-around">◁<span>○</span><span>□</span></div>` : '';
+  return `${bars ? status(bars === 'buttons' ? 752 : W) : ''}${nav}<div class="app" style="left:${app.l}px;top:${app.t}px;width:${app.w}px;height:${app.h}px">${landRecorder({ m, s })}</div>`;
+};
 
 const files = {};
 files['R1-recorder-ready'] = page('R1 recorder ready', recorder({ phase: 'ready', cam: 'up' }), REC_CSS);
+files['R1b-recorder-ready-360-delete-after'] = page('R1b recorder ready at 360 wide, delete-after on', recorder({ phase: 'ready', cam: 'up', ctx: 'del' }), REC_CSS, 360, 734);
 files['R2-recording-upright'] = page('R2 recording upright', recorder({ phase: 'recording', m: 1, s: 12, turn: 0, cam: 'up' }), REC_CSS);
 files['R3-recording-left-edge-down'] = page('R3 recording, phone on its left edge', recorder({ phase: 'recording', m: 1, s: 42, turn: 90, cam: 'side' }), REC_CSS);
 files['R4-recording-right-edge-down'] = page('R4 recording, phone on its right edge', recorder({ phase: 'recording', m: 4, s: 7, turn: 270, cam: 'side' }), REC_CSS);
 files['R5-recording-10-00'] = page('R5 recording at 10:00, on its left edge', recorder({ phase: 'recording', m: 10, s: 0, turn: 90, cam: 'side' }), REC_CSS);
+files['R6-landscape-ui-gesture-bar'] = page('R6 landscape UI (auto-rotate on), status + gesture bar, 6.1 in', landFrame({ m: 1, s: 42, bars: 'gesture' }), REC_CSS, 800, 360);
+files['R7-landscape-ui-3-button-10-00'] = page('R7 landscape UI, status + 3-button bar at the side, 10:00', landFrame({ m: 10, s: 0, bars: 'buttons' }), REC_CSS, 800, 360);
+
+const measure = {};
+const PORTRAIT = [['p61-3btn', 360, 708], ['p61-emu', 360, 734], ['p61-195', 360, 714], ['p67-20', 412, 849], ['p67-195', 412, 826], ['p61-large', 320, 652]];
+for (const [k, w, h] of PORTRAIT) {
+  measure[`${k}-stack`] = page(k, recorder({ phase: 'recording', m: 1, s: 12, turn: 0 }), REC_CSS, w, h);
+  measure[`${k}-ready`] = page(k, recorder({ phase: 'ready', ctx: 'del' }), REC_CSS, w, h);
+  measure[`${k}-side`] = page(k, recorder({ phase: 'recording', m: 1, s: 42, turn: 90, cam: 'side' }), REC_CSS, w, h);
+  measure[`${k}-side10`] = page(k, recorder({ phase: 'recording', m: 10, s: 0, turn: 90, cam: 'side' }), REC_CSS, w, h);
+  measure[`${k}-side10r`] = page(k, recorder({ phase: 'recording', m: 10, s: 0, turn: 270, cam: 'side' }), REC_CSS, w, h);
+}
+for (const bars of ['gesture', 'buttons', '']) for (const [m, s] of [[1, 42], [10, 0]]) measure[`l61-${bars || 'none'}-${m}`] = page('l', landFrame({ m, s, bars }), REC_CSS, 800, 360);
+const big = (m, s) => `${status(915)}<div class="sysbar" style="left:0;bottom:0;width:915px;height:24px"></div><div class="app" style="left:0;top:24px;width:915px;height:364px">${landRecorder({ m, s })}</div>`;
+measure['l67-gesture-1'] = page('l', big(1, 42), REC_CSS, 915, 412);
+measure['l67-gesture-10'] = page('l', big(10, 0), REC_CSS, 915, 412);
 
 // ---------- challenge page ----------
 const ring = () => {
@@ -193,6 +238,12 @@ const challengeTop = `
 files['C1-challenge-one-tap'] = page('C1 challenge page, one tap', `${header}<main class="content">${challengeTop}</main>${stickyRecord}${tabs('Lift')}`);
 files['C2-challenge-uploading'] = page('C2 challenge page while a take uploads', `${header}<main class="content">${challengeTop}</main>
 <div class="sticky" data-testid="mobile-upload-cta"><div class="progress" data-testid="quick-upload-progress" role="progressbar" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100"><div class="fill" style="width:42%"></div><span>Uploading 42% · keep this page open</span></div></div>${tabs('Lift')}`);
+
+const FAIL_CSS = `.fail{display:flex;align-items:flex-start;gap:6px;font-size:13px;line-height:18px;font-weight:600;color:#fcd34d;margin:0 2px 8px}
+.fail span{font-weight:500;color:rgba(255,255,255,.75)}
+.cta.retry{border:1px solid rgba(252,211,77,.6)}`;
+files['C4-challenge-upload-failed'] = page('C4 a quick take failed to upload, 360 wide', `${header}<main class="content">${challengeTop}</main>
+<div class="sticky" style="padding-top:44px;background:linear-gradient(to top,#09090b 0%,#09090b 78%,rgba(9,9,11,0))" data-testid="mobile-upload-cta"><p class="fail" data-testid="quick-upload-error" role="alert">${ic('alert', 16)}<b>Upload failed · no connection. <span>Your take is kept.</span></b></p><div class="ctarow"><button class="cta primary retry" data-testid="quick-upload-retry" data-mode="retry">${ic('refresh', 18)}Try again</button><button class="cta more" data-testid="upload-more-options">More options</button></div></div>${tabs('Lift')}`, FAIL_CSS, 360, 734);
 
 const FORM_CSS = `
 .form{margin-top:8px;border-radius:8px;padding:24px;background:rgba(59,130,246,.05);border:1px solid rgba(59,130,246,.1)}
@@ -228,7 +279,9 @@ const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'F
 const dayLbl = (d) => `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`;
 const tLbl = (d) => { const h = d.getUTCHours(); return `${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
 const COL = { Situp: '#5b9cff', Pushup: '#4ade80', Plank: '#fbbf24', Squat: '#a1a1aa' };
-const weekUps = (pid) => lifts.filter((l) => l.participant_id.startsWith(pid) && l.created_at >= '2026-12-07T05').sort((a, b) => b.created_at.localeCompare(a.created_at));
+const LIVE = 6;
+const startOf = (idx) => new Date(`${live.rows[0].weeks[idx - 1].start}T05:00:00Z`).getTime();
+const weekUps = (pid, idx) => lifts.filter((l) => { const t = new Date(l.created_at).getTime(); return l.participant_id.startsWith(pid) && (l.video_url || l.video_deleted) && t >= startOf(idx) && t < startOf(idx) + 7 * 864e5; }).sort((a, b) => b.created_at.localeCompare(a.created_at));
 // Illustrative per-upload counts (the saved data has no analysis results): split each type's real weekly total across its uploads.
 const share = (ups, byType, plankSec) => {
   const out = {};
@@ -254,12 +307,19 @@ const days = (ups, counts, states = {}) => {
 const rowOf = (name) => live.rows.find((r) => r.name === name);
 const fmt = (n) => Number.isInteger(n) ? String(n) : n.toFixed(1);
 const typesLine = (w) => Object.entries(w.by_type).filter(([, n]) => n > 0).map(([t, n]) => t === 'Plank' ? `Plank ${fmt(n)} (${fmt(Math.round(w.plank_seconds * 10) / 10)} s)` : `${t} ${fmt(n)}`).join(' · ');
+const leadingLive = (row) => ['Situp', 'Pushup', 'Squat', 'Plank'].filter((t) => { const mine = row.weeks[LIVE - 1].by_type[t] ?? 0; return mine > 0 && live.rows.every((o) => o === row || (o.weeks[LIVE - 1]?.by_type[t] ?? 0) < mine); });
+const pid8 = (row) => row.user_id.slice(0, 8);
 const weekTable = (row, openIdx, panel, from = 1) => `
-<table class="tbl" data-testid="week-table"><thead><tr><th>Week</th><th>Quota</th><th>Lifts</th><th>Met</th><th>Bonuses</th><th style="text-align:right">Points</th><th style="width:26px"></th></tr></thead><tbody>
-${row.weeks.filter((w) => w.index >= from).map((w) => { const isLive = w.index === 6; const open = w.index === openIdx; return `
-<tr class="wk ${open ? 'open' : ''}" data-testid="week-row-${w.index}" aria-expanded="${open}"><td style="font-weight:600">${w.index}${isLive ? '<span style="margin-left:6px;font-size:10px;font-weight:600;color:#7fb0ff">NOW</span>' : ''}</td><td>${w.quota}</td><td>${fmt(w.lifts)}</td><td>${w.met ? '<span style="color:#4ade80">✓</span>' : '<span style="color:rgba(255,255,255,.35)">—</span>'}</td><td>${w.bonuses.length ? w.bonuses.join(', ') : '—'}</td><td style="text-align:right;font-weight:600">${w.points}</td><td><span class="chev" data-testid="week-toggle-${w.index}">${ic(open ? 'chevU' : 'chevD', 16)}</span></td></tr>
-<tr class="types"><td colspan="7" data-testid="week-types-${w.index}">${typesLine(w)}</td></tr>
-${open ? `<tr><td colspan="7" style="padding:0"><div class="panel" data-testid="week-uploads">${panel}</div></td></tr>` : ''}`; }).join('')}
+<table class="tbl" data-testid="week-table"><thead><tr><th>Week</th><th>Quota</th><th>Lifts</th><th>Met</th><th>Bonuses</th><th style="text-align:right">Points</th><th style="width:34px"><span class="sr">Uploads</span></th></tr></thead><tbody>
+${row.weeks.filter((w) => w.index >= from).map((w) => {
+  const isLive = w.index === LIVE; const open = w.index === openIdx;
+  const lead = isLive && !w.bonuses.length ? leadingLive(row) : [];
+  const bonus = w.bonuses.length ? w.bonuses.join(', ') : lead.length ? `<span style="color:rgba(252,211,77,.8)">${lead.join(', ')} · locks Sun</span>` : '—';
+  const expandable = weekUps(pid8(row), w.index).length > 0 || w.lifts > 0;
+  return `
+<tr class="wk ${open ? 'open' : ''}" data-testid="week-row-${w.index}"><td style="font-weight:600">${w.index}${isLive ? '<span style="margin-left:6px;font-size:10px;font-weight:600;color:#7fb0ff">NOW</span>' : ''}</td><td>${w.quota}</td><td>${fmt(w.lifts)}</td><td>${w.met ? '<span style="color:#4ade80">✓</span>' : '<span style="color:rgba(255,255,255,.35)">—</span>'}</td><td data-testid="week-bonus-${w.index}">${bonus}</td><td style="text-align:right;font-weight:600">${w.points}</td><td>${expandable ? `<button class="chevbtn" data-testid="week-toggle-${w.index}" aria-expanded="${open}" aria-controls="week-uploads-${w.index}" aria-label="Uploads in week ${w.index}">${ic(open ? 'chevU' : 'chevD', 16)}</button>` : ''}</td></tr>
+${typesLine(w) ? `<tr class="types"><td colspan="7" data-testid="week-types-${w.index}">${typesLine(w)}</td></tr>` : ''}
+${open ? `<tr><td colspan="7" style="padding:0"><div class="panel" id="week-uploads-${w.index}" data-testid="week-uploads">${panel}</div></td></tr>` : ''}`; }).join('')}
 </tbody></table>`;
 const podiumSlice = (on) => `
 <div style="display:flex;align-items:flex-end;gap:10px;height:70px;margin-top:-6px">
@@ -267,22 +327,37 @@ const podiumSlice = (on) => `
  <div style="flex:1;height:70px;border-radius:10px 10px 0 0;border:1px solid rgba(251,191,36,.3);background:linear-gradient(#3a3216,#151208)"></div>
  <div style="flex:1;height:40px;border-radius:10px 10px 0 0;border:1px solid rgba(251,146,60,.25);background:linear-gradient(#3a2419,#140c08)"></div></div>
 <div class="chips">${[['caleb.li.larson'], ['Toka'], ['amanda']].map(([n]) => `<span class="pchip ${n === on ? 'on' : ''}"><b>${n}</b>· weeks ${n === on ? '▴' : '▾'}</span>`).join('')}</div>`;
+const W_CSS = `.chips{gap:20px 8px}
+.chevbtn{width:44px;height:44px;margin:0 -5px;display:grid;place-items:center;color:rgba(255,255,255,.55);background:none;border:0;border-radius:10px}
+.wk.open .chevbtn{color:#9fc2ff}
+.check .retry{margin-left:auto;flex:none;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font:600 13px Roboto,sans-serif;display:flex;align-items:center;gap:6px}
+.check.wait{align-items:center}
+.day{font-size:11px}`;
+const sum = (ids, cs) => ids.reduce((a, id) => a + (cs[id]?.lifts ?? 0), 0);
+const checkOk = (n) => `<div class="check ok" data-testid="week-check-X" data-state="same">${ic('check', 16)}<span>Uploads add up to ${fmt(n)}, same as the board</span></div>`;
 
 const toka = rowOf('Toka');
-const tUps = weekUps('7844e26d');
-const tCounts = share(tUps, toka.weeks[5].by_type, 349.5);
-const sum = (ids, cs) => ids.reduce((a, id) => a + (cs[id]?.lifts ?? 0), 0);
+const tUps = weekUps(pid8(toka), LIVE);
+const tCounts = share(tUps, toka.weeks[LIVE - 1].by_type, toka.weeks[LIVE - 1].plank_seconds);
 const okSum = sum(tUps.map((u) => u.id), tCounts);
-files['W1-athlete-opened'] = page('W1 athlete opened on the board', `${header}<main class="content" style="padding-top:8px">${podiumSlice('Toka')}<div class="board">${weekTable(toka, null, '')}</div></main>${stickyRecord}${tabs('Lift')}`);
-files['W2-week-uploads-agree'] = page('W2 a week opened, check agrees', `${header}<main class="content" style="padding-top:8px"><div class="board">${weekTable(toka, 6, `<div class="check ok" data-testid="week-check-6" data-state="same">${ic('check', 16)}<span>Uploads add up to ${fmt(okSum)}, same as the board</span></div>${days(tUps, tCounts)}`, 4)}</div></main>${stickyRecord}${tabs('Lift')}`);
+const page2 = (t, b) => page(t, b, W_CSS);
+files['W1-athlete-opened'] = page2('W1 athlete opened on a live board: the live week opens with it', `${header}<main class="content" style="padding-top:8px">${podiumSlice('Toka')}<div class="board">${weekTable(toka, LIVE, checkOk(okSum).replace('week-check-X', `week-check-${LIVE}`) + days(tUps, tCounts))}</div></main>${stickyRecord}${tabs('Lift')}`);
+const t5 = weekUps(pid8(toka), 5);
+const t5Counts = share(t5, toka.weeks[4].by_type, toka.weeks[4].plank_seconds);
+files['W2-week-uploads-agree'] = page2('W2 a past week opened by tap, check agrees', `${header}<main class="content" style="padding-top:8px"><div class="board">${weekTable(toka, 5, checkOk(sum(t5.map((u) => u.id), t5Counts)).replace('week-check-X', 'week-check-5') + days(t5, t5Counts), 3)}</div></main>${stickyRecord}${tabs('Lift')}`);
 const badId = tUps.find((u) => u.lift_type === 'Pushup' && u.created_at.startsWith('2026-12-11')).id;
 const badSum = okSum - tCounts[badId].lifts;
-files['W3-week-uploads-disagree'] = page('W3 a week opened, check disagrees', `${header}<main class="content" style="padding-top:8px"><div class="board">${weekTable(toka, 6, `<div class="check bad" data-testid="week-check-6" data-state="differs">${ic('alert', 16)}<span>Board says ${fmt(toka.weeks[5].lifts)}, uploads add up to ${fmt(badSum)}<small>1 upload not counted here: pick lift type</small></span></div>${days(tUps.slice(0, 9), tCounts, { [badId]: { status: 'pick lift type', key: 'pick-lift' } })}`, 5)}</div></main>${stickyRecord}${tabs('Lift')}`);
+files['W3-week-uploads-disagree'] = page2('W3 the live week, check disagrees after the board was refetched', `${header}<main class="content" style="padding-top:8px"><div class="board">${weekTable(toka, LIVE, `<div class="check bad" data-testid="week-check-6" data-state="differs">${ic('alert', 16)}<span>Board says ${fmt(toka.weeks[LIVE - 1].lifts)}, uploads add up to ${fmt(badSum)}<small>1 upload not counted here: pick lift type</small></span></div>${days(tUps, tCounts, { [badId]: { status: 'pick lift type', key: 'pick-lift' } })}`, 5)}</div></main>${stickyRecord}${tabs('Lift')}`);
 const caleb = rowOf('caleb.li.larson');
-const cUps = weekUps('b7bb417c');
-const cCounts = share(cUps, caleb.weeks[5].by_type, 366.1);
+const cUps = weekUps(pid8(caleb), LIVE);
+const cCounts = share(cUps, caleb.weeks[LIVE - 1].by_type, caleb.weeks[LIVE - 1].plank_seconds);
 const cStates = {}; cUps.slice(0, 3).forEach((u, i) => { cStates[u.id] = i === 0 ? { status: 'analysing', key: 'analysing', deleted: false } : { status: 'loading…', key: 'loading' }; });
-files['W4-week-uploads-loading-deleted'] = page('W4 loading, analysing, deleted video', `${header}<main class="content" style="padding-top:8px"><div class="board">${weekTable(caleb, 6, `<div class="check wait" data-testid="week-check-6" data-state="loading"><span class="spin"></span><span>Adding up… ${cUps.length - 2} of ${cUps.length} loaded<small>1 still analysing</small></span></div>${days(cUps.slice(0, 9), cCounts, cStates)}`, 5)}</div></main>${stickyRecord}${tabs('Lift')}`);
+files['W4-week-uploads-loading-deleted'] = page2('W4 caleb opened: live week loading, one analysing, deleted videos', `${header}<main class="content" style="padding-top:8px"><div class="board">${weekTable(caleb, LIVE, `<div class="check wait" data-testid="week-check-6" data-state="loading"><span class="spin"></span><span>Adding up… ${cUps.length - 2} of ${cUps.length} loaded<small>1 still analysing</small></span></div>${days(cUps, cCounts, cStates)}`, 4)}</div></main>${stickyRecord}${tabs('Lift')}`);
+const amanda = rowOf('amanda');
+const aUps = weekUps(pid8(amanda), LIVE);
+const aCounts = share(aUps, amanda.weeks[LIVE - 1].by_type, amanda.weeks[LIVE - 1].plank_seconds);
+const aStates = {}; aUps.slice(1, 3).forEach((u) => { aStates[u.id] = { status: "couldn't load", key: 'unavailable' }; });
+files['W5-weeks-empty-cant-compare'] = page2('W5 amanda opened: empty weeks have no chevron, the live week cannot be compared yet', `${header}<main class="content" style="padding-top:8px">${podiumSlice('amanda')}<div class="board">${weekTable(amanda, LIVE, `<div class="check wait" data-testid="week-check-6" data-state="unknown">${ic('alert', 16)}<span>Can't compare yet<small>2 couldn't load</small></span><button class="retry" data-testid="week-retry-6">${ic('refresh', 14)}Try again</button></div>${days(aUps, aCounts, aStates)}`)}</div></main>${stickyRecord}${tabs('Lift')}`);
 
 // ---------- Home + Lift ----------
 const HOME_CSS = `
@@ -291,6 +366,7 @@ const HOME_CSS = `
 .row{display:flex;align-items:center;gap:12px;border-radius:16px;padding:10px 10px 10px 12px;background:rgba(39,39,42,.3);border:1px solid rgba(255,255,255,.1);min-height:68px}
 .row .ch{width:44px;height:44px;border-radius:12px;background:rgba(51,120,246,.1);color:#3378f6;display:grid;place-items:center;flex:none}
 .row .tt{flex:1;min-width:0;font-weight:500;font-size:16px;line-height:1.25;color:#fafafa;text-decoration:none;display:block}
+.row a.tt{align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;margin:-10px 0;padding:10px 0}
 .row .pl{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;margin-top:3px;border-radius:999px;background:rgba(51,120,246,.1);color:#3378f6}
 .ab{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
 .ab.p{background:#3378f6;color:#fff}.ab.s{border:1px solid #27272a;color:rgba(250,250,250,.8)}
@@ -306,7 +382,7 @@ const HOME_CSS = `
 files['H1-home-row'] = page('H1 Home row for the club, in the app', `${header}<main class="content"><section class="todo"><h2>Tonight's to-do</h2>
 <div class="row"><span class="ch">${ic('dot')}</span><span class="tt">Snap tonight's bowling recap</span><span class="ab p">${ic('camera')}</span><span class="ab s">${ic('folder')}</span></div>
 <div class="row"><span class="ch">${ic('dot')}</span><span class="tt">Snap a bowling game</span><span class="ab p">${ic('camera')}</span><span class="ab s">${ic('folder')}</span></div>
-<div class="row" data-testid="home-club-row"><span class="ch">${ic('trophy')}</span><a class="tt" href="#" data-testid="home-club-open">The 100 Club<br><span class="pl">261.5 / 225 · 1 day left</span></a><a class="ab p" href="#" data-testid="home-club-record" aria-label="Record for The 100 Club">${ic('video')}</a></div>
+<div class="row" data-testid="home-club-row"><span class="ch">${ic('trophy')}</span><a class="tt" href="#" data-testid="home-club-open-32ca7bad"><span>The 100 Club</span><span class="pl">261.5 / 225 · 1 day left</span></a><a class="ab p" href="#" data-testid="home-club-record-32ca7bad" aria-label="Record for The 100 Club">${ic('video')}</a></div>
 <div class="row"><span class="ch">${ic('flag')}</span><span class="tt">Snap a golf scorecard</span><span class="ab p">${ic('arrowR')}</span></div>
 <div class="row"><span class="ch">${ic('dumbbell')}</span><span class="tt">Log a lift</span><span class="ab p">${ic('arrowR')}</span></div>
 </section></main>${tabs('Home', true)}`, HOME_CSS);
@@ -319,4 +395,6 @@ files['H1-lift-tab-link'] = page('H1 Lift tab link for the club, in the app', `$
 <div class="rc"><span style="color:#3378f6">${ic('dumbbell')}</span><span class="lb">My lifts</span><span class="op">Open ${ic('arrowR', 14)}</span></div></div></div></main>${tabs('Lift', true)}`, HOME_CSS);
 
 for (const [k, v] of Object.entries(files)) fs.writeFileSync(`${OUT}/${k}.html`, v);
-console.log(JSON.stringify({ files: Object.keys(files), okSum, badSum, tUps: tUps.length, cUps: cUps.length, tCounts: Object.values(tCounts).map((c) => c.lifts) }));
+const MD = S + '/measure'; fs.mkdirSync(MD, { recursive: true });
+for (const [k, v] of Object.entries(measure)) fs.writeFileSync(`${MD}/${k}.html`, v);
+console.log(JSON.stringify({ files: Object.keys(files), okSum, badSum, tUps: tUps.length, t5: t5.length, cUps: cUps.length, aUps: aUps.length, calebLead: leadingLive(caleb), tokaLead: leadingLive(toka) }));

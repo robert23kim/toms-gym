@@ -35,3 +35,16 @@ Roboto Bold from `~/Library/Application Support/Google/DriveFS/Resources/roboto-
 
 ## Pre-existing, not changed
 The hero ring label `261.5 / 225` touches the ring at 14 px when the week passes 100 lifts (seen in C1/C2, same as prod).
+
+## Revision round (after `notes-design-critique.md`)
+All 17 findings changed in the mockups and spec; outcomes per id are in `design/ux-spec.md` section 7. New frames: `R1b` (360 wide, delete-after), `R6`/`R7` (landscape UI, 800x360 with system bars), `C4` (failed upload, 360 wide), `W5` (empty weeks, can't compare yet). Phone-size timer numbers are now measured on resized mocks (`design/_src/measure-phones.txt`), not computed: portrait minimum 25.7 mm (`10:00` at 360x708), every held value 27.1 mm or more; landscape minimum 28.6 mm.
+
+Tried and rejected this round:
+- **Manifest portrait lock** (the critic's alternative for D1): app-wide, needs an APK rebuild, and takes landscape away from the video player. Side strip instead.
+- **Reserving the context line's height in the recording strip** (D7 option 1): makes the strip taller in both phases and pushes `10:00` further under 25 mm. Pill over the preview instead.
+- **Leaving videos at three taps pending Tom** (D2): Tom cannot answer inside the run; auto-opening the live week matches how the viewer's own uploads work (one tap to the list). Past weeks stay three taps.
+- **`Upload failed · Try again` as one button label**: about 190 px of bold text in a 196 px button at 360 wide. Reason line above, `Try again` on the button.
+- A class-name collision (`.side` for the landscape strip also matched `.cam.side`) blacked out the picture in R3 to R5 on the first re-shoot; caught by reading the PNGs, renamed `.lstrip`.
+- W4's loaded count first read 18 of 21; an analysing row has a known status, so it is 19.
+
+Not verified: everything on a real phone or emulator (turn sign, WebView heights, system bar sizes, text zoom). Those are the four emulator proof steps in the spec.
