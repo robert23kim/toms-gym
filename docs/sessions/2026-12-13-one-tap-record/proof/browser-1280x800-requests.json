@@ -1,0 +1,4508 @@
+[
+ {
+  "phase": "canary",
+  "t": 1797185629217,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/robots.txt"
+ },
+ {
+  "phase": "canary",
+  "t": 1797185629331,
+  "method": "POST",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/__prove_canary_never_sent"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629334,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/challenges/32ca7bad-a970-4a09-acec-02b768793063"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629388,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/index-C0aQr_3M.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629388,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/index-PfLRR2xK.css"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629604,
+  "method": "POST",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629613,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/ChallengeDetail-CGeoiQPp.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629614,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/InAppRecorder-ClRlO97O.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629614,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/inAppRecorder-Bg9SoKYO.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629615,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/video-p5IE9u6E.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629615,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/api-CkR3NbqD.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629615,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/useUploadGuard-DyicLExl.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629616,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/metric-Dd4wUX1y.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629616,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/play-BBnk9Ef0.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629616,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/plankStats-DrHHWpyx.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629617,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/VideoRetention-D3ejDaWo.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629617,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/ConsistencyResult-BJEHA57q.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629617,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/arrow-right-X9tmtnr-.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629618,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/chevron-up-CLAcFxQe.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629618,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/chevron-down-ZxF-hYiR.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629619,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/loader-circle-D7iDFu9U.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629619,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/triangle-alert-DOlx0CLs.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629619,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/check-DeFvqSis.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629619,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/autoLiftType-DsFIOzQK.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629620,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/arrow-left-CYjv04Hf.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629620,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/upload-0XeDXjwV.js"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629735,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/users/b7bb417c-9407-42c5-9cee-be7816d03f13/profile"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629735,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/champions"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629735,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/leaderboard"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629736,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629736,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/participants"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629736,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/lifts"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629912,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b4bcb94b-2968-46b4-bf9c-09ad791d8ce9"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629913,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/2cf57954-f9ba-4b77-8033-c19d75a4b8d0"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629914,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d4e3897f-00c2-4295-a7e5-ba347067cf80"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629915,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4ec0bbd0-67d0-40ad-8ca6-b914c49048c6"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629946,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=caleb.li.larson"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629946,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=toka"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629946,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=amanda"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629946,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=animalpryncess"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629947,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=codyfab"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629952,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/lifting/5f577e90-34b8-4284-a657-cf3e129c80ba/annotated.mp4"
+ },
+ {
+  "phase": "load",
+  "t": 1797185629996,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4f458492-389d-4cae-b620-2f59c4fea157"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630042,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/5c0dcbb0-a12c-499e-a804-228fc2c3c488"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630053,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/fbc8bb5a-5bf9-4fde-9552-b07014f4793b"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630054,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/98c84bd4-8570-4523-8125-ec20e236e91f"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630124,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e5ae0686-a232-4abd-8910-76e151fe3592"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630151,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/7dc0079e-00f8-4e41-bacd-c5602de30757"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630165,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/0fa843dd-bbd5-4603-8f65-f21fbfdac13c"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630178,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/91a64f2d-0096-4d05-9abd-50113e6dba58"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630186,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4279cff1-cdaa-4764-9465-f3649e21a69b"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630224,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/91f39bd2-1646-45ff-9026-c530d3e59ff1"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630288,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/504737b2-a50c-490e-825d-69e8b8d6e5f9"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630289,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/65b8ae16-0b35-4985-9ab3-6734d47f3891"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630291,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/84266f2c-8a22-4d1f-b73a-c43fd787b374"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630318,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/70ab2f84-2dfa-48e7-8c75-971bb6547bdc"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630396,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/75e9a456-d784-4a76-b6ad-e0ce60f01f1f"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630460,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/71421d96-354b-4d4d-b672-f7315fb07954"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630461,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/37385716-f52d-4580-a9d0-a2bc41588caa"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630483,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/890d3c15-4963-4fd6-8824-2807e6fdb02a"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630503,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d3b2f3c9-7bd3-4cb1-b1d4-87ec416c4de2"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630549,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/45038108-3bb6-4c5a-afda-2705387ae4d6"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630550,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9321b83c-b554-4f8f-83bd-3d75d694b80e"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630551,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c5e92cf0-498b-4b86-9089-641493cfd6c5"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630576,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6df106cf-35ac-4791-880a-5b40546fe24c"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630666,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/175b51a9-df96-4893-b4a1-ff20a6b0d14b"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630667,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/60fff005-6b56-43b7-ab53-97e52fd0e655"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630683,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f196dccc-4807-4f56-9341-9e9b6c8ec493"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630685,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/138fcb3f-ad75-4a56-a0c9-3f45ad8b49d5"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630728,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6d623ca7-9f68-4b44-87bf-6909a6788088"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630738,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9c7a99ef-8dda-4ba7-bc7a-6a870c5c6aca"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630752,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/14057ca1-98c2-4360-8d1e-898b8f05419e"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630759,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/598e711a-14f1-4949-8715-61442f7c8dae"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630800,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/32b583ed-8a25-4a35-b581-85eea2fa3c7f"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630811,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9745aa8b-5976-4f54-966e-12e7b63f62d5"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630822,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/96e241e1-09ad-458f-95df-f0454f56a888"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630824,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/90677319-bf00-4b12-89b9-3921af76c77e"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630869,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/73a3c70f-5f6d-4454-a4a4-c85bdeef3f1e"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630893,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/430b530b-ec03-4913-aa63-799182bba121"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630921,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6fd47687-2622-45e7-b752-26cd65511f8b"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630924,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6e4feda9-9d6e-445f-9601-12a752e61576"
+ },
+ {
+  "phase": "load",
+  "t": 1797185630942,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/bdc23434-d13a-4ce7-bb2c-e9c5c1c193c2"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631002,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e1da32a0-b7b4-44cb-8799-7a69bcc2cec3"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631003,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d4646deb-5f67-4948-9a5f-215c3fdc8054"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631003,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/ea123209-c71f-49ae-a4aa-23ca301c2702"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631004,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f7efa1c2-adeb-40fe-a135-f2baa491fd1e"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631060,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/a45345b4-0ea9-46e1-ba39-dce1150108e0"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631069,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/272851cf-f001-478e-b203-35b4e0866917"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631076,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e9aae0fd-b21c-4d51-bc99-99642bf012dc"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631085,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/813baa52-7ae7-4c87-97f7-feceb45d7999"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631141,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/541cd69a-fed2-45e4-947f-e7b879dbcb1f"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631147,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/44bc4b09-a36f-400c-8e1b-44edaa506e27"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631162,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/dc6eb202-908a-45df-ad17-e8fbc50b404e"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631162,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/dc162e95-1da5-4940-b935-b481a75009cc"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631209,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/84d829a3-9ba3-441c-b76d-2dfb51d5ca2c"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631212,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b0c3c111-637f-49e6-98e2-edfa84f9bbab"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631225,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/817c65eb-4cca-4aa9-8377-4444b81763de"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631242,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c6515991-ed96-46fa-91a3-b035de56c86f"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631275,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/37063d03-4c85-48e3-9c18-06cc40ef7f6e"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631277,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/316a0cf2-5d48-468b-b497-62f404be2a70"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631285,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/0e295c86-1a99-471a-bc12-baf012d44f96"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631314,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/85f296b8-ac5e-4825-8cae-c6d6536ccfd3"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631373,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4a17d648-ff8c-4652-af06-07fddbfd6c1f"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631374,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/45e6115d-e853-492f-ad11-32154994f3cd"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631385,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/719e793a-3741-47cf-bd29-f9656b8cd3aa"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631389,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/10d10a62-65b0-4072-bda5-b00198d6dfde"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631452,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c2d80586-9b31-413f-98b9-f33a540e9ef9"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631454,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9eff1da8-eb4b-47be-89fd-7e6ad4cfe828"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631459,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/cab7e782-8b87-4a85-b7b1-a18434e7b04a"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631473,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/2db8bee6-466e-4f94-9da8-a0228e016ab5"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631523,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e66703d1-523a-4947-9287-aabcedcf055b"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631530,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f646a1b7-b79e-4a5d-8f9e-52ce8831d44f"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631534,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/53137922-511c-46de-a91c-73225db5867e"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631535,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f24c659f-b2f7-4b7e-a9a9-d4efa29b5b1f"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631604,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/84d5ff5a-9fd2-4c40-9b10-be0db67b3762"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631619,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e658a2a4-0a5a-445f-b10f-d4498b8348c9"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631654,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d33bff4d-1237-4ad1-9046-4f7b27384db5"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631658,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/fe6809a8-185f-4fab-b5f5-2142cc215077"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631694,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/3ac564e5-ca93-4b62-b500-5f388ca56813"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631697,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/16b6ca35-d200-4ab3-857e-d031c32ab98d"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631743,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/3c66c85e-6043-4df8-9b3c-98cc14aa867f"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631744,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f47a8848-dba0-42ce-9f31-7ef9ac585fbd"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631755,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c9241c6b-1eff-4a1f-8e24-b5fc7ec4f939"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631792,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b4269cd6-1609-49d8-a0e0-7730cf70996c"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631835,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/8554c3d8-e1d4-46e8-abd5-b12671c572ad"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631840,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c7b0c3a0-d68d-4864-b260-be96e42b4180"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631865,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/5fce96b5-8657-4bf0-b5ad-f944afbd4539"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631872,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9ff98cee-1aa2-45af-b595-956dc1bbc3dd"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631929,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/bc26c56c-a595-4c87-a714-ce1612f81e42"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631936,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/114b13e6-ec93-4783-8d9a-cdd9ea0dded4"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631938,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e6b195fd-6498-477a-adfe-64c7c4f172aa"
+ },
+ {
+  "phase": "load",
+  "t": 1797185631949,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/a553ce92-a2e5-4fcf-8d98-a8b237d71aae"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634161,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/1b6f0a91-b16c-4dcc-98dd-ed4496d3660a"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634161,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/a3ee7ec4-f732-4577-9a6e-6f4e9529758d"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634161,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e30fd801-57a2-442d-8854-9ca2d35431a6"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634162,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/11ab154f-dd6e-4a14-a407-d5ae549adbbf"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634243,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/350a0a18-dcee-44a9-93b1-d5998a9034a0"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634254,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/52d2016a-eaa9-4e42-8d7d-82a9082beaa3"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634264,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/917d18e4-fba8-4d47-acb5-065753f420c5"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634265,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/96160b4c-2db5-4fd2-b980-292d007a10d4"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634303,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/222b1383-5d38-43cf-b388-c7a4d4f40783"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634324,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/10727c6e-e09c-403b-850f-864cf89ad054"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634333,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/5876ddb2-9aa3-478d-a316-ca95c8fc7d19"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634350,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/68e67542-2853-4f7a-ae0a-c087e886df9d"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634386,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/44e68089-f6a2-4957-82e8-3fdbc5ff9b2e"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634386,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/8d57855d-7727-4d44-bd30-0a0a06e8163e"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634461,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/76fbdc88-13a6-4d7f-bff3-5f35c455b137"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634471,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c74eb4fa-203c-45c6-87dd-85636285b174"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634480,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/0f5d4a21-f986-474e-9ff6-85a4e8174f70"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634480,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/51b96fb3-4f8d-469c-8a47-2e1294f264fa"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634528,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b1d8fc5f-0632-4050-9a04-807f056df991"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634537,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/2a094b00-f153-4062-92ae-40e4664f58cc"
+ },
+ {
+  "phase": "other-open",
+  "t": 1797185634550,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b37e7533-cae1-4719-b635-97604ad1b7ae"
+ },
+ {
+  "phase": "video",
+  "t": 1797185638791,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/VideoPlayer-D8jCHMim.js"
+ },
+ {
+  "phase": "video",
+  "t": 1797185638791,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/LiftTypeLine-DTlxW6ba.js"
+ },
+ {
+  "phase": "video",
+  "t": 1797185638792,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/share-DsInf7wJ.js"
+ },
+ {
+  "phase": "video",
+  "t": 1797185638792,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/share-2-CnDBc54D.js"
+ },
+ {
+  "phase": "video",
+  "t": 1797185638878,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/leaderboard"
+ },
+ {
+  "phase": "video",
+  "t": 1797185638878,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063"
+ },
+ {
+  "phase": "video",
+  "t": 1797185638879,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/attempts/b37e7533-cae1-4719-b635-97604ad1b7ae"
+ },
+ {
+  "phase": "video",
+  "t": 1797185638879,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b37e7533-cae1-4719-b635-97604ad1b7ae"
+ },
+ {
+  "phase": "video",
+  "t": 1797185638951,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/leaderboard"
+ },
+ {
+  "phase": "video",
+  "t": 1797185638951,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063"
+ },
+ {
+  "phase": "video",
+  "t": 1797185638952,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/users/7844e26d-e65c-4e9e-a4f6-9678041e61b4/lifts?competition_id=32ca7bad-a970-4a09-acec-02b768793063&limit=50"
+ },
+ {
+  "phase": "video",
+  "t": 1797185638959,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/video/20261213_163629_recording-20261213-113629.mp4?mobile=true&t=1797185638950&device=desktop"
+ },
+ {
+  "phase": "video",
+  "t": 1797185639060,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/video/videos/20261213_163629_recording-20261213-113629.mp4"
+ },
+ {
+  "phase": "video",
+  "t": 1797185639178,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4"
+ },
+ {
+  "phase": "video",
+  "t": 1797185639268,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4"
+ },
+ {
+  "phase": "video",
+  "t": 1797185639371,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4"
+ },
+ {
+  "phase": "video",
+  "t": 1797185639461,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4"
+ },
+ {
+  "phase": "video",
+  "t": 1797185639546,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4"
+ },
+ {
+  "phase": "video",
+  "t": 1797185639628,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4"
+ },
+ {
+  "phase": "video",
+  "t": 1797185639711,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4"
+ },
+ {
+  "phase": "video",
+  "t": 1797185639788,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4"
+ },
+ {
+  "phase": "video",
+  "t": 1797185639877,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4"
+ },
+ {
+  "phase": "video",
+  "t": 1797185639972,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4"
+ },
+ {
+  "phase": "video",
+  "t": 1797185640063,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4"
+ },
+ {
+  "phase": "video",
+  "t": 1797185640151,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4"
+ },
+ {
+  "phase": "video",
+  "t": 1797185640233,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4"
+ },
+ {
+  "phase": "video",
+  "t": 1797185640334,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4"
+ },
+ {
+  "phase": "video",
+  "t": 1797185640434,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4"
+ },
+ {
+  "phase": "video",
+  "t": 1797185640526,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640597,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/challenges/32ca7bad-a970-4a09-acec-02b768793063"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640612,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640639,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/index-C0aQr_3M.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640639,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/index-PfLRR2xK.css"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640794,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/ChallengeDetail-CGeoiQPp.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640794,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/InAppRecorder-ClRlO97O.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640795,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/inAppRecorder-Bg9SoKYO.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640795,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/video-p5IE9u6E.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640795,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/api-CkR3NbqD.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640796,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/useUploadGuard-DyicLExl.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640796,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/metric-Dd4wUX1y.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640796,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/play-BBnk9Ef0.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640797,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/plankStats-DrHHWpyx.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640797,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/VideoRetention-D3ejDaWo.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640797,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/ConsistencyResult-BJEHA57q.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640798,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/arrow-right-X9tmtnr-.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640798,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/chevron-up-CLAcFxQe.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640798,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/chevron-down-ZxF-hYiR.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640798,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/loader-circle-D7iDFu9U.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640798,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/triangle-alert-DOlx0CLs.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640799,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/check-DeFvqSis.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640799,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/autoLiftType-DsFIOzQK.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640799,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/arrow-left-CYjv04Hf.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640799,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/upload-0XeDXjwV.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640883,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/champions"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640883,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/leaderboard"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640884,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640884,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/participants"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185640884,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/lifts"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641009,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b4bcb94b-2968-46b4-bf9c-09ad791d8ce9"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641010,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/2cf57954-f9ba-4b77-8033-c19d75a4b8d0"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641011,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d4e3897f-00c2-4295-a7e5-ba347067cf80"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641012,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4ec0bbd0-67d0-40ad-8ca6-b914c49048c6"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641062,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=caleb.li.larson"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641062,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=toka"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641062,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=amanda"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641065,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=animalpryncess"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641065,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=codyfab"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641065,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/lifting/5f577e90-34b8-4284-a657-cf3e129c80ba/annotated.mp4"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641083,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4f458492-389d-4cae-b620-2f59c4fea157"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641088,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/5c0dcbb0-a12c-499e-a804-228fc2c3c488"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641095,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/fbc8bb5a-5bf9-4fde-9552-b07014f4793b"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641098,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/98c84bd4-8570-4523-8125-ec20e236e91f"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641158,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e5ae0686-a232-4abd-8910-76e151fe3592"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641166,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/7dc0079e-00f8-4e41-bacd-c5602de30757"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641175,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/0fa843dd-bbd5-4603-8f65-f21fbfdac13c"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641182,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/91a64f2d-0096-4d05-9abd-50113e6dba58"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641236,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4279cff1-cdaa-4764-9465-f3649e21a69b"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641238,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/91f39bd2-1646-45ff-9026-c530d3e59ff1"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641278,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/504737b2-a50c-490e-825d-69e8b8d6e5f9"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641280,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/65b8ae16-0b35-4985-9ab3-6734d47f3891"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641434,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/84266f2c-8a22-4d1f-b73a-c43fd787b374"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641522,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/70ab2f84-2dfa-48e7-8c75-971bb6547bdc"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641524,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/75e9a456-d784-4a76-b6ad-e0ce60f01f1f"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641529,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/71421d96-354b-4d4d-b672-f7315fb07954"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641561,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/37385716-f52d-4580-a9d0-a2bc41588caa"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641588,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/890d3c15-4963-4fd6-8824-2807e6fdb02a"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641621,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d3b2f3c9-7bd3-4cb1-b1d4-87ec416c4de2"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641622,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/45038108-3bb6-4c5a-afda-2705387ae4d6"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641625,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9321b83c-b554-4f8f-83bd-3d75d694b80e"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641652,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c5e92cf0-498b-4b86-9089-641493cfd6c5"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641697,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6df106cf-35ac-4791-880a-5b40546fe24c"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641698,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/175b51a9-df96-4893-b4a1-ff20a6b0d14b"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641707,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/60fff005-6b56-43b7-ab53-97e52fd0e655"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641725,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f196dccc-4807-4f56-9341-9e9b6c8ec493"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641754,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/138fcb3f-ad75-4a56-a0c9-3f45ad8b49d5"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641755,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6d623ca7-9f68-4b44-87bf-6909a6788088"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641794,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9c7a99ef-8dda-4ba7-bc7a-6a870c5c6aca"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641799,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/14057ca1-98c2-4360-8d1e-898b8f05419e"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641813,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/598e711a-14f1-4949-8715-61442f7c8dae"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641826,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/32b583ed-8a25-4a35-b581-85eea2fa3c7f"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641861,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9745aa8b-5976-4f54-966e-12e7b63f62d5"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641864,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/96e241e1-09ad-458f-95df-f0454f56a888"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641890,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/90677319-bf00-4b12-89b9-3921af76c77e"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641896,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/73a3c70f-5f6d-4454-a4a4-c85bdeef3f1e"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641938,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/430b530b-ec03-4913-aa63-799182bba121"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641949,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6fd47687-2622-45e7-b752-26cd65511f8b"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641962,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6e4feda9-9d6e-445f-9601-12a752e61576"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185641972,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/bdc23434-d13a-4ce7-bb2c-e9c5c1c193c2"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642010,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e1da32a0-b7b4-44cb-8799-7a69bcc2cec3"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642027,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d4646deb-5f67-4948-9a5f-215c3fdc8054"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642117,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/ea123209-c71f-49ae-a4aa-23ca301c2702"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642117,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f7efa1c2-adeb-40fe-a135-f2baa491fd1e"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642117,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/a45345b4-0ea9-46e1-ba39-dce1150108e0"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642120,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/272851cf-f001-478e-b203-35b4e0866917"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642206,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e9aae0fd-b21c-4d51-bc99-99642bf012dc"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642206,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/813baa52-7ae7-4c87-97f7-feceb45d7999"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642209,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/541cd69a-fed2-45e4-947f-e7b879dbcb1f"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642211,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/44bc4b09-a36f-400c-8e1b-44edaa506e27"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642273,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/dc6eb202-908a-45df-ad17-e8fbc50b404e"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642276,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/dc162e95-1da5-4940-b935-b481a75009cc"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642281,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/84d829a3-9ba3-441c-b76d-2dfb51d5ca2c"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642284,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b0c3c111-637f-49e6-98e2-edfa84f9bbab"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642343,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/817c65eb-4cca-4aa9-8377-4444b81763de"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642348,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c6515991-ed96-46fa-91a3-b035de56c86f"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642349,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/37063d03-4c85-48e3-9c18-06cc40ef7f6e"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642366,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/316a0cf2-5d48-468b-b497-62f404be2a70"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642412,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/0e295c86-1a99-471a-bc12-baf012d44f96"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642429,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/85f296b8-ac5e-4825-8cae-c6d6536ccfd3"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642429,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4a17d648-ff8c-4652-af06-07fddbfd6c1f"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642438,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/45e6115d-e853-492f-ad11-32154994f3cd"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642495,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/719e793a-3741-47cf-bd29-f9656b8cd3aa"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642496,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/10d10a62-65b0-4072-bda5-b00198d6dfde"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642506,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c2d80586-9b31-413f-98b9-f33a540e9ef9"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642509,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9eff1da8-eb4b-47be-89fd-7e6ad4cfe828"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642566,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/cab7e782-8b87-4a85-b7b1-a18434e7b04a"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642580,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/2db8bee6-466e-4f94-9da8-a0228e016ab5"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642580,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e66703d1-523a-4947-9287-aabcedcf055b"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642584,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f646a1b7-b79e-4a5d-8f9e-52ce8831d44f"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642643,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/53137922-511c-46de-a91c-73225db5867e"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642649,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f24c659f-b2f7-4b7e-a9a9-d4efa29b5b1f"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642654,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/84d5ff5a-9fd2-4c40-9b10-be0db67b3762"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642675,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e658a2a4-0a5a-445f-b10f-d4498b8348c9"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642714,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d33bff4d-1237-4ad1-9046-4f7b27384db5"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642716,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/fe6809a8-185f-4fab-b5f5-2142cc215077"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642720,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/3ac564e5-ca93-4b62-b500-5f388ca56813"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642741,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/16b6ca35-d200-4ab3-857e-d031c32ab98d"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642796,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/3c66c85e-6043-4df8-9b3c-98cc14aa867f"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642796,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f47a8848-dba0-42ce-9f31-7ef9ac585fbd"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642798,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c9241c6b-1eff-4a1f-8e24-b5fc7ec4f939"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642813,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b4269cd6-1609-49d8-a0e0-7730cf70996c"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642866,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/8554c3d8-e1d4-46e8-abd5-b12671c572ad"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642876,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c7b0c3a0-d68d-4864-b260-be96e42b4180"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642884,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/5fce96b5-8657-4bf0-b5ad-f944afbd4539"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642891,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9ff98cee-1aa2-45af-b595-956dc1bbc3dd"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642952,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/bc26c56c-a595-4c87-a714-ce1612f81e42"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642954,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/114b13e6-ec93-4783-8d9a-cdd9ea0dded4"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642958,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e6b195fd-6498-477a-adfe-64c7c4f172aa"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185642963,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/a553ce92-a2e5-4fcf-8d98-a8b237d71aae"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645105,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/1b6f0a91-b16c-4dcc-98dd-ed4496d3660a"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645106,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/a3ee7ec4-f732-4577-9a6e-6f4e9529758d"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645106,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e30fd801-57a2-442d-8854-9ca2d35431a6"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645106,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/11ab154f-dd6e-4a14-a407-d5ae549adbbf"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645172,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/350a0a18-dcee-44a9-93b1-d5998a9034a0"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645181,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/52d2016a-eaa9-4e42-8d7d-82a9082beaa3"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645190,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/917d18e4-fba8-4d47-acb5-065753f420c5"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645199,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/96160b4c-2db5-4fd2-b980-292d007a10d4"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645233,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/222b1383-5d38-43cf-b388-c7a4d4f40783"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645251,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/10727c6e-e09c-403b-850f-864cf89ad054"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645273,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/5876ddb2-9aa3-478d-a316-ca95c8fc7d19"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645281,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/68e67542-2853-4f7a-ae0a-c087e886df9d"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645304,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/44e68089-f6a2-4957-82e8-3fdbc5ff9b2e"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645323,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/8d57855d-7727-4d44-bd30-0a0a06e8163e"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645344,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/76fbdc88-13a6-4d7f-bff3-5f35c455b137"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645353,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c74eb4fa-203c-45c6-87dd-85636285b174"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645376,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/0f5d4a21-f986-474e-9ff6-85a4e8174f70"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645385,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/51b96fb3-4f8d-469c-8a47-2e1294f264fa"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645426,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b1d8fc5f-0632-4050-9a04-807f056df991"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645434,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/2a094b00-f153-4062-92ae-40e4664f58cc"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645443,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b37e7533-cae1-4719-b635-97604ad1b7ae"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645651,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/a96614e1-cf97-4db5-a4f6-c35fbc510551"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645651,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c0a60e61-caa5-466d-b2f7-6aeaa72b12d0"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645651,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/a248544f-8f93-47b7-a310-9ecde880ce9e"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645651,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/1728a226-4165-4eb9-b58f-be9dc7603710"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645690,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/VideoPlayer-D8jCHMim.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645690,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/LiftTypeLine-DTlxW6ba.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645691,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/share-DsInf7wJ.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645691,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/share-2-CnDBc54D.js"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645724,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9afb3c45-8997-4a3c-b08a-4ea2352aa203"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645742,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/fdb03748-8c08-4dd7-86f1-6a61eeb76e39"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645751,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/3cd6c3a5-d3ee-4ba8-88ab-04f41a46b583"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645751,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/cb19368f-53bf-4e8f-9677-57c02adcea9d"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645763,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/leaderboard"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645764,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645764,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/attempts/51d98a80-63fe-4bc4-804a-7bd8a38fd9bc"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645764,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/51d98a80-63fe-4bc4-804a-7bd8a38fd9bc"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645785,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f364017d-2189-4b61-ab7d-59933016d6c3"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645825,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/8185ca1b-989a-41fe-8bad-94a5d50aa7eb"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645832,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/18f0a756-ff20-47de-8a79-7e59a33b98cd"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645833,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f911dfa8-1c22-4f78-a4ea-227f8af99948"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645844,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/video/20261206_174255_recording-20261206-124255.mp4?mobile=true&t=1797185645841&device=desktop"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645859,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/leaderboard"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645860,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645860,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/192f142f-8ec9-47f3-99d5-472b305b0ea1"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645924,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/050d27e1-5ee5-432c-b092-4ac76c298abf"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185645940,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/51d98a80-63fe-4bc4-804a-7bd8a38fd9bc"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185646100,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/video/videos/20261206_174255_recording-20261206-124255.mp4"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185646231,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185646324,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185646402,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185646488,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185646565,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4"
+ },
+ {
+  "phase": "other-past",
+  "t": 1797185646651,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646695,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/challenges/32ca7bad-a970-4a09-acec-02b768793063"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646733,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646742,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/index-C0aQr_3M.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646743,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/index-PfLRR2xK.css"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646886,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/ChallengeDetail-CGeoiQPp.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646887,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/InAppRecorder-ClRlO97O.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646887,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/inAppRecorder-Bg9SoKYO.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646887,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/video-p5IE9u6E.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646887,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/api-CkR3NbqD.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646888,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/useUploadGuard-DyicLExl.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646888,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/metric-Dd4wUX1y.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646888,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/play-BBnk9Ef0.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646888,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/plankStats-DrHHWpyx.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646888,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/VideoRetention-D3ejDaWo.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646889,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/ConsistencyResult-BJEHA57q.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646889,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/arrow-right-X9tmtnr-.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646889,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/chevron-up-CLAcFxQe.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646890,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/chevron-down-ZxF-hYiR.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646890,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/loader-circle-D7iDFu9U.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646890,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/triangle-alert-DOlx0CLs.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646891,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/check-DeFvqSis.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646891,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/autoLiftType-DsFIOzQK.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646891,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/arrow-left-CYjv04Hf.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646891,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/upload-0XeDXjwV.js"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646966,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/champions"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646966,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/leaderboard"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646966,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646966,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/participants"
+ },
+ {
+  "phase": "own",
+  "t": 1797185646966,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/lifts"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647052,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b4bcb94b-2968-46b4-bf9c-09ad791d8ce9"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647053,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/2cf57954-f9ba-4b77-8033-c19d75a4b8d0"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647054,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d4e3897f-00c2-4295-a7e5-ba347067cf80"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647054,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4ec0bbd0-67d0-40ad-8ca6-b914c49048c6"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647100,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=caleb.li.larson"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647100,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=toka"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647100,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=amanda"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647101,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=animalpryncess"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647101,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=codyfab"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647102,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/lifting/5f577e90-34b8-4284-a657-cf3e129c80ba/annotated.mp4"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647125,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4f458492-389d-4cae-b620-2f59c4fea157"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647150,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/5c0dcbb0-a12c-499e-a804-228fc2c3c488"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647152,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/fbc8bb5a-5bf9-4fde-9552-b07014f4793b"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647152,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/98c84bd4-8570-4523-8125-ec20e236e91f"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647205,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e5ae0686-a232-4abd-8910-76e151fe3592"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647223,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/7dc0079e-00f8-4e41-bacd-c5602de30757"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647226,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/0fa843dd-bbd5-4603-8f65-f21fbfdac13c"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647230,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/91a64f2d-0096-4d05-9abd-50113e6dba58"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647275,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4279cff1-cdaa-4764-9465-f3649e21a69b"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647287,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/91f39bd2-1646-45ff-9026-c530d3e59ff1"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647329,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/504737b2-a50c-490e-825d-69e8b8d6e5f9"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647330,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/65b8ae16-0b35-4985-9ab3-6734d47f3891"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647350,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/84266f2c-8a22-4d1f-b73a-c43fd787b374"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647352,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/70ab2f84-2dfa-48e7-8c75-971bb6547bdc"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647424,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/75e9a456-d784-4a76-b6ad-e0ce60f01f1f"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647426,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/71421d96-354b-4d4d-b672-f7315fb07954"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647430,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/37385716-f52d-4580-a9d0-a2bc41588caa"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647431,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/890d3c15-4963-4fd6-8824-2807e6fdb02a"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647492,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d3b2f3c9-7bd3-4cb1-b1d4-87ec416c4de2"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647500,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/45038108-3bb6-4c5a-afda-2705387ae4d6"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647506,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9321b83c-b554-4f8f-83bd-3d75d694b80e"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647507,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c5e92cf0-498b-4b86-9089-641493cfd6c5"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647566,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6df106cf-35ac-4791-880a-5b40546fe24c"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647575,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/175b51a9-df96-4893-b4a1-ff20a6b0d14b"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647575,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/60fff005-6b56-43b7-ab53-97e52fd0e655"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647578,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f196dccc-4807-4f56-9341-9e9b6c8ec493"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647630,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/138fcb3f-ad75-4a56-a0c9-3f45ad8b49d5"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647650,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6d623ca7-9f68-4b44-87bf-6909a6788088"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647651,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9c7a99ef-8dda-4ba7-bc7a-6a870c5c6aca"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647661,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/14057ca1-98c2-4360-8d1e-898b8f05419e"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647685,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/598e711a-14f1-4949-8715-61442f7c8dae"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647716,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/32b583ed-8a25-4a35-b581-85eea2fa3c7f"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647719,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9745aa8b-5976-4f54-966e-12e7b63f62d5"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647729,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/96e241e1-09ad-458f-95df-f0454f56a888"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647742,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/90677319-bf00-4b12-89b9-3921af76c77e"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647783,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/73a3c70f-5f6d-4454-a4a4-c85bdeef3f1e"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647806,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/430b530b-ec03-4913-aa63-799182bba121"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647808,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6fd47687-2622-45e7-b752-26cd65511f8b"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647814,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6e4feda9-9d6e-445f-9601-12a752e61576"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647852,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/bdc23434-d13a-4ce7-bb2c-e9c5c1c193c2"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647872,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e1da32a0-b7b4-44cb-8799-7a69bcc2cec3"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647887,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d4646deb-5f67-4948-9a5f-215c3fdc8054"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647887,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/ea123209-c71f-49ae-a4aa-23ca301c2702"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647913,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f7efa1c2-adeb-40fe-a135-f2baa491fd1e"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647931,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/a45345b4-0ea9-46e1-ba39-dce1150108e0"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647947,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/272851cf-f001-478e-b203-35b4e0866917"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647961,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e9aae0fd-b21c-4d51-bc99-99642bf012dc"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647972,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/813baa52-7ae7-4c87-97f7-feceb45d7999"
+ },
+ {
+  "phase": "own",
+  "t": 1797185647990,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/541cd69a-fed2-45e4-947f-e7b879dbcb1f"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648005,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/44bc4b09-a36f-400c-8e1b-44edaa506e27"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648034,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/dc6eb202-908a-45df-ad17-e8fbc50b404e"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648038,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/dc162e95-1da5-4940-b935-b481a75009cc"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648051,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/84d829a3-9ba3-441c-b76d-2dfb51d5ca2c"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648059,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b0c3c111-637f-49e6-98e2-edfa84f9bbab"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648103,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/817c65eb-4cca-4aa9-8377-4444b81763de"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648107,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c6515991-ed96-46fa-91a3-b035de56c86f"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648111,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/37063d03-4c85-48e3-9c18-06cc40ef7f6e"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648140,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/316a0cf2-5d48-468b-b497-62f404be2a70"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648166,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/0e295c86-1a99-471a-bc12-baf012d44f96"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648177,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/85f296b8-ac5e-4825-8cae-c6d6536ccfd3"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648178,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4a17d648-ff8c-4652-af06-07fddbfd6c1f"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648206,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/45e6115d-e853-492f-ad11-32154994f3cd"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648246,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/719e793a-3741-47cf-bd29-f9656b8cd3aa"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648248,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/10d10a62-65b0-4072-bda5-b00198d6dfde"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648250,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c2d80586-9b31-413f-98b9-f33a540e9ef9"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648264,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9eff1da8-eb4b-47be-89fd-7e6ad4cfe828"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648307,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/cab7e782-8b87-4a85-b7b1-a18434e7b04a"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648315,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/2db8bee6-466e-4f94-9da8-a0228e016ab5"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648324,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e66703d1-523a-4947-9287-aabcedcf055b"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648332,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f646a1b7-b79e-4a5d-8f9e-52ce8831d44f"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648385,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/53137922-511c-46de-a91c-73225db5867e"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648387,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f24c659f-b2f7-4b7e-a9a9-d4efa29b5b1f"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648404,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/84d5ff5a-9fd2-4c40-9b10-be0db67b3762"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648422,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e658a2a4-0a5a-445f-b10f-d4498b8348c9"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648450,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d33bff4d-1237-4ad1-9046-4f7b27384db5"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648451,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/fe6809a8-185f-4fab-b5f5-2142cc215077"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648476,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/3ac564e5-ca93-4b62-b500-5f388ca56813"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648487,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/16b6ca35-d200-4ab3-857e-d031c32ab98d"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648519,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/3c66c85e-6043-4df8-9b3c-98cc14aa867f"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648523,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f47a8848-dba0-42ce-9f31-7ef9ac585fbd"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648534,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c9241c6b-1eff-4a1f-8e24-b5fc7ec4f939"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648554,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b4269cd6-1609-49d8-a0e0-7730cf70996c"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648587,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/8554c3d8-e1d4-46e8-abd5-b12671c572ad"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648588,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c7b0c3a0-d68d-4864-b260-be96e42b4180"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648602,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/5fce96b5-8657-4bf0-b5ad-f944afbd4539"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648623,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9ff98cee-1aa2-45af-b595-956dc1bbc3dd"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648649,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/bc26c56c-a595-4c87-a714-ce1612f81e42"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648650,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/114b13e6-ec93-4783-8d9a-cdd9ea0dded4"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648674,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e6b195fd-6498-477a-adfe-64c7c4f172aa"
+ },
+ {
+  "phase": "own",
+  "t": 1797185648687,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/a553ce92-a2e5-4fcf-8d98-a8b237d71aae"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185653893,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/challenges/32ca7bad-a970-4a09-acec-02b768793063"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185653948,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/index-C0aQr_3M.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185653948,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/index-PfLRR2xK.css"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654126,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/ChallengeDetail-CGeoiQPp.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654127,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/InAppRecorder-ClRlO97O.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654127,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/inAppRecorder-Bg9SoKYO.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654127,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/video-p5IE9u6E.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654127,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/api-CkR3NbqD.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654128,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/useUploadGuard-DyicLExl.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654128,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/metric-Dd4wUX1y.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654128,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/play-BBnk9Ef0.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654129,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/plankStats-DrHHWpyx.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654129,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/VideoRetention-D3ejDaWo.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654129,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/ConsistencyResult-BJEHA57q.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654129,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/arrow-right-X9tmtnr-.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654129,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/chevron-up-CLAcFxQe.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654130,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/chevron-down-ZxF-hYiR.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654130,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/loader-circle-D7iDFu9U.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654130,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/triangle-alert-DOlx0CLs.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654130,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/check-DeFvqSis.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654130,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/autoLiftType-DsFIOzQK.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654131,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/arrow-left-CYjv04Hf.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654131,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/upload-0XeDXjwV.js"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654218,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/champions"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654218,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/leaderboard"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654218,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654219,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/participants"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654219,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/lifts"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654324,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b4bcb94b-2968-46b4-bf9c-09ad791d8ce9"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654324,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/2cf57954-f9ba-4b77-8033-c19d75a4b8d0"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654325,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d4e3897f-00c2-4295-a7e5-ba347067cf80"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654325,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4ec0bbd0-67d0-40ad-8ca6-b914c49048c6"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654358,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=caleb.li.larson"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654358,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=toka"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654358,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=amanda"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654359,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=animalpryncess"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654359,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=codyfab"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654360,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/lifting/5f577e90-34b8-4284-a657-cf3e129c80ba/annotated.mp4"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654389,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4f458492-389d-4cae-b620-2f59c4fea157"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654404,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/5c0dcbb0-a12c-499e-a804-228fc2c3c488"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654405,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/fbc8bb5a-5bf9-4fde-9552-b07014f4793b"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654416,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/98c84bd4-8570-4523-8125-ec20e236e91f"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654460,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e5ae0686-a232-4abd-8910-76e151fe3592"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654511,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/7dc0079e-00f8-4e41-bacd-c5602de30757"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654515,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/0fa843dd-bbd5-4603-8f65-f21fbfdac13c"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654520,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/91a64f2d-0096-4d05-9abd-50113e6dba58"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654520,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4279cff1-cdaa-4764-9465-f3649e21a69b"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654581,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/91f39bd2-1646-45ff-9026-c530d3e59ff1"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654605,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/504737b2-a50c-490e-825d-69e8b8d6e5f9"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654605,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/65b8ae16-0b35-4985-9ab3-6734d47f3891"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654634,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/84266f2c-8a22-4d1f-b73a-c43fd787b374"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654681,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/70ab2f84-2dfa-48e7-8c75-971bb6547bdc"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654712,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/75e9a456-d784-4a76-b6ad-e0ce60f01f1f"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654721,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/71421d96-354b-4d4d-b672-f7315fb07954"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654735,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/37385716-f52d-4580-a9d0-a2bc41588caa"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654750,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/890d3c15-4963-4fd6-8824-2807e6fdb02a"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654800,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d3b2f3c9-7bd3-4cb1-b1d4-87ec416c4de2"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654801,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/45038108-3bb6-4c5a-afda-2705387ae4d6"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654804,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9321b83c-b554-4f8f-83bd-3d75d694b80e"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654816,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c5e92cf0-498b-4b86-9089-641493cfd6c5"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654873,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6df106cf-35ac-4791-880a-5b40546fe24c"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654874,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/175b51a9-df96-4893-b4a1-ff20a6b0d14b"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654875,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/60fff005-6b56-43b7-ab53-97e52fd0e655"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654887,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f196dccc-4807-4f56-9341-9e9b6c8ec493"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654936,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/138fcb3f-ad75-4a56-a0c9-3f45ad8b49d5"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654938,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6d623ca7-9f68-4b44-87bf-6909a6788088"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654953,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9c7a99ef-8dda-4ba7-bc7a-6a870c5c6aca"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654964,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/14057ca1-98c2-4360-8d1e-898b8f05419e"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185654996,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/598e711a-14f1-4949-8715-61442f7c8dae"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655011,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/32b583ed-8a25-4a35-b581-85eea2fa3c7f"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655022,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9745aa8b-5976-4f54-966e-12e7b63f62d5"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655030,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/96e241e1-09ad-458f-95df-f0454f56a888"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655055,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/90677319-bf00-4b12-89b9-3921af76c77e"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655089,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/73a3c70f-5f6d-4454-a4a4-c85bdeef3f1e"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655105,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/430b530b-ec03-4913-aa63-799182bba121"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655112,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6fd47687-2622-45e7-b752-26cd65511f8b"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655138,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6e4feda9-9d6e-445f-9601-12a752e61576"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655168,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/bdc23434-d13a-4ce7-bb2c-e9c5c1c193c2"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655182,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e1da32a0-b7b4-44cb-8799-7a69bcc2cec3"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655188,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d4646deb-5f67-4948-9a5f-215c3fdc8054"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655203,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/ea123209-c71f-49ae-a4aa-23ca301c2702"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655234,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f7efa1c2-adeb-40fe-a135-f2baa491fd1e"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655238,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/a45345b4-0ea9-46e1-ba39-dce1150108e0"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655261,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/272851cf-f001-478e-b203-35b4e0866917"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655273,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e9aae0fd-b21c-4d51-bc99-99642bf012dc"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655295,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/813baa52-7ae7-4c87-97f7-feceb45d7999"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655310,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/541cd69a-fed2-45e4-947f-e7b879dbcb1f"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655336,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/44bc4b09-a36f-400c-8e1b-44edaa506e27"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655339,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/dc6eb202-908a-45df-ad17-e8fbc50b404e"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655383,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/dc162e95-1da5-4940-b935-b481a75009cc"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655386,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/84d829a3-9ba3-441c-b76d-2dfb51d5ca2c"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655397,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b0c3c111-637f-49e6-98e2-edfa84f9bbab"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655411,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/817c65eb-4cca-4aa9-8377-4444b81763de"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655646,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c6515991-ed96-46fa-91a3-b035de56c86f"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655647,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/37063d03-4c85-48e3-9c18-06cc40ef7f6e"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655649,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/316a0cf2-5d48-468b-b497-62f404be2a70"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655650,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/0e295c86-1a99-471a-bc12-baf012d44f96"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655721,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/85f296b8-ac5e-4825-8cae-c6d6536ccfd3"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655728,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4a17d648-ff8c-4652-af06-07fddbfd6c1f"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655735,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/45e6115d-e853-492f-ad11-32154994f3cd"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655736,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/719e793a-3741-47cf-bd29-f9656b8cd3aa"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655796,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/10d10a62-65b0-4072-bda5-b00198d6dfde"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655801,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c2d80586-9b31-413f-98b9-f33a540e9ef9"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655802,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9eff1da8-eb4b-47be-89fd-7e6ad4cfe828"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655802,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/cab7e782-8b87-4a85-b7b1-a18434e7b04a"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655866,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/2db8bee6-466e-4f94-9da8-a0228e016ab5"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655876,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e66703d1-523a-4947-9287-aabcedcf055b"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655876,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f646a1b7-b79e-4a5d-8f9e-52ce8831d44f"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655877,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/53137922-511c-46de-a91c-73225db5867e"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655934,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f24c659f-b2f7-4b7e-a9a9-d4efa29b5b1f"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655950,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/84d5ff5a-9fd2-4c40-9b10-be0db67b3762"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655953,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e658a2a4-0a5a-445f-b10f-d4498b8348c9"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655964,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d33bff4d-1237-4ad1-9046-4f7b27384db5"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185655997,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/fe6809a8-185f-4fab-b5f5-2142cc215077"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185656034,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/3ac564e5-ca93-4b62-b500-5f388ca56813"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185656034,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/16b6ca35-d200-4ab3-857e-d031c32ab98d"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185656049,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/3c66c85e-6043-4df8-9b3c-98cc14aa867f"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185656072,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f47a8848-dba0-42ce-9f31-7ef9ac585fbd"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185656100,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c9241c6b-1eff-4a1f-8e24-b5fc7ec4f939"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185656108,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b4269cd6-1609-49d8-a0e0-7730cf70996c"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185656114,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/8554c3d8-e1d4-46e8-abd5-b12671c572ad"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185656135,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c7b0c3a0-d68d-4864-b260-be96e42b4180"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185656171,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/5fce96b5-8657-4bf0-b5ad-f944afbd4539"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185656175,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9ff98cee-1aa2-45af-b595-956dc1bbc3dd"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185656185,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/bc26c56c-a595-4c87-a714-ce1612f81e42"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185656212,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/114b13e6-ec93-4783-8d9a-cdd9ea0dded4"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185656239,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e6b195fd-6498-477a-adfe-64c7c4f172aa"
+ },
+ {
+  "phase": "cta",
+  "t": 1797185656249,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/a553ce92-a2e5-4fcf-8d98-a8b237d71aae"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659248,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/challenges/32ca7bad-a970-4a09-acec-02b768793063?record=1"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659311,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/index-C0aQr_3M.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659311,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/index-PfLRR2xK.css"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659450,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/ChallengeDetail-CGeoiQPp.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659451,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/InAppRecorder-ClRlO97O.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659451,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/inAppRecorder-Bg9SoKYO.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659451,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/video-p5IE9u6E.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659451,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/api-CkR3NbqD.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659452,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/useUploadGuard-DyicLExl.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659452,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/metric-Dd4wUX1y.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659452,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/play-BBnk9Ef0.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659453,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/plankStats-DrHHWpyx.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659453,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/VideoRetention-D3ejDaWo.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659454,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/ConsistencyResult-BJEHA57q.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659455,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/arrow-right-X9tmtnr-.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659455,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/chevron-up-CLAcFxQe.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659455,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/chevron-down-ZxF-hYiR.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659456,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/loader-circle-D7iDFu9U.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659456,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/triangle-alert-DOlx0CLs.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659457,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/check-DeFvqSis.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659457,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/autoLiftType-DsFIOzQK.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659457,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/arrow-left-CYjv04Hf.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659458,
+  "method": "GET",
+  "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/assets/upload-0XeDXjwV.js"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659535,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/champions"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659535,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/leaderboard"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659536,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659536,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/participants"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659538,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/competitions/32ca7bad-a970-4a09-acec-02b768793063/lifts"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659639,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b4bcb94b-2968-46b4-bf9c-09ad791d8ce9"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659639,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/2cf57954-f9ba-4b77-8033-c19d75a4b8d0"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659639,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d4e3897f-00c2-4295-a7e5-ba347067cf80"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659640,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4ec0bbd0-67d0-40ad-8ca6-b914c49048c6"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659670,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=caleb.li.larson"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659670,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=toka"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659670,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=amanda"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659671,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=animalpryncess"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659671,
+  "method": "GET",
+  "url": "https://api.dicebear.com/7.x/avataaars/svg?seed=codyfab"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659672,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/lifting/5f577e90-34b8-4284-a657-cf3e129c80ba/annotated.mp4"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659717,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4f458492-389d-4cae-b620-2f59c4fea157"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659722,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/5c0dcbb0-a12c-499e-a804-228fc2c3c488"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659728,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/fbc8bb5a-5bf9-4fde-9552-b07014f4793b"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659771,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/98c84bd4-8570-4523-8125-ec20e236e91f"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659798,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e5ae0686-a232-4abd-8910-76e151fe3592"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659799,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/7dc0079e-00f8-4e41-bacd-c5602de30757"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659799,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/0fa843dd-bbd5-4603-8f65-f21fbfdac13c"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659820,
+  "method": "GET",
+  "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/lifting/5f577e90-34b8-4284-a657-cf3e129c80ba/annotated.mp4"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659859,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/91a64f2d-0096-4d05-9abd-50113e6dba58"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659862,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4279cff1-cdaa-4764-9465-f3649e21a69b"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659865,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/91f39bd2-1646-45ff-9026-c530d3e59ff1"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659876,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/504737b2-a50c-490e-825d-69e8b8d6e5f9"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659934,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/65b8ae16-0b35-4985-9ab3-6734d47f3891"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659940,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/84266f2c-8a22-4d1f-b73a-c43fd787b374"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659941,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/70ab2f84-2dfa-48e7-8c75-971bb6547bdc"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185659962,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/75e9a456-d784-4a76-b6ad-e0ce60f01f1f"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660010,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/71421d96-354b-4d4d-b672-f7315fb07954"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660011,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/37385716-f52d-4580-a9d0-a2bc41588caa"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660026,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/890d3c15-4963-4fd6-8824-2807e6fdb02a"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660042,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d3b2f3c9-7bd3-4cb1-b1d4-87ec416c4de2"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660096,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/45038108-3bb6-4c5a-afda-2705387ae4d6"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660103,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9321b83c-b554-4f8f-83bd-3d75d694b80e"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660112,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c5e92cf0-498b-4b86-9089-641493cfd6c5"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660123,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6df106cf-35ac-4791-880a-5b40546fe24c"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660151,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/175b51a9-df96-4893-b4a1-ff20a6b0d14b"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660173,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/60fff005-6b56-43b7-ab53-97e52fd0e655"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660187,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f196dccc-4807-4f56-9341-9e9b6c8ec493"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660189,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/138fcb3f-ad75-4a56-a0c9-3f45ad8b49d5"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660210,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6d623ca7-9f68-4b44-87bf-6909a6788088"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660242,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9c7a99ef-8dda-4ba7-bc7a-6a870c5c6aca"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660244,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/14057ca1-98c2-4360-8d1e-898b8f05419e"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660253,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/598e711a-14f1-4949-8715-61442f7c8dae"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660287,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/32b583ed-8a25-4a35-b581-85eea2fa3c7f"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660311,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9745aa8b-5976-4f54-966e-12e7b63f62d5"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660312,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/96e241e1-09ad-458f-95df-f0454f56a888"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660314,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/90677319-bf00-4b12-89b9-3921af76c77e"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660351,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/73a3c70f-5f6d-4454-a4a4-c85bdeef3f1e"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660391,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/430b530b-ec03-4913-aa63-799182bba121"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660404,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6fd47687-2622-45e7-b752-26cd65511f8b"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660409,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/6e4feda9-9d6e-445f-9601-12a752e61576"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660416,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/bdc23434-d13a-4ce7-bb2c-e9c5c1c193c2"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660476,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e1da32a0-b7b4-44cb-8799-7a69bcc2cec3"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660478,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d4646deb-5f67-4948-9a5f-215c3fdc8054"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660479,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/ea123209-c71f-49ae-a4aa-23ca301c2702"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660484,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f7efa1c2-adeb-40fe-a135-f2baa491fd1e"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660542,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/a45345b4-0ea9-46e1-ba39-dce1150108e0"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660546,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/272851cf-f001-478e-b203-35b4e0866917"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660547,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e9aae0fd-b21c-4d51-bc99-99642bf012dc"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660551,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/813baa52-7ae7-4c87-97f7-feceb45d7999"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660613,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/541cd69a-fed2-45e4-947f-e7b879dbcb1f"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660614,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/44bc4b09-a36f-400c-8e1b-44edaa506e27"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660623,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/dc6eb202-908a-45df-ad17-e8fbc50b404e"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660629,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/dc162e95-1da5-4940-b935-b481a75009cc"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660673,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/84d829a3-9ba3-441c-b76d-2dfb51d5ca2c"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660692,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b0c3c111-637f-49e6-98e2-edfa84f9bbab"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660707,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/817c65eb-4cca-4aa9-8377-4444b81763de"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660707,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c6515991-ed96-46fa-91a3-b035de56c86f"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660730,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/37063d03-4c85-48e3-9c18-06cc40ef7f6e"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660766,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/316a0cf2-5d48-468b-b497-62f404be2a70"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660768,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/0e295c86-1a99-471a-bc12-baf012d44f96"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660771,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/85f296b8-ac5e-4825-8cae-c6d6536ccfd3"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660799,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/4a17d648-ff8c-4652-af06-07fddbfd6c1f"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660836,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/45e6115d-e853-492f-ad11-32154994f3cd"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660837,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/719e793a-3741-47cf-bd29-f9656b8cd3aa"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660839,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/10d10a62-65b0-4072-bda5-b00198d6dfde"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660859,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c2d80586-9b31-413f-98b9-f33a540e9ef9"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660896,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9eff1da8-eb4b-47be-89fd-7e6ad4cfe828"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660904,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/cab7e782-8b87-4a85-b7b1-a18434e7b04a"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660915,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/2db8bee6-466e-4f94-9da8-a0228e016ab5"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660927,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e66703d1-523a-4947-9287-aabcedcf055b"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660975,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f646a1b7-b79e-4a5d-8f9e-52ce8831d44f"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660981,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/53137922-511c-46de-a91c-73225db5867e"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660982,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f24c659f-b2f7-4b7e-a9a9-d4efa29b5b1f"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185660998,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/84d5ff5a-9fd2-4c40-9b10-be0db67b3762"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185661061,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e658a2a4-0a5a-445f-b10f-d4498b8348c9"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185661063,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/d33bff4d-1237-4ad1-9046-4f7b27384db5"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185661064,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/fe6809a8-185f-4fab-b5f5-2142cc215077"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185661065,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/3ac564e5-ca93-4b62-b500-5f388ca56813"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185661122,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/16b6ca35-d200-4ab3-857e-d031c32ab98d"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185661128,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/3c66c85e-6043-4df8-9b3c-98cc14aa867f"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185661172,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/f47a8848-dba0-42ce-9f31-7ef9ac585fbd"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185661172,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c9241c6b-1eff-4a1f-8e24-b5fc7ec4f939"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185661196,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/b4269cd6-1609-49d8-a0e0-7730cf70996c"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185661217,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/8554c3d8-e1d4-46e8-abd5-b12671c572ad"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185661245,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/c7b0c3a0-d68d-4864-b260-be96e42b4180"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185661252,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/5fce96b5-8657-4bf0-b5ad-f944afbd4539"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185661261,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/9ff98cee-1aa2-45af-b595-956dc1bbc3dd"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185661277,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/bc26c56c-a595-4c87-a714-ce1612f81e42"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185661314,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/114b13e6-ec93-4783-8d9a-cdd9ea0dded4"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185661321,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/e6b195fd-6498-477a-adfe-64c7c4f172aa"
+ },
+ {
+  "phase": "record1",
+  "t": 1797185661324,
+  "method": "GET",
+  "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/a553ce92-a2e5-4fcf-8d98-a8b237d71aae"
+ }
+]

@@ -192,3 +192,11 @@ Log `docs/sessions/2026-11-13-caleb-feedback/bugs.md`; session doc `docs/session
 - **Tests:** frontend 1091/1091, 136 suites (`--maxWorkers=4`); backend gate 618 passed / 18 skipped (needs `PYTEST_ADDOPTS="-p no:pytest_cov"`, the venv lacks `coverage`). Mutations M1-M12 killed (M6 busy guard alone survived, so the guard and `disabled` are tested together). Tsc: `-p tsconfig.app.json` has 43 pre-existing errors, same set as before; plain `npx tsc --noEmit` checks nothing.
 - **Live:** backend `my-python-backend-00201-sjf`, frontend `my-frontend-00213-2jj`; APK https://my-python-backend-quyiiugyoq-ue.a.run.app/s/FWP6Ic (7-day link). Prover and refuter re-ran A1-A6 on the website at 390 px (no prod writes, non-GETs fulfilled locally): 0 analysing rows over 3 loads, max 4 in flight, Refresh recovers a faked 500, a faked 3-day-old row reads stuck with Re-analyse.
 - **Not verified:** the APK on a real phone (Tom's phone runs the old build until he installs; emulator was signed out), `visibilitychange` on APK resume, the backend requeue and the new leaderboard SQL against a real stuck job (leaderboard returned 200 after deploy), a real `53300` under multiple clients, and failed/404 rows from earlier weeks still have no list surface. `LiftHistoryList` and `AttemptHistory` got no resume re-pull.
+
+## Every athlete's weekly uploads (2026-12-13, live on web and APK)
+
+- Each week row in an athlete's week table opens to that week's uploads (`week-uploads`): type, time, lifts counted, link to the video (a deleted video keeps its count, no link), built from the page's `/competitions/<id>/lifts` list with `attemptWeek` and `attemptLifts`.
+- A check line compares the uploads' sum with the board's weekly lifts: same, differs (after one refetch of the board and the lifts list), or "Can't compare yet" while results load or analyse. It mirrors `consistency.py` (failed attempts left out, Auto banks nothing, plank floored per attempt).
+- Other athletes' results load only when a week is opened, through the shared pool of 4. Page load still fetches only the viewer's own.
+- On phones the Bonuses column becomes a "Bonus: ..." line under the week so the table and its arrows fit at 360 px.
+- Design, proof and open items: `docs/sessions/2026-12-13-one-tap-record/README.md`.

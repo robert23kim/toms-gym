@@ -1,0 +1,2093 @@
+{
+ "startedAt": "2026-12-13T18:32:44.869Z",
+ "phases": {
+  "canary": {
+   "post": 204,
+   "beacon": true,
+   "recorded": [
+    "POST __refute_canary_never_sent",
+    "POST __refute_beacon_never_sent"
+   ],
+   "ms": 617
+  },
+  "load": {
+   "settledMs": 2928,
+   "inner": [
+    390,
+    844,
+    1
+   ],
+   "serviceWorkers": 0,
+   "userId": "b7bb417c-9407-42c5-9cee-be7816d03f13",
+   "resultRequests": 94,
+   "unique": 94,
+   "owners": {
+    "b7bb417c-9407-42c5-9cee-be7816d03f13": 94
+   },
+   "viewerAttempts": 94,
+   "viewerWithVideoOrDeleted": 94,
+   "viewerNotRequested": [],
+   "footer": "v2026-12-13 17:56 UTC",
+   "shot": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/refute-01-load.png",
+   "ms": 4757
+  },
+  "otherWeek6": {
+   "otherName": "Toka",
+   "chipBefore": {
+    "kind": "podium chip",
+    "text": "Toka· weeks ▾",
+    "expanded": "false",
+    "bg": "rgba(255, 255, 255, 0.05)",
+    "color": "rgba(255, 255, 255, 0.6)",
+    "border": "rgba(255, 255, 255, 0.1)"
+   },
+   "chipAfter": {
+    "kind": "podium chip",
+    "text": "Toka· weeks ▴",
+    "expanded": "true",
+    "bg": "rgba(255, 255, 255, 0.1)",
+    "color": "rgb(255, 255, 255)",
+    "border": "rgba(255, 255, 255, 0.1)"
+   },
+   "tapped": true,
+   "chipVis": 1,
+   "autoOpen": "true",
+   "tapsToList": 1,
+   "geom": {
+    "toggle-1": {
+     "found": true,
+     "rect": {
+      "x": 341,
+      "y": 523,
+      "w": 44,
+      "h": 44,
+      "right": 385
+     },
+     "visW": 17,
+     "visH": 44,
+     "visFrac": 0.38,
+     "centreVisible": false,
+     "centreHitsSelf": false,
+     "centreHit": "DIV.min-h-screen bg-background pt-8 pb-44 sm",
+     "tapPoint": {
+      "x": 348.75,
+      "y": 545.25
+     },
+     "clips": [
+      {
+       "tag": "DIV",
+       "cls": "overflow-x-auto",
+       "l": 33,
+       "r": 357,
+       "scrollLeft": 0,
+       "scrollWidth": 352,
+       "clientWidth": 324
+      },
+      {
+       "tag": "DIV",
+       "cls": "overflow-hidden rounded-xl border border-white/5",
+       "l": 33,
+       "r": 357,
+       "scrollLeft": 0,
+       "scrollWidth": 324,
+       "clientWidth": 324
+      }
+     ]
+    },
+    "toggle-2": {
+     "found": true,
+     "rect": {
+      "x": 341,
+      "y": 595,
+      "w": 44,
+      "h": 44,
+      "right": 385
+     },
+     "visW": 17,
+     "visH": 44,
+     "visFrac": 0.38,
+     "centreVisible": false,
+     "centreHitsSelf": false,
+     "centreHit": "DIV.min-h-screen bg-background pt-8 pb-44 sm",
+     "tapPoint": {
+      "x": 348.75,
+      "y": 616.5
+     },
+     "clips": [
+      {
+       "tag": "DIV",
+       "cls": "overflow-x-auto",
+       "l": 33,
+       "r": 357,
+       "scrollLeft": 0,
+       "scrollWidth": 352,
+       "clientWidth": 324
+      },
+      {
+       "tag": "DIV",
+       "cls": "overflow-hidden rounded-xl border border-white/5",
+       "l": 33,
+       "r": 357,
+       "scrollLeft": 0,
+       "scrollWidth": 324,
+       "clientWidth": 324
+      }
+     ]
+    },
+    "toggle-3": {
+     "found": true,
+     "rect": {
+      "x": 341,
+      "y": 666,
+      "w": 44,
+      "h": 44,
+      "right": 385
+     },
+     "visW": 17,
+     "visH": 44,
+     "visFrac": 0.38,
+     "centreVisible": false,
+     "centreHitsSelf": false,
+     "centreHit": "DIV.sm:hidden fixed inset-x-0 above-tab-bar ",
+     "tapPoint": {
+      "x": 348.75,
+      "y": 687.5
+     },
+     "clips": [
+      {
+       "tag": "DIV",
+       "cls": "overflow-x-auto",
+       "l": 33,
+       "r": 357,
+       "scrollLeft": 0,
+       "scrollWidth": 352,
+       "clientWidth": 324
+      },
+      {
+       "tag": "DIV",
+       "cls": "overflow-hidden rounded-xl border border-white/5",
+       "l": 33,
+       "r": 357,
+       "scrollLeft": 0,
+       "scrollWidth": 324,
+       "clientWidth": 324
+      }
+     ]
+    },
+    "toggle-4": {
+     "found": true,
+     "rect": {
+      "x": 341,
+      "y": 749,
+      "w": 44,
+      "h": 44,
+      "right": 385
+     },
+     "visW": 17,
+     "visH": 44,
+     "visFrac": 0.38,
+     "centreVisible": false,
+     "centreHitsSelf": false,
+     "centreHit": "DIV.sm:hidden fixed inset-x-0 above-tab-bar ",
+     "tapPoint": {
+      "x": 348.75,
+      "y": 770.75
+     },
+     "clips": [
+      {
+       "tag": "DIV",
+       "cls": "overflow-x-auto",
+       "l": 33,
+       "r": 357,
+       "scrollLeft": 0,
+       "scrollWidth": 352,
+       "clientWidth": 324
+      },
+      {
+       "tag": "DIV",
+       "cls": "overflow-hidden rounded-xl border border-white/5",
+       "l": 33,
+       "r": 357,
+       "scrollLeft": 0,
+       "scrollWidth": 324,
+       "clientWidth": 324
+      }
+     ]
+    },
+    "toggle-5": {
+     "found": true,
+     "rect": {
+      "x": 341,
+      "y": 832,
+      "w": 44,
+      "h": 44,
+      "right": 385
+     },
+     "visW": 17,
+     "visH": 12,
+     "visFrac": 0.1,
+     "centreVisible": false,
+     "centreHitsSelf": false,
+     "centreHit": null,
+     "tapPoint": {
+      "x": 348.75,
+      "y": 838
+     },
+     "clips": [
+      {
+       "tag": "DIV",
+       "cls": "overflow-x-auto",
+       "l": 33,
+       "r": 357,
+       "scrollLeft": 0,
+       "scrollWidth": 352,
+       "clientWidth": 324
+      },
+      {
+       "tag": "DIV",
+       "cls": "overflow-hidden rounded-xl border border-white/5",
+       "l": 33,
+       "r": 357,
+       "scrollLeft": 0,
+       "scrollWidth": 324,
+       "clientWidth": 324
+      }
+     ]
+    },
+    "toggle-6": {
+     "found": true,
+     "rect": {
+      "x": 341,
+      "y": 924,
+      "w": 44,
+      "h": 44,
+      "right": 385
+     },
+     "visW": 17,
+     "visH": 0,
+     "visFrac": 0,
+     "centreVisible": false,
+     "centreHitsSelf": false,
+     "centreHit": null,
+     "tapPoint": null,
+     "clips": [
+      {
+       "tag": "DIV",
+       "cls": "overflow-x-auto",
+       "l": 33,
+       "r": 357,
+       "scrollLeft": 0,
+       "scrollWidth": 352,
+       "clientWidth": 324
+      },
+      {
+       "tag": "DIV",
+       "cls": "overflow-hidden rounded-xl border border-white/5",
+       "l": 33,
+       "r": 357,
+       "scrollLeft": 0,
+       "scrollWidth": 324,
+       "clientWidth": 324
+      }
+     ]
+    },
+    "rows": [
+     {
+      "id": "week-row-1",
+      "h": 46
+     },
+     {
+      "id": "week-row-2",
+      "h": 46
+     },
+     {
+      "id": "week-row-3",
+      "h": 46
+     },
+     {
+      "id": "week-row-4",
+      "h": 71
+     },
+     {
+      "id": "week-row-5",
+      "h": 46
+     },
+     {
+      "id": "week-row-6",
+      "h": 89
+     }
+    ],
+    "table": {
+     "found": true,
+     "rect": {
+      "x": 33,
+      "y": 491,
+      "w": 347,
+      "h": 1879,
+      "right": 380
+     },
+     "visW": 324,
+     "visH": 354,
+     "visFrac": 0.18,
+     "centreVisible": false,
+     "centreHitsSelf": false,
+     "centreHit": null,
+     "tapPoint": {
+      "x": 195,
+      "y": 667.25
+     },
+     "clips": [
+      {
+       "tag": "DIV",
+       "cls": "overflow-x-auto",
+       "l": 33,
+       "r": 357,
+       "scrollLeft": 0,
+       "scrollWidth": 352,
+       "clientWidth": 324
+      },
+      {
+       "tag": "DIV",
+       "cls": "overflow-hidden rounded-xl border border-white/5",
+       "l": 33,
+       "r": 357,
+       "scrollLeft": 0,
+       "scrollWidth": 324,
+       "clientWidth": 324
+      }
+     ]
+    },
+    "bonus6": {
+     "w": 66,
+     "h": 89,
+     "text": "Situp, Plank · locks Sun"
+    }
+   },
+   "arrow": {
+    "rowRight": 368,
+    "lastIconRight": 368,
+    "lastIconLeft": 352,
+    "wrapRight": 357
+   },
+   "tableShot": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/refute-02-week-table-no-hscroll.png",
+   "panel": {
+    "visible": true,
+    "states": [
+     "same"
+    ],
+    "state": "same",
+    "checkText": "Uploads add up to 360, same as the board",
+    "rows": [
+     {
+      "testid": "week-upload-b37e7533-cae1-4719-b635-97604ad1b7ae",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/b37e7533-cae1-4719-b635-97604ad1b7ae",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Plank 54.0 s 11:36 am +5"
+     },
+     {
+      "testid": "week-upload-2a094b00-f153-4062-92ae-40e4664f58cc",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/2a094b00-f153-4062-92ae-40e4664f58cc",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Situp 11:35 am +38"
+     },
+     {
+      "testid": "week-upload-b1d8fc5f-0632-4050-9a04-807f056df991",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/b1d8fc5f-0632-4050-9a04-807f056df991",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Pushup 11:06 am +21"
+     },
+     {
+      "testid": "week-upload-0f5d4a21-f986-474e-9ff6-85a4e8174f70",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/0f5d4a21-f986-474e-9ff6-85a4e8174f70",
+      "status": "pick-lift",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Auto 11:05 am pick lift type"
+     },
+     {
+      "testid": "week-upload-51b96fb3-4f8d-469c-8a47-2e1294f264fa",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/51b96fb3-4f8d-469c-8a47-2e1294f264fa",
+      "status": "pick-lift",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Auto 11:05 am pick lift type"
+     },
+     {
+      "testid": "week-upload-c74eb4fa-203c-45c6-87dd-85636285b174",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/c74eb4fa-203c-45c6-87dd-85636285b174",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Situp 11:03 am +34.5"
+     },
+     {
+      "testid": "week-upload-76fbdc88-13a6-4d7f-bff3-5f35c455b137",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/76fbdc88-13a6-4d7f-bff3-5f35c455b137",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Pushup 8:44 am +24"
+     },
+     {
+      "testid": "week-upload-8d57855d-7727-4d44-bd30-0a0a06e8163e",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/8d57855d-7727-4d44-bd30-0a0a06e8163e",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Plank 88.1 s 8:43 am +8"
+     },
+     {
+      "testid": "week-upload-44e68089-f6a2-4957-82e8-3fdbc5ff9b2e",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/44e68089-f6a2-4957-82e8-3fdbc5ff9b2e",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Situp 8:41 am +34"
+     },
+     {
+      "testid": "week-upload-68e67542-2853-4f7a-ae0a-c087e886df9d",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/68e67542-2853-4f7a-ae0a-c087e886df9d",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Pushup 4:38 pm +15"
+     },
+     {
+      "testid": "week-upload-5876ddb2-9aa3-478d-a316-ca95c8fc7d19",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/5876ddb2-9aa3-478d-a316-ca95c8fc7d19",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Plank 53.7 s 4:37 pm +5"
+     },
+     {
+      "testid": "week-upload-222b1383-5d38-43cf-b388-c7a4d4f40783",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/222b1383-5d38-43cf-b388-c7a4d4f40783",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Situp 4:36 pm +24"
+     },
+     {
+      "testid": "week-upload-10727c6e-e09c-403b-850f-864cf89ad054",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/10727c6e-e09c-403b-850f-864cf89ad054",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Pushup 8:36 am +5"
+     },
+     {
+      "testid": "week-upload-96160b4c-2db5-4fd2-b980-292d007a10d4",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/96160b4c-2db5-4fd2-b980-292d007a10d4",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Plank 79.1 s 8:36 am +7"
+     },
+     {
+      "testid": "week-upload-917d18e4-fba8-4d47-acb5-065753f420c5",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/917d18e4-fba8-4d47-acb5-065753f420c5",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Situp 8:34 am +29.5"
+     },
+     {
+      "testid": "week-upload-52d2016a-eaa9-4e42-8d7d-82a9082beaa3",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/52d2016a-eaa9-4e42-8d7d-82a9082beaa3",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Pushup 1:26 pm +24"
+     },
+     {
+      "testid": "week-upload-350a0a18-dcee-44a9-93b1-d5998a9034a0",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/350a0a18-dcee-44a9-93b1-d5998a9034a0",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Plank 68.2 s 1:25 pm +6"
+     },
+     {
+      "testid": "week-upload-11ab154f-dd6e-4a14-a407-d5ae549adbbf",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/11ab154f-dd6e-4a14-a407-d5ae549adbbf",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Situp 1:24 pm +33.5"
+     },
+     {
+      "testid": "week-upload-e30fd801-57a2-442d-8854-9ca2d35431a6",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/e30fd801-57a2-442d-8854-9ca2d35431a6",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Pushup 10:30 am +9"
+     },
+     {
+      "testid": "week-upload-a3ee7ec4-f732-4577-9a6e-6f4e9529758d",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/a3ee7ec4-f732-4577-9a6e-6f4e9529758d",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Plank 71.4 s 10:29 am +7"
+     },
+     {
+      "testid": "week-upload-1b6f0a91-b16c-4dcc-98dd-ed4496d3660a",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/1b6f0a91-b16c-4dcc-98dd-ed4496d3660a",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Situp 10:27 am +30.5"
+     }
+    ],
+    "waitedMs": 2520
+   },
+   "compare": {
+    "rows": 21,
+    "links": 21,
+    "nonLinks": 0,
+    "myShown": 21,
+    "linkIdsNotInMyWeek": [],
+    "myWeekIdsWithoutRow": [],
+    "wrongHref": 0,
+    "pageNumber": [
+     360
+    ],
+    "mySum": 360,
+    "board": 360
+   },
+   "requested": 21,
+   "requestedUnique": 21,
+   "requestedOutsideWeek": [],
+   "weekNotRequested": [],
+   "requestedOwners": [
+    "7844e26d-e65c-4e9e-a4f6-9678041e61b4"
+   ],
+   "leaderboardRefetches": 0,
+   "truth": {
+    "week": 6,
+    "attempts": 21,
+    "shown": 21,
+    "ids": [
+     "1b6f0a91-b16c-4dcc-98dd-ed4496d3660a",
+     "a3ee7ec4-f732-4577-9a6e-6f4e9529758d",
+     "e30fd801-57a2-442d-8854-9ca2d35431a6",
+     "11ab154f-dd6e-4a14-a407-d5ae549adbbf",
+     "350a0a18-dcee-44a9-93b1-d5998a9034a0",
+     "52d2016a-eaa9-4e42-8d7d-82a9082beaa3",
+     "917d18e4-fba8-4d47-acb5-065753f420c5",
+     "96160b4c-2db5-4fd2-b980-292d007a10d4",
+     "222b1383-5d38-43cf-b388-c7a4d4f40783",
+     "10727c6e-e09c-403b-850f-864cf89ad054",
+     "5876ddb2-9aa3-478d-a316-ca95c8fc7d19",
+     "68e67542-2853-4f7a-ae0a-c087e886df9d",
+     "44e68089-f6a2-4957-82e8-3fdbc5ff9b2e",
+     "8d57855d-7727-4d44-bd30-0a0a06e8163e",
+     "76fbdc88-13a6-4d7f-bff3-5f35c455b137",
+     "c74eb4fa-203c-45c6-87dd-85636285b174",
+     "0f5d4a21-f986-474e-9ff6-85a4e8174f70",
+     "51b96fb3-4f8d-469c-8a47-2e1294f264fa",
+     "b1d8fc5f-0632-4050-9a04-807f056df991",
+     "2a094b00-f153-4062-92ae-40e4664f58cc",
+     "b37e7533-cae1-4719-b635-97604ad1b7ae"
+    ],
+    "sum": 360,
+    "board": 360,
+    "per": [
+     {
+      "id": "1b6f0a91-b16c-4dcc-98dd-ed4496d3660a",
+      "type": "Situp",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-07T15:27:31.912123+00:00",
+      "reportType": "situp",
+      "reps": 31,
+      "plank_s": null,
+      "lifts": 30.5,
+      "err": null
+     },
+     {
+      "id": "a3ee7ec4-f732-4577-9a6e-6f4e9529758d",
+      "type": "Plank",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-07T15:29:24.903796+00:00",
+      "reportType": "plank",
+      "reps": null,
+      "plank_s": 71.40677300393843,
+      "lifts": 7,
+      "err": null
+     },
+     {
+      "id": "e30fd801-57a2-442d-8854-9ca2d35431a6",
+      "type": "Pushup",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-07T15:30:21.065326+00:00",
+      "reportType": "pushup",
+      "reps": 9,
+      "plank_s": null,
+      "lifts": 9,
+      "err": null
+     },
+     {
+      "id": "11ab154f-dd6e-4a14-a407-d5ae549adbbf",
+      "type": "Situp",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-08T18:24:02.516725+00:00",
+      "reportType": "situp",
+      "reps": 34,
+      "plank_s": null,
+      "lifts": 33.5,
+      "err": null
+     },
+     {
+      "id": "350a0a18-dcee-44a9-93b1-d5998a9034a0",
+      "type": "Plank",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-08T18:25:29.534873+00:00",
+      "reportType": "plank",
+      "reps": null,
+      "plank_s": 68.23752870420995,
+      "lifts": 6,
+      "err": null
+     },
+     {
+      "id": "52d2016a-eaa9-4e42-8d7d-82a9082beaa3",
+      "type": "Pushup",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-08T18:26:17.423971+00:00",
+      "reportType": "pushup",
+      "reps": 24,
+      "plank_s": null,
+      "lifts": 24,
+      "err": null
+     },
+     {
+      "id": "917d18e4-fba8-4d47-acb5-065753f420c5",
+      "type": "Situp",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-10T13:34:15.059402+00:00",
+      "reportType": "situp",
+      "reps": 30,
+      "plank_s": null,
+      "lifts": 29.5,
+      "err": null
+     },
+     {
+      "id": "96160b4c-2db5-4fd2-b980-292d007a10d4",
+      "type": "Plank",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-10T13:36:02.273218+00:00",
+      "reportType": "plank",
+      "reps": null,
+      "plank_s": 79.09825822035219,
+      "lifts": 7,
+      "err": null
+     },
+     {
+      "id": "222b1383-5d38-43cf-b388-c7a4d4f40783",
+      "type": "Situp",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-11T21:36:28.187268+00:00",
+      "reportType": "situp",
+      "reps": 26,
+      "plank_s": null,
+      "lifts": 24,
+      "err": null
+     },
+     {
+      "id": "10727c6e-e09c-403b-850f-864cf89ad054",
+      "type": "Pushup",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-10T13:36:34.546179+00:00",
+      "reportType": "pushup",
+      "reps": 5,
+      "plank_s": null,
+      "lifts": 5,
+      "err": null
+     },
+     {
+      "id": "5876ddb2-9aa3-478d-a316-ca95c8fc7d19",
+      "type": "Plank",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-11T21:37:45.859278+00:00",
+      "reportType": "plank",
+      "reps": null,
+      "plank_s": 53.66224964461454,
+      "lifts": 5,
+      "err": null
+     },
+     {
+      "id": "68e67542-2853-4f7a-ae0a-c087e886df9d",
+      "type": "Pushup",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-11T21:38:45.219550+00:00",
+      "reportType": "pushup",
+      "reps": 15,
+      "plank_s": null,
+      "lifts": 15,
+      "err": null
+     },
+     {
+      "id": "44e68089-f6a2-4957-82e8-3fdbc5ff9b2e",
+      "type": "Situp",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-12T13:41:57.818917+00:00",
+      "reportType": "situp",
+      "reps": 34,
+      "plank_s": null,
+      "lifts": 34,
+      "err": null
+     },
+     {
+      "id": "8d57855d-7727-4d44-bd30-0a0a06e8163e",
+      "type": "Plank",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-12T13:43:49.462677+00:00",
+      "reportType": "plank",
+      "reps": null,
+      "plank_s": 88.11142993907745,
+      "lifts": 8,
+      "err": null
+     },
+     {
+      "id": "76fbdc88-13a6-4d7f-bff3-5f35c455b137",
+      "type": "Pushup",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-12T13:44:29.640741+00:00",
+      "reportType": "pushup",
+      "reps": 24,
+      "plank_s": null,
+      "lifts": 24,
+      "err": null
+     },
+     {
+      "id": "c74eb4fa-203c-45c6-87dd-85636285b174",
+      "type": "Situp",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-13T16:03:19.103365+00:00",
+      "reportType": "situp",
+      "reps": 37,
+      "plank_s": null,
+      "lifts": 34.5,
+      "err": null
+     },
+     {
+      "id": "0f5d4a21-f986-474e-9ff6-85a4e8174f70",
+      "type": "Auto",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-13T16:05:25.507505+00:00",
+      "reportType": "auto",
+      "reps": null,
+      "plank_s": null,
+      "lifts": 0,
+      "err": null
+     },
+     {
+      "id": "51b96fb3-4f8d-469c-8a47-2e1294f264fa",
+      "type": "Auto",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-13T16:05:12.296460+00:00",
+      "reportType": "auto",
+      "reps": null,
+      "plank_s": null,
+      "lifts": 0,
+      "err": null
+     },
+     {
+      "id": "b1d8fc5f-0632-4050-9a04-807f056df991",
+      "type": "Pushup",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-13T16:06:00.054954+00:00",
+      "reportType": "pushup",
+      "reps": 21,
+      "plank_s": null,
+      "lifts": 21,
+      "err": null
+     },
+     {
+      "id": "2a094b00-f153-4062-92ae-40e4664f58cc",
+      "type": "Situp",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-13T16:35:23.852562+00:00",
+      "reportType": "situp",
+      "reps": 38,
+      "plank_s": null,
+      "lifts": 38,
+      "err": null
+     },
+     {
+      "id": "b37e7533-cae1-4719-b635-97604ad1b7ae",
+      "type": "Plank",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-13T16:36:35.526282+00:00",
+      "reportType": "plank",
+      "reps": null,
+      "plank_s": 53.984861797752814,
+      "lifts": 5,
+      "err": null
+     }
+    ]
+   },
+   "panelShot": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/refute-03-other-week6-panel.png",
+   "ms": 5669
+  },
+  "otherWeek5": {
+   "toggleVisibleBeforeTap": {
+    "visFrac": 0.38,
+    "centreVisible": false,
+    "rect": {
+     "x": 341,
+     "y": 400,
+     "w": 44,
+     "h": 44,
+     "right": 385
+    },
+    "clips": [
+     {
+      "tag": "DIV",
+      "cls": "overflow-x-auto",
+      "l": 33,
+      "r": 357,
+      "scrollLeft": 0,
+      "scrollWidth": 352,
+      "clientWidth": 324
+     },
+     {
+      "tag": "DIV",
+      "cls": "overflow-hidden rounded-xl border border-white/5",
+      "l": 33,
+      "r": 357,
+      "scrollLeft": 0,
+      "scrollWidth": 324,
+      "clientWidth": 324
+     }
+    ]
+   },
+   "rowTapped": true,
+   "open5": "true",
+   "open6": "false",
+   "tapsSoFar": 2,
+   "panel": {
+    "visible": true,
+    "states": [
+     "same"
+    ],
+    "state": "same",
+    "checkText": "Uploads add up to 330, same as the board",
+    "rows": [
+     {
+      "testid": "week-upload-51d98a80-63fe-4bc4-804a-7bd8a38fd9bc",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/51d98a80-63fe-4bc4-804a-7bd8a38fd9bc",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Pushup 12:42 pm +28"
+     },
+     {
+      "testid": "week-upload-050d27e1-5ee5-432c-b092-4ac76c298abf",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/050d27e1-5ee5-432c-b092-4ac76c298abf",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Plank 103.9 s 12:42 pm +10"
+     },
+     {
+      "testid": "week-upload-192f142f-8ec9-47f3-99d5-472b305b0ea1",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/192f142f-8ec9-47f3-99d5-472b305b0ea1",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Situp 12:39 pm +38.5"
+     },
+     {
+      "testid": "week-upload-18f0a756-ff20-47de-8a79-7e59a33b98cd",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/18f0a756-ff20-47de-8a79-7e59a33b98cd",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Pushup 10:31 am +23"
+     },
+     {
+      "testid": "week-upload-8185ca1b-989a-41fe-8bad-94a5d50aa7eb",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/8185ca1b-989a-41fe-8bad-94a5d50aa7eb",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Plank 80.4 s 10:30 am +8"
+     },
+     {
+      "testid": "week-upload-f911dfa8-1c22-4f78-a4ea-227f8af99948",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/f911dfa8-1c22-4f78-a4ea-227f8af99948",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Situp 10:27 am +32"
+     },
+     {
+      "testid": "week-upload-c0a60e61-caa5-466d-b2f7-6aeaa72b12d0",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/c0a60e61-caa5-466d-b2f7-6aeaa72b12d0",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Pushup 10:16 am +29"
+     },
+     {
+      "testid": "week-upload-f364017d-2189-4b61-ab7d-59933016d6c3",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/f364017d-2189-4b61-ab7d-59933016d6c3",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Plank 80.3 s 10:15 am +8"
+     },
+     {
+      "testid": "week-upload-cb19368f-53bf-4e8f-9677-57c02adcea9d",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/cb19368f-53bf-4e8f-9677-57c02adcea9d",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Situp 10:12 am +33"
+     },
+     {
+      "testid": "week-upload-3cd6c3a5-d3ee-4ba8-88ab-04f41a46b583",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/3cd6c3a5-d3ee-4ba8-88ab-04f41a46b583",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Pushup 10:54 am +23"
+     },
+     {
+      "testid": "week-upload-9afb3c45-8997-4a3c-b08a-4ea2352aa203",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/9afb3c45-8997-4a3c-b08a-4ea2352aa203",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Plank 73.0 s 10:53 am +7"
+     },
+     {
+      "testid": "week-upload-1728a226-4165-4eb9-b58f-be9dc7603710",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/1728a226-4165-4eb9-b58f-be9dc7603710",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Situp 10:50 am +27"
+     },
+     {
+      "testid": "week-upload-a248544f-8f93-47b7-a310-9ecde880ce9e",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/a248544f-8f93-47b7-a310-9ecde880ce9e",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Pushup 11:07 am +22"
+     },
+     {
+      "testid": "week-upload-a96614e1-cf97-4db5-a4f6-c35fbc510551",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/a96614e1-cf97-4db5-a4f6-c35fbc510551",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Plank 64.8 s 11:06 am +6"
+     },
+     {
+      "testid": "week-upload-fdb03748-8c08-4dd7-86f1-6a61eeb76e39",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/fdb03748-8c08-4dd7-86f1-6a61eeb76e39",
+      "status": "counted",
+      "link": "true",
+      "h": 53,
+      "right": 368,
+      "text": "Situp 11:04 am +35.5"
+     }
+    ],
+    "waitedMs": 2509
+   },
+   "compare": {
+    "rows": 15,
+    "links": 15,
+    "nonLinks": 0,
+    "myShown": 15,
+    "linkIdsNotInMyWeek": [],
+    "myWeekIdsWithoutRow": [],
+    "wrongHref": 0,
+    "pageNumber": [
+     330
+    ],
+    "mySum": 330,
+    "board": 330
+   },
+   "requested": 15,
+   "requestedOutsideWeek": [],
+   "weekNotRequested": [],
+   "truth": {
+    "week": 5,
+    "attempts": 15,
+    "shown": 15,
+    "ids": [
+     "a96614e1-cf97-4db5-a4f6-c35fbc510551",
+     "c0a60e61-caa5-466d-b2f7-6aeaa72b12d0",
+     "a248544f-8f93-47b7-a310-9ecde880ce9e",
+     "1728a226-4165-4eb9-b58f-be9dc7603710",
+     "9afb3c45-8997-4a3c-b08a-4ea2352aa203",
+     "fdb03748-8c08-4dd7-86f1-6a61eeb76e39",
+     "3cd6c3a5-d3ee-4ba8-88ab-04f41a46b583",
+     "cb19368f-53bf-4e8f-9677-57c02adcea9d",
+     "f364017d-2189-4b61-ab7d-59933016d6c3",
+     "8185ca1b-989a-41fe-8bad-94a5d50aa7eb",
+     "18f0a756-ff20-47de-8a79-7e59a33b98cd",
+     "f911dfa8-1c22-4f78-a4ea-227f8af99948",
+     "192f142f-8ec9-47f3-99d5-472b305b0ea1",
+     "050d27e1-5ee5-432c-b092-4ac76c298abf",
+     "51d98a80-63fe-4bc4-804a-7bd8a38fd9bc"
+    ],
+    "sum": 330,
+    "board": 330,
+    "per": [
+     {
+      "id": "a96614e1-cf97-4db5-a4f6-c35fbc510551",
+      "type": "Plank",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-11-30T16:06:17.459842+00:00",
+      "reportType": "plank",
+      "reps": null,
+      "plank_s": 64.83418803418803,
+      "lifts": 6,
+      "err": null
+     },
+     {
+      "id": "c0a60e61-caa5-466d-b2f7-6aeaa72b12d0",
+      "type": "Pushup",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-03T15:16:15.243135+00:00",
+      "reportType": "pushup",
+      "reps": 29,
+      "plank_s": null,
+      "lifts": 29,
+      "err": null
+     },
+     {
+      "id": "a248544f-8f93-47b7-a310-9ecde880ce9e",
+      "type": "Pushup",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-11-30T16:07:13.450441+00:00",
+      "reportType": "pushup",
+      "reps": 22,
+      "plank_s": null,
+      "lifts": 22,
+      "err": null
+     },
+     {
+      "id": "1728a226-4165-4eb9-b58f-be9dc7603710",
+      "type": "Situp",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-01T15:50:52.217825+00:00",
+      "reportType": "situp",
+      "reps": 28,
+      "plank_s": null,
+      "lifts": 27,
+      "err": null
+     },
+     {
+      "id": "9afb3c45-8997-4a3c-b08a-4ea2352aa203",
+      "type": "Plank",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-01T15:53:11.172360+00:00",
+      "reportType": "plank",
+      "reps": null,
+      "plank_s": 72.99372613202401,
+      "lifts": 7,
+      "err": null
+     },
+     {
+      "id": "fdb03748-8c08-4dd7-86f1-6a61eeb76e39",
+      "type": "Situp",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-11-30T16:04:27.072310+00:00",
+      "reportType": "situp",
+      "reps": 37,
+      "plank_s": null,
+      "lifts": 35.5,
+      "err": null
+     },
+     {
+      "id": "3cd6c3a5-d3ee-4ba8-88ab-04f41a46b583",
+      "type": "Pushup",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-01T15:54:13.245377+00:00",
+      "reportType": "pushup",
+      "reps": 23,
+      "plank_s": null,
+      "lifts": 23,
+      "err": null
+     },
+     {
+      "id": "cb19368f-53bf-4e8f-9677-57c02adcea9d",
+      "type": "Situp",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-03T15:12:40.421525+00:00",
+      "reportType": "situp",
+      "reps": 33,
+      "plank_s": null,
+      "lifts": 33,
+      "err": null
+     },
+     {
+      "id": "f364017d-2189-4b61-ab7d-59933016d6c3",
+      "type": "Plank",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-03T15:15:04.631383+00:00",
+      "reportType": "plank",
+      "reps": null,
+      "plank_s": 80.28528640958443,
+      "lifts": 8,
+      "err": null
+     },
+     {
+      "id": "8185ca1b-989a-41fe-8bad-94a5d50aa7eb",
+      "type": "Plank",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-04T15:30:09.612645+00:00",
+      "reportType": "plank",
+      "reps": null,
+      "plank_s": 80.35458826524119,
+      "lifts": 8,
+      "err": null
+     },
+     {
+      "id": "18f0a756-ff20-47de-8a79-7e59a33b98cd",
+      "type": "Pushup",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-04T15:31:16.169386+00:00",
+      "reportType": "pushup",
+      "reps": 23,
+      "plank_s": null,
+      "lifts": 23,
+      "err": null
+     },
+     {
+      "id": "f911dfa8-1c22-4f78-a4ea-227f8af99948",
+      "type": "Situp",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-04T15:27:43.399293+00:00",
+      "reportType": "situp",
+      "reps": 32,
+      "plank_s": null,
+      "lifts": 32,
+      "err": null
+     },
+     {
+      "id": "192f142f-8ec9-47f3-99d5-472b305b0ea1",
+      "type": "Situp",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-06T17:39:52.258293+00:00",
+      "reportType": "situp",
+      "reps": 39,
+      "plank_s": null,
+      "lifts": 38.5,
+      "err": null
+     },
+     {
+      "id": "050d27e1-5ee5-432c-b092-4ac76c298abf",
+      "type": "Plank",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-06T17:42:05.923068+00:00",
+      "reportType": "plank",
+      "reps": null,
+      "plank_s": 103.88701015318394,
+      "lifts": 10,
+      "err": null
+     },
+     {
+      "id": "51d98a80-63fe-4bc4-804a-7bd8a38fd9bc",
+      "type": "Pushup",
+      "status": "completed",
+      "deleted": false,
+      "created_at": "2026-12-06T17:42:57.100269+00:00",
+      "reportType": "pushup",
+      "reps": 28,
+      "plank_s": null,
+      "lifts": 28,
+      "err": null
+     }
+    ]
+   },
+   "shot": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/refute-04-other-week5-panel.png",
+   "video": {
+    "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/51d98a80-63fe-4bc4-804a-7bd8a38fd9bc",
+    "tapped": true,
+    "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/51d98a80-63fe-4bc4-804a-7bd8a38fd9bc",
+    "urlMatches": true,
+    "tapsToPastVideo": 3,
+    "text": "Tom's Gym Back to Challenge Original Annotated Toka's Pushup Share Counted as Pushups · Automatic +28 lifts banked in week 5 See the board → C 28 reps detected 79% Decent set — clean up the flagged metrics to get more out of each rep. SET BREAKDOWN Whole set · 28 reps C (79%) Depth ? 84.7% >80% Control ? 68.2% >70% Elbow Flare ? 0% >60% ▸ Your elbows are flaring wide — keep them tracking back at roughly 45° from your body. Body Line ? 41.8° <30° ▸ Your hips are sagging or piking — squeeze your g",
+    "videos": [
+     {
+      "src": "https://my-python-backend-quyiiugyoq-ue.a.run.app/video/20261206_174255_recording-20261206-124255.mp4?mobile=true&t=1797186782211&device=desktop",
+      "error": null,
+      "readyState": 4,
+      "networkState": 2,
+      "h264": "probably"
+     }
+    ],
+    "shot": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/refute-05-video.png"
+   },
+   "ms": 7873
+  },
+  "mutationDiffers": {
+   "target": "e30fd801-57a2-442d-8854-9ca2d35431a6",
+   "originalLifts": 9,
+   "altered": 1,
+   "states": [
+    "loading",
+    "differs"
+   ],
+   "finalState": "differs",
+   "finalText": "Board says 360, uploads add up to 370 2 uploads not counted here: pick lift type",
+   "rowText": "Pushup 10:30 am +19",
+   "leaderboardRefetches": 1,
+   "expected": {
+    "sum": 370,
+    "board": 360
+   },
+   "shot": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/refute-06-mutation-differs.png",
+   "ms": 11064
+  },
+  "mutationUnknown": {
+   "target": "a3ee7ec4-f732-4577-9a6e-6f4e9529758d",
+   "state": "unknown",
+   "states": [
+    "loading",
+    "unknown"
+   ],
+   "text": "Can't compare yet 1 couldn't load Try again",
+   "retry": {
+    "rect": {
+     "x": 259,
+     "y": 400,
+     "w": 108,
+     "h": 44,
+     "right": 368
+    }
+   },
+   "afterRetry": {
+    "state": "same",
+    "text": "Uploads add up to 360, same as the board",
+    "reRequested": [
+     "a3ee7ec4-f732-4577-9a6e-6f4e9529758d"
+    ]
+   },
+   "shot": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/refute-07-mutation-unknown.png",
+   "ms": 12727
+  },
+  "own": {
+   "chip": {
+    "kind": "podium chip",
+    "text": "caleb.li.larson· weeks ▾",
+    "expanded": "false",
+    "bg": "rgba(255, 255, 255, 0.05)",
+    "color": "rgba(255, 255, 255, 0.6)",
+    "border": "rgba(255, 255, 255, 0.1)"
+   },
+   "open6AfterChip": "true",
+   "toggle5Vis": 0.38,
+   "taps": 2,
+   "open5": "true",
+   "open6After": "false",
+   "panelState": "same",
+   "checkText": "Uploads add up to 468, same as the board",
+   "compare": {
+    "rows": 21,
+    "links": 10,
+    "nonLinks": 11,
+    "myShown": 21,
+    "linkIdsNotInMyWeek": [],
+    "myWeekIdsWithoutRow": [],
+    "wrongHref": 0,
+    "pageNumber": [
+     468
+    ],
+    "mySum": 468,
+    "board": 468
+   },
+   "divRows": [
+    {
+     "tag": "DIV",
+     "link": "false",
+     "text": "Plank 95.2 s 11:38 pm · video deleted +9"
+    },
+    {
+     "tag": "DIV",
+     "link": "false",
+     "text": "Situp 11:33 pm · video deleted +30"
+    },
+    {
+     "tag": "DIV",
+     "link": "false",
+     "text": "Plank 42.3 s 10:24 pm · video deleted +4"
+    },
+    {
+     "tag": "DIV",
+     "link": "false",
+     "text": "Pushup 10:19 pm · video deleted +22"
+    },
+    {
+     "tag": "DIV",
+     "link": "false",
+     "text": "Situp 10:17 pm · video deleted +34"
+    },
+    {
+     "tag": "DIV",
+     "link": "false",
+     "text": "Plank 45.5 s 11:56 pm · video deleted +4"
+    },
+    {
+     "tag": "DIV",
+     "link": "false",
+     "text": "Plank 77.7 s 11:50 pm · video deleted +7"
+    },
+    {
+     "tag": "DIV",
+     "link": "false",
+     "text": "Situp 11:46 pm · video deleted +31"
+    },
+    {
+     "tag": "DIV",
+     "link": "false",
+     "text": "Pushup 11:42 pm · video deleted +27"
+    },
+    {
+     "tag": "DIV",
+     "link": "false",
+     "text": "Plank 72.5 s 11:29 pm · video deleted +7"
+    },
+    {
+     "tag": "DIV",
+     "link": "false",
+     "text": "Situp 11:26 pm · video deleted +35"
+    }
+   ],
+   "myDeleted": 11,
+   "newResultRequests": 0,
+   "truth": {
+    "sum": 468,
+    "board": 468,
+    "shown": 21
+   },
+   "shot": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/refute-08-own-week5.png",
+   "ms": 11147
+  },
+  "rowPill": {
+   "target": "animalpryncess",
+   "userId": "f98ae820-a245-4b5b-8554-7c58727206b3",
+   "chip": {
+    "kind": "row Weeks pill",
+    "text": "Weeks ▾",
+    "expanded": "false",
+    "bg": "rgba(255, 255, 255, 0.05)",
+    "color": "rgba(255, 255, 255, 0.6)",
+    "border": "rgba(255, 255, 255, 0.1)"
+   },
+   "tapped": true,
+   "pillRect": {
+    "x": 141,
+    "y": 411,
+    "w": 61,
+    "h": 23,
+    "right": 202
+   },
+   "tables": 1,
+   "open": [
+    [
+     "week-toggle-5",
+     "false"
+    ],
+    [
+     "week-toggle-6",
+     "true"
+    ]
+   ],
+   "state": "same",
+   "checkText": "Uploads add up to 9, same as the board",
+   "compare": {
+    "rows": 1,
+    "links": 1,
+    "nonLinks": 0,
+    "myShown": 1,
+    "linkIdsNotInMyWeek": [],
+    "myWeekIdsWithoutRow": [],
+    "wrongHref": 0,
+    "pageNumber": [
+     9
+    ],
+    "mySum": 9,
+    "board": 9
+   },
+   "shot": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/refute-09-row-pill.png",
+   "ms": 8532
+  },
+  "cta": {
+   "before": {
+    "recorder": 0,
+    "moreOptions": 0,
+    "recordInApp": 0,
+    "canarySticky": 1,
+    "canaryPodium": 1,
+    "form": 0,
+    "buttonsSayingRecord": 0
+   },
+   "btn": {
+    "text": "Log this week's lifts",
+    "mode": null,
+    "testid": null
+   },
+   "tapped": true,
+   "taps": 0,
+   "after": {
+    "recorder": 0,
+    "moreOptions": 0,
+    "recordInApp": 0,
+    "canarySticky": 1,
+    "canaryPodium": 1,
+    "form": 1,
+    "buttonsSayingRecord": 0
+   },
+   "form": {
+    "capture": "user",
+    "accept": "video/*",
+    "type": "file",
+    "label": "Record now",
+    "heading": [
+     "Upload Your Lift"
+    ]
+   },
+   "record1": {
+    "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/challenges/32ca7bad-a970-4a09-acec-02b768793063",
+    "recorder": 0,
+    "moreOptions": 0,
+    "recordInApp": 0,
+    "canarySticky": 1,
+    "canaryPodium": 1,
+    "form": 1,
+    "buttonsSayingRecord": 0
+   },
+   "shots": [
+    "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/refute-10-cta-form.png",
+    "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/refute-11-record1.png"
+   ],
+   "ms": 10999
+  },
+  "homeLift": {
+   "home": {
+    "todo": 1,
+    "clubLinks": [
+     {
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063",
+      "testid": null,
+      "text": "The 100 Club 497 / 225 · 1 day left"
+     }
+    ],
+    "homeClubIds": 0,
+    "record1Links": 0,
+    "streakCards": 1,
+    "allLinks": 17
+   },
+   "lift": {
+    "clubLinks": [
+     {
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063",
+      "testid": null,
+      "text": "The 100 Club · Log this week's lifts Open"
+     }
+    ],
+    "liftClubRecord": 0,
+    "record1Links": 0,
+    "allLinks": 20
+   },
+   "shots": [
+    "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/refute-12-home.png",
+    "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/refute-13-lift.png"
+   ],
+   "ms": 3453
+  }
+ },
+ "pre": {
+  "lifts": 182,
+  "liveIndex": 6,
+  "rows": [
+   {
+    "id": "b7bb417c-9407-42c5-9cee-be7816d03f13",
+    "name": "caleb.li.larson",
+    "weeks": [
+     [
+      1,
+      107.5
+     ],
+     [
+      2,
+      263.5
+     ],
+     [
+      3,
+      492
+     ],
+     [
+      4,
+      191
+     ],
+     [
+      5,
+      468
+     ],
+     [
+      6,
+      497
+     ]
+    ]
+   },
+   {
+    "id": "7844e26d-e65c-4e9e-a4f6-9678041e61b4",
+    "name": "Toka",
+    "weeks": [
+     [
+      1,
+      100
+     ],
+     [
+      2,
+      162.5
+     ],
+     [
+      3,
+      285
+     ],
+     [
+      4,
+      227
+     ],
+     [
+      5,
+      330
+     ],
+     [
+      6,
+      360
+     ]
+    ]
+   },
+   {
+    "id": "076d5ee7-28e2-4955-91d6-81b3cd036a8f",
+    "name": "amanda",
+    "weeks": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      104
+     ]
+    ]
+   },
+   {
+    "id": "f98ae820-a245-4b5b-8554-7c58727206b3",
+    "name": "animalpryncess",
+    "weeks": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      58.5
+     ],
+     [
+      6,
+      9
+     ]
+    ]
+   },
+   {
+    "id": "7ce22b2e-b835-47b4-b390-1d08424223f3",
+    "name": "codyfab",
+    "weeks": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      39
+     ]
+    ]
+   }
+  ]
+ },
+ "tapLog": [
+  {
+   "phase": "other-open",
+   "n": 1,
+   "label": "chip Toka",
+   "at": {
+    "x": 273.1015625,
+    "y": 421.75
+   },
+   "visFrac": 1
+  },
+  {
+   "phase": "other-week5",
+   "n": 2,
+   "label": "week-row-5 (first cell, visible)",
+   "at": {
+    "x": 60.6796875,
+    "y": 421.75
+   },
+   "visFrac": 1
+  },
+  {
+   "phase": "video",
+   "n": 3,
+   "label": "video row 51d98a80-63fe-4bc4-804a-7bd8a38fd9bc",
+   "at": {
+    "x": 201,
+    "y": 421.5
+   },
+   "visFrac": 0.97
+  },
+  {
+   "phase": "mutation",
+   "n": 1,
+   "label": "chip Toka",
+   "at": {
+    "x": 273.1015625,
+    "y": 421.75
+   },
+   "visFrac": 1
+  },
+  {
+   "phase": "mutation-unknown",
+   "n": 1,
+   "label": "chip Toka",
+   "at": {
+    "x": 273.1015625,
+    "y": 421.75
+   },
+   "visFrac": 1
+  },
+  {
+   "phase": "mutation-unknown",
+   "n": 2,
+   "label": "Try again",
+   "at": {
+    "x": 308.1171875,
+    "y": 421.75
+   },
+   "visFrac": 0.9
+  },
+  {
+   "phase": "own",
+   "n": 1,
+   "label": "chip caleb.li.larson",
+   "at": {
+    "x": 140.890625,
+    "y": 421.75
+   },
+   "visFrac": 1
+  },
+  {
+   "phase": "own",
+   "n": 2,
+   "label": "week-row-5 (first cell, visible)",
+   "at": {
+    "x": 60.6796875,
+    "y": 421.5
+   },
+   "visFrac": 1
+  },
+  {
+   "phase": "row-pill",
+   "n": 1,
+   "label": "pill animalpryncess",
+   "at": {
+    "x": 171.4765625,
+    "y": 422.25
+   },
+   "visFrac": 1
+  },
+  {
+   "phase": "cta",
+   "n": 1,
+   "label": "sticky CTA",
+   "at": {
+    "x": 195,
+    "y": 740
+   },
+   "visFrac": 1
+  }
+ ],
+ "nonGet": [
+  {
+   "phase": "load",
+   "method": "POST",
+   "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error",
+   "body": "{\"page\":\"app\",\"action\":\"boot\",\"error\":\"-\",\"details\":{\"navigationType\":\"navigate\"},\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.7632.6 Safari/537.36\",\"url\":\"https://my-frontend-quyiiugyoq-ue.a.run.app/challenges/32ca7bad-a970"
+  }
+ ],
+ "writeCheck": {
+  "before": 176,
+  "pre": 182,
+  "post": 182,
+  "newSinceGate": [
+   {
+    "id": "c74eb4fa-203c-45c6-87dd-85636285b174",
+    "participant": "7844e26d-e65c-4e9e-a4f6-9678041e61b4",
+    "created_at": "2026-12-13T16:03:19.103365+00:00",
+    "type": "Situp",
+    "status": "completed"
+   },
+   {
+    "id": "0f5d4a21-f986-474e-9ff6-85a4e8174f70",
+    "participant": "7844e26d-e65c-4e9e-a4f6-9678041e61b4",
+    "created_at": "2026-12-13T16:05:25.507505+00:00",
+    "type": "Auto",
+    "status": "completed"
+   },
+   {
+    "id": "51b96fb3-4f8d-469c-8a47-2e1294f264fa",
+    "participant": "7844e26d-e65c-4e9e-a4f6-9678041e61b4",
+    "created_at": "2026-12-13T16:05:12.296460+00:00",
+    "type": "Auto",
+    "status": "completed"
+   },
+   {
+    "id": "b1d8fc5f-0632-4050-9a04-807f056df991",
+    "participant": "7844e26d-e65c-4e9e-a4f6-9678041e61b4",
+    "created_at": "2026-12-13T16:06:00.054954+00:00",
+    "type": "Pushup",
+    "status": "completed"
+   },
+   {
+    "id": "2a094b00-f153-4062-92ae-40e4664f58cc",
+    "participant": "7844e26d-e65c-4e9e-a4f6-9678041e61b4",
+    "created_at": "2026-12-13T16:35:23.852562+00:00",
+    "type": "Situp",
+    "status": "completed"
+   },
+   {
+    "id": "b37e7533-cae1-4719-b635-97604ad1b7ae",
+    "participant": "7844e26d-e65c-4e9e-a4f6-9678041e61b4",
+    "created_at": "2026-12-13T16:36:35.526282+00:00",
+    "type": "Plank",
+    "status": "completed"
+   }
+  ],
+  "goneSinceGate": [],
+  "newDuringMyRun": [],
+  "boardPreVsPost": true,
+  "statusChanged": []
+ },
+ "consoleErrors": [
+  {
+   "phase": "mutation-unknown",
+   "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  },
+  {
+   "phase": "mutation-unknown",
+   "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  },
+  {
+   "phase": "mutation-unknown",
+   "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  }
+ ],
+ "pageErrors": [],
+ "bad": [
+  {
+   "phase": "canary",
+   "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/__refute_canary_never_sent",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "load",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/lifting/5f577e90-34b8-4284-a657-cf3e129c80ba/annotated.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "mutation",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261206_174255_recording-20261206-124255.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "mutation",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/lifting/5f577e90-34b8-4284-a657-cf3e129c80ba/annotated.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "mutation-unknown",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/lifting/5f577e90-34b8-4284-a657-cf3e129c80ba/annotated.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "mutation-unknown",
+   "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/a3ee7ec4-f732-4577-9a6e-6f4e9529758d",
+   "status": 500
+  },
+  {
+   "phase": "mutation-unknown",
+   "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/a3ee7ec4-f732-4577-9a6e-6f4e9529758d",
+   "status": 500
+  },
+  {
+   "phase": "mutation-unknown",
+   "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/result/a3ee7ec4-f732-4577-9a6e-6f4e9529758d",
+   "status": 500
+  },
+  {
+   "phase": "own",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/lifting/5f577e90-34b8-4284-a657-cf3e129c80ba/annotated.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "own",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/lifting/5f577e90-34b8-4284-a657-cf3e129c80ba/annotated.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "row-pill",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/lifting/5f577e90-34b8-4284-a657-cf3e129c80ba/annotated.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "cta",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/lifting/5f577e90-34b8-4284-a657-cf3e129c80ba/annotated.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "record1",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/lifting/5f577e90-34b8-4284-a657-cf3e129c80ba/annotated.mp4",
+   "failure": "net::ERR_ABORTED"
+  }
+ ],
+ "requestTotals": {
+  "all": 1060,
+  "byMethod": {
+   "GET": 1057,
+   "POST": 3
+  },
+  "nonGetHosts": [
+   "load POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error"
+  ]
+ },
+ "finishedAt": "2026-12-13T18:34:02.949Z"
+}

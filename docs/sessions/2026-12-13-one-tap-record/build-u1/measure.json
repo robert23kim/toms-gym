@@ -1,0 +1,322 @@
+[
+ {
+  "name": "R1-ready",
+  "viewport": "390x844",
+  "phase": "ready",
+  "turn": "0",
+  "layout": "stack",
+  "text": "0000",
+  "fontSize": "234px",
+  "fit": "1",
+  "timer": {
+   "x": 28,
+   "y": 141.4,
+   "w": 334,
+   "h": 421.2
+  },
+  "area": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 704
+  },
+  "insideArea": true,
+  "buttonsFound": [
+   "recorder-cancel",
+   "recorder-flip",
+   "recorder-record"
+  ],
+  "overlaps": [],
+  "clock": "0:00",
+  "pill": "The 100 Club · Automatic",
+  "glyphPx": 166.4
+ },
+ {
+  "name": "R1b-ready-360-delete-after",
+  "viewport": "360x734",
+  "phase": "ready",
+  "turn": "0",
+  "layout": "stack",
+  "text": "0000",
+  "fontSize": "216px",
+  "fit": "1",
+  "timer": {
+   "x": 25.8,
+   "y": 102.6,
+   "w": 308.3,
+   "h": 388.8
+  },
+  "area": {
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 594
+  },
+  "insideArea": true,
+  "buttonsFound": [
+   "recorder-cancel",
+   "recorder-flip",
+   "recorder-record"
+  ],
+  "overlaps": [],
+  "clock": "0:00",
+  "pill": "The 100 Club · AutomaticVideo deleted after analysis",
+  "glyphPx": 153.6
+ },
+ {
+  "name": "R2-recording-upright",
+  "viewport": "390x844",
+  "phase": "recording",
+  "turn": "0",
+  "layout": "stack",
+  "text": "0112",
+  "fontSize": "234px",
+  "fit": "1",
+  "timer": {
+   "x": 28,
+   "y": 141.4,
+   "w": 334,
+   "h": 421.2
+  },
+  "area": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 704
+  },
+  "insideArea": true,
+  "buttonsFound": [
+   "recorder-cancel",
+   "recorder-flip",
+   "recorder-stop"
+  ],
+  "overlaps": [],
+  "clock": "1:12",
+  "pill": null,
+  "glyphPx": 166.4
+ },
+ {
+  "name": "R3-recording-left-edge-down",
+  "viewport": "390x844",
+  "phase": "recording",
+  "turn": "90",
+  "layout": "line",
+  "text": "1:42",
+  "fontSize": "234px",
+  "fit": "1",
+  "timer": {
+   "x": 85,
+   "y": 98.9,
+   "w": 219.9,
+   "h": 506.3
+  },
+  "area": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 704
+  },
+  "insideArea": true,
+  "buttonsFound": [
+   "recorder-cancel",
+   "recorder-flip",
+   "recorder-stop"
+  ],
+  "overlaps": [],
+  "clock": "1:42",
+  "pill": null,
+  "glyphPx": 166.4
+ },
+ {
+  "name": "R4-recording-right-edge-down",
+  "viewport": "390x844",
+  "phase": "recording",
+  "turn": "270",
+  "layout": "line",
+  "text": "1:42",
+  "fontSize": "234px",
+  "fit": "1",
+  "timer": {
+   "x": 85,
+   "y": 98.9,
+   "w": 219.9,
+   "h": 506.3
+  },
+  "area": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 704
+  },
+  "insideArea": true,
+  "buttonsFound": [
+   "recorder-cancel",
+   "recorder-flip",
+   "recorder-stop"
+  ],
+  "overlaps": [],
+  "clock": "1:42",
+  "pill": null,
+  "glyphPx": 166.4
+ },
+ {
+  "name": "R5-recording-10-00-side-360x708",
+  "viewport": "360x708",
+  "phase": "recording",
+  "turn": "90",
+  "layout": "line",
+  "text": "10:00",
+  "fontSize": "204.38px",
+  "fit": "1",
+  "timer": {
+   "x": 84,
+   "y": 4.3,
+   "w": 192.1,
+   "h": 559.4
+  },
+  "area": {
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 568
+  },
+  "insideArea": true,
+  "buttonsFound": [
+   "recorder-cancel",
+   "recorder-flip",
+   "recorder-stop"
+  ],
+  "overlaps": [],
+  "clock": "10:00",
+  "pill": null,
+  "glyphPx": 145.3
+ },
+ {
+  "name": "R5b-recording-10-00-upright-360x708",
+  "viewport": "360x708",
+  "phase": "recording",
+  "turn": "0",
+  "layout": "stack",
+  "text": "1000",
+  "fontSize": "216px",
+  "fit": "1",
+  "timer": {
+   "x": 25.8,
+   "y": 89.6,
+   "w": 308.3,
+   "h": 388.8
+  },
+  "area": {
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 568
+  },
+  "insideArea": true,
+  "buttonsFound": [
+   "recorder-cancel",
+   "recorder-flip",
+   "recorder-stop"
+  ],
+  "overlaps": [],
+  "clock": "10:00",
+  "pill": null,
+  "glyphPx": 153.6
+ },
+ {
+  "name": "R6-landscape-800x312",
+  "viewport": "800x312",
+  "phase": "recording",
+  "turn": "0",
+  "layout": "land",
+  "text": "1:42",
+  "fontSize": "309.677px",
+  "fit": "1",
+  "timer": {
+   "x": 9,
+   "y": 10.5,
+   "w": 669.9,
+   "h": 291.1
+  },
+  "area": {
+   "x": 0,
+   "y": 0,
+   "w": 688,
+   "h": 312
+  },
+  "insideArea": true,
+  "buttonsFound": [
+   "recorder-cancel",
+   "recorder-flip",
+   "recorder-stop"
+  ],
+  "overlaps": [],
+  "clock": "1:42",
+  "pill": null,
+  "glyphPx": 220.2
+ },
+ {
+  "name": "R7-landscape-752x336-10-00",
+  "viewport": "752x336",
+  "phase": "recording",
+  "turn": "0",
+  "layout": "land",
+  "text": "10:00",
+  "fontSize": "227.737px",
+  "fit": "1",
+  "timer": {
+   "x": 8.3,
+   "y": 61,
+   "w": 623.3,
+   "h": 214
+  },
+  "area": {
+   "x": 0,
+   "y": 0,
+   "w": 640,
+   "h": 336
+  },
+  "insideArea": true,
+  "buttonsFound": [
+   "recorder-cancel",
+   "recorder-flip",
+   "recorder-stop"
+  ],
+  "overlaps": [],
+  "clock": "10:00",
+  "pill": null,
+  "glyphPx": 161.9
+ },
+ {
+  "name": "landscape-ready-800x312",
+  "viewport": "800x312",
+  "phase": "ready",
+  "turn": "0",
+  "layout": "land",
+  "text": "0:00",
+  "fontSize": "309.677px",
+  "fit": "1",
+  "timer": {
+   "x": 9,
+   "y": 10.5,
+   "w": 669.9,
+   "h": 291.1
+  },
+  "area": {
+   "x": 0,
+   "y": 0,
+   "w": 688,
+   "h": 312
+  },
+  "insideArea": true,
+  "buttonsFound": [
+   "recorder-cancel",
+   "recorder-flip",
+   "recorder-record"
+  ],
+  "overlaps": [],
+  "clock": "0:00",
+  "pill": "The 100 Club · Automatic",
+  "glyphPx": 220.2
+ }
+]
