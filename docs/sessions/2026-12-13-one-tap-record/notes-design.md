@@ -24,8 +24,14 @@ Roboto Bold from `~/Library/Application Support/Google/DriveFS/Resources/roboto-
 - **Moving the week type line into the opened week** for a cleaner first view. Rejected: it changes what every browser viewer sees today and drops a line Tom already uses to debug counts.
 - **Whole Home row -> `?record=1`** (the doc). Rejected for a split row (body -> board, video button -> record), matching the single-lift rows.
 
+## Checked against existing tests
+`grep` over `frontend/src` tests: no test reads `recorder-clock`; `mobile-upload-cta` is asserted only on the container's classes (`fixed`, `above-tab-bar`), which stay. The lifts route (`GET /competitions/<id>/lifts`) has no LIMIT, so the week check will not report false mismatches in older weeks because of a capped list.
+
 ## Open / unproven
 - Turn direction on a real phone (same caveat as the doc: swap 90 and 270 if the first sideways take shows the digits upside down).
 - The real WebView height on Tom's and Jess's phones; `10:00` on its side could be 24.7 mm on a 6.1 in 20:9 phone with a 3-button nav bar. Every other value is 27 mm or more.
-- The activity is not orientation-locked (`AndroidManifest.xml` has no `screenOrientation`). With auto-rotate on, the page itself turns; the spec says not to turn the readout then.
+- The activity is not orientation-locked (`AndroidManifest.xml` has no `screenOrientation`). With auto-rotate on, the page itself turns; the spec says not to turn the readout then and sizes it by the short axis (28.5 mm worked case, not mocked). A first draft sized it `60cqh`, which gives about 17 mm on a 230 px tall landscape video area; caught in review and fixed.
 - Per-upload counts in W2 to W4 are illustrative (no analysis results in the saved data); lift types, times and deleted flags are real.
+
+## Pre-existing, not changed
+The hero ring label `261.5 / 225` touches the ring at 14 px when the week passes 100 lifts (seen in C1/C2, same as prod).
