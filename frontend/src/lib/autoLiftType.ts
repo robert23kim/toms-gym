@@ -1,5 +1,5 @@
 export const AUTO_LIFT_TYPE = "Auto";
-export const AUTO_HELPER = "We'll work out the lift from your video. You can change it after.";
+export const AUTO_HELPER = "We’ll work out the lift from your video. You can change it after.";
 /** Engine confidence below this asks the athlete to confirm the type. */
 export const CONFIRM_THRESHOLD = 0.6;
 

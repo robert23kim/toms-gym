@@ -111,6 +111,10 @@ def _prow(**kw):
         "steadiness": kw.get("steadiness"),
         "reps": kw.get("reps"),
         "rep_form_scores": kw.get("rep_form_scores"),
+        "video_deleted_at": kw.get("video_deleted_at"),
+        "analysis_status": kw.get("analysis_status"),
+        "analysis_updated_at": kw.get("analysis_updated_at"),
+        "recount": kw.get("recount"),
     }
     return base
 
@@ -552,7 +556,8 @@ def test_auto_attempt_on_the_club_board_scores_nothing_and_is_pending(test_clien
     monkeypatch.setenv("ADMIN_TOKEN", "s3cret")
     auto = _prow(user_id="u1", name="alice", attempt_id="a2", lift_type="Auto",
                  weight_kg=0, status="completed", created_at="2026-11-03T18:00:00+00:00",
-                 video_url="v2", reps="40")
+                 video_url="v2", reps="40", analysis_status="processing",
+                 analysis_updated_at="2026-11-04T16:55:00+00:00")
     resp = _as_of_get(test_client, "2026-11-04T12:00:00-05:00", token="s3cret",
                       rows=[_squat_row("2026-11-03T17:00:00+00:00"), auto])
     assert resp.status_code == 200
@@ -702,6 +707,17 @@ def test_creating_a_legacy_competition_has_no_mode_keys(test_client):
     assert set(meta) == {"lifttypes", "weightclasses", "gender"}
 
 
+def test_a_failed_competition_insert_does_not_return_the_database_error(test_client):
+    session = MagicMock()
+    session.execute.side_effect = Exception(
+        'invalid input value for enum competition_status: "active" [SQL: INSERT INTO "Competition" ...]')
+    with patch("toms_gym.routes.competition_routes.get_db_connection", return_value=session):
+        resp = test_client.post("/create_competition", json={"name": "x", "status": "active"})
+    assert resp.status_code == 500
+    assert resp.get_json() == {"error": "server_error"}
+    assert session.rollback.called
+
+
 def _comp_by_id_row(description):
     row = MagicMock()
     data = {"id": "comp1", "name": "The 100 Club", "description": description}
@@ -731,3 +747,101 @@ def test_competition_by_id_legacy_has_null_mode(test_client):
         comp = test_client.get("/competitions/comp1").get_json()["competition"]
     assert comp["mode"] is None
     assert comp["rules"] is None
+
+
+# --------------------------------------------------------------------------- #
+# Delete my video after analysis: boards keep the score, hide the footage
+# --------------------------------------------------------------------------- #
+
+@pytest.mark.parametrize("description, kw, score", [
+    ('Gym - {"lifttypes": ["Plank"], "weightclasses": [], "gender": ""}',
+     dict(lift_type="Plank", weight_kg=0, held_s="61.5", form_score="0.9"), 61.5),
+    ('Gym - {"lifttypes": ["Pushup"], "weightclasses": [], "gender": ""}',
+     dict(lift_type="Pushup", weight_kg=0, reps="20", rep_form_scores=[90.0] * 20), 20),
+    ('Gym - {"lifttypes": ["Squat"], "weightclasses": [], "gender": ""}',
+     dict(lift_type="Squat", weight_kg=100), 100),
+    ('Gym - {"lifttypes": ["Pushup", "Plank"], "weightclasses": [], "gender": "", '
+     '"mode": "consistency", "rules": {"week_start": "2026-11-02"}}',
+     dict(lift_type="Pushup", weight_kg=0, reps="20", rep_form_scores=[90.0] * 20), None),
+])
+def test_leaderboard_hides_a_deleted_video_and_keeps_the_score(test_client, description, kw, score):
+    import datetime as _dt
+    deleted = _prow(user_id="u1", name="alice", attempt_id="a1", status="completed",
+                    created_at=_dt.datetime(2026, 11, 4, 17, tzinfo=_dt.timezone.utc),
+                    video_url="https://storage/v1.mp4", annotated_video_url="https://storage/ann1.mp4",
+                    video_deleted_at=_dt.datetime(2026, 11, 4, 18, tzinfo=_dt.timezone.utc), **kw)
+    kept = _prow(user_id="u2", name="bob", attempt_id="b1", status="completed",
+                 created_at=_dt.datetime(2026, 11, 4, 17, tzinfo=_dt.timezone.utc),
+                 video_url="https://storage/v2.mp4", annotated_video_url="https://storage/ann2.mp4",
+                 **kw)
+    session = _make_session(description, [deleted, kept])
+    with patch("toms_gym.routes.competition_routes.get_db_connection", return_value=session):
+        resp = test_client.get("/competitions/comp1/leaderboard")
+    assert resp.status_code == 200
+    rows = {r["user_id"]: r for r in resp.get_json()["rows"]}
+    assert rows["u1"]["clip_url"] is None and rows["u1"]["video_deleted"] is True
+    assert rows["u2"]["clip_url"] == "https://storage/ann2.mp4" and rows["u2"]["video_deleted"] is False
+    assert rows["u1"]["score"] == rows["u2"]["score"]
+    if score is not None:
+        assert rows["u1"]["score"] == score
+    lb_sql = [str(c.args[0]) for c in session.execute.call_args_list
+              if 'FROM "UserCompetition"' in str(c.args[0])][0]
+    assert "a.video_deleted_at" in lb_sql
+    assert "a.video_url IS NOT NULL" in lb_sql
+
+
+def test_leaderboard_sql_carries_the_analysis_clock_for_pending(test_client):
+    description = ('Gym - {"lifttypes": ["Situp", "Pushup", "Squat", "Plank"], "weightclasses": [], '
+                   '"gender": "", "mode": "consistency"}')
+    session = _make_session(description, [_squat_row("2026-11-03T17:00:00+00:00")])
+    with patch("toms_gym.routes.competition_routes.get_db_connection", return_value=session):
+        assert test_client.get("/competitions/comp1/leaderboard").status_code == 200
+    lb_sql = [str(c.args[0]) for c in session.execute.call_args_list
+              if 'FROM "UserCompetition"' in str(c.args[0])][0]
+    assert "lr.processing_status AS analysis_status" in lb_sql
+    assert "lr.updated_at AS analysis_updated_at" in lb_sql
+
+
+def test_live_club_board_cuts_pending_on_naive_analysis_timestamps(test_client):
+    """No as_of: now defaults to the wall clock; pg8000 hands back naive UTC datetimes."""
+    import datetime as _dt
+    import json as _json
+    utcnow = _dt.datetime.now(_dt.timezone.utc).replace(tzinfo=None)
+    monday = (_dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(days=2)).date()
+    monday -= _dt.timedelta(days=monday.weekday())
+    description = "Gym - " + _json.dumps({
+        "lifttypes": ["Situp", "Pushup", "Squat", "Plank"], "weightclasses": [], "gender": "",
+        "mode": "consistency", "rules": {"week_start": monday.isoformat(), "tz": "UTC"}})
+
+    def row(aid, updated):
+        return _prow(user_id="u1", name="alice", attempt_id=aid, lift_type="Pushup", weight_kg=0,
+                     status="pending", created_at=utcnow, video_url=f"v-{aid}",
+                     analysis_status="processing", analysis_updated_at=updated)
+
+    session = _make_session(description, [row("fresh", utcnow - _dt.timedelta(minutes=5)),
+                                          row("stuck", utcnow - _dt.timedelta(days=1))])
+    with patch("toms_gym.routes.competition_routes.get_db_connection", return_value=session):
+        resp = test_client.get("/competitions/comp1/leaderboard")
+    assert resp.status_code == 200, resp.get_json()
+    assert resp.get_json()["rows"][0]["this_week"]["pending"] == 1
+
+
+def test_leaderboard_carries_the_recount_and_tags_the_row(test_client):
+    description = 'Club - {"lifttypes": ["Pushup", "Situp"]}'
+    mark = {"recount_id": "r1", "first_value": 26, "final_value": 33, "metric": "reps", "by": "admin",
+            "own": False, "at": "2026-12-13T16:02:11Z"}
+    rows = [
+        _prow(user_id="u1", name="alice", attempt_id="a1", lift_type="Pushup", weight_kg=0, status="completed",
+              created_at="2026-12-13", video_url="v1", reps="33", recount=mark),
+        _prow(user_id="u2", name="bob", attempt_id="b1", lift_type="Pushup", weight_kg=0, status="completed",
+              created_at="2026-12-13", video_url="v2", reps="20"),
+    ]
+    session = _make_session(description, rows)
+    with patch("toms_gym.routes.competition_routes.get_db_connection", return_value=session):
+        data = test_client.get("/competitions/comp1/leaderboard").get_json()
+    by_name = {r["name"]: r for r in data["rows"]}
+    assert by_name["alice"]["recounted"] is True
+    assert "recounted" not in by_name["bob"]
+    from toms_gym.routes.competition_routes import _leaderboard_payload
+    sql = [str(c.args[0]) for c in session.execute.call_args_list if 'FROM "UserCompetition"' in str(c.args[0])][0]
+    assert "lr.report->'recount'" in sql

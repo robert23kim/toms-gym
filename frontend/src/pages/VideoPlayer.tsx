@@ -1,16 +1,17 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useCallback, useEffect, useState, useRef } from "react";
 import { useParams, Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, Share2, AlertTriangle } from "lucide-react";
 import axios from "axios";
 import Layout from "../components/Layout";
 import { API_URL, PROD_API_URL } from "../config";
-import { triggerLiftingAnalysis, getLiftingResult, getChallengeLeaderboard, determineStatus } from '../lib/api';
+import { triggerLiftingAnalysis, getLiftingResult, getChallengeLeaderboard, determineStatus, getAdminToken } from '../lib/api';
 import { useToast } from "../components/ui/use-toast";
 import type { LiftingResult, ChallengeLeaderboard } from '../lib/types';
 import { boardReps, cleanRepCount, isQualityScoredLift } from '../lib/cleanReps';
 import { formatScoreValue } from '../components/challenge/metric';
-import { deriveStanding, personalBest, attemptScore, standingShareText } from '../lib/standing';
+import { deriveStanding, personalBest, attemptScore, standingShareText, revealScore, revealText, type RevealReport } from '../lib/standing';
+import type { ChallengeMetric } from '../lib/types';
 import { steadiestYet } from '../lib/steadiest';
 import ResultLadder from '../components/challenge/ResultLadder';
 import ConsistencyResult, { consistencyShareText } from '../components/challenge/ConsistencyResult';
@@ -22,12 +23,49 @@ import { shareResult } from '../lib/share';
 import PlankSteadiness from '../components/lifting/PlankSteadiness';
 import SetStats from '../components/lifting/SetStats';
 import { getUserId } from "../lib/identity";
+import { VideoDeletedNotice, VideoDeletePendingNotice } from "../components/VideoRetention";
+import RecountLine from "../components/recount/RecountLine";
+import { recountLocksRerun } from "../lib/recount";
 
 // Lifts scored by the body, not the bar — no weight is shown for these.
 // Module-level so it can never be shadowed inside the render tree.
 function isBodyweightLift(liftType: string | undefined | null): boolean {
   const key = (liftType || '').trim().toLowerCase();
   return key === 'plank' || key === 'pushup' || key === 'situp';
+}
+
+type ShareCard = { ogStat?: string; ogDescription: string };
+
+/** The share card's stat and blurb: the result page's "That’s N." first, then a plank's seconds, then a weighted lift's weight. */
+function shareCardFields(
+  report: (RevealReport & { overall_grade?: string | null }) | null | undefined,
+  boardMetric: ChallengeMetric | null | undefined,
+  liftType: string,
+  weight: number | null | undefined,
+): ShareCard {
+  const grade = report?.overall_grade ? `Grade ${report.overall_grade}` : null;
+  const total = report?.total_reps ?? null;
+  const blurb = (parts: (string | null)[]) => parts.filter(Boolean).join(" · ") || "Graded on Tom’s Gym";
+  const weighted = !!weight && !isBodyweightLift(liftType) && !isAutoLiftType(liftType);
+  const repsPart = total != null ? `${total} rep${total !== 1 ? "s" : ""}` : null;
+  const today = (): ShareCard => ({
+    ogStat: report?.overall_grade || undefined,
+    ogDescription: blurb([repsPart, weighted ? `${weight} lbs` : null]),
+  });
+  const reveal = revealScore(report, boardMetric);
+  const shown = reveal ? revealText(reveal.score, reveal.metric) : null;
+  if (reveal?.score != null && !shown) return today();
+  if (reveal && shown) {
+    const clean = boardMetric === "consistency" && reveal.metric === "reps" && isQualityScoredLift(report?.lift_type)
+      ? cleanRepCount(report?.rep_metrics)
+      : null;
+    const half = clean != null && total != null && clean < total ? `${clean} clean of ${total}` : null;
+    return { ogStat: `That’s ${shown}.`, ogDescription: blurb([grade, half]) };
+  }
+  const plank = liftType.trim().toLowerCase() === "plank" ? revealText(report?.total_in_plank_s ?? null, "time") : null;
+  if (plank) return { ogStat: `That’s ${plank}.`, ogDescription: blurb([grade]) };
+  if (weighted) return { ogStat: `That’s ${weight} lbs.`, ogDescription: blurb([repsPart, grade]) };
+  return today();
 }
 
 /** Pushups and situps are judged as a set, not rep by rep. */
@@ -43,9 +81,11 @@ interface VideoData extends LiftTypeFields {
   lift_type: string;
   weight: number;
   status: string;
-  video_url: string;
+  video_url: string | null;
   timestamp: string;
   participant_name: string;
+  video_deleted?: boolean;
+  delete_video_after_analysis?: boolean;
 }
 
 function formatDate(ts: string | undefined): string {
@@ -124,18 +164,15 @@ const VideoPlayer: React.FC = () => {
   const { toast } = useToast();
   const standing = board && participantId ? deriveStanding(board, participantId) : null;
   const isOwner = !!participantId && participantId === getUserId();
+  const videoDeleted = !!(videoData?.video_deleted || liftingResult?.video_deleted);
 
   const handleShare = async () => {
     if (isCreatingShortLink) return;
     setIsCreatingShortLink(true);
     try {
-      // OG card fields (T13): grade is the punch stat; reps/weight the blurb.
       const report = liftingResult?.report;
       const name = videoData?.participant_name || "Lifter";
       const lift = videoData?.lift_type || "lift";
-      const bits: string[] = [];
-      if (report?.total_reps != null) bits.push(`${report.total_reps} rep${report.total_reps !== 1 ? "s" : ""}`);
-      if (videoData?.weight && !isBodyweightLift(lift) && !isAutoLiftType(lift)) bits.push(`${videoData.weight} lbs`);
       const words = board?.metric === 'consistency' && board.consistency
         ? consistencyShareText({
             board, userId: participantId, report, attemptAt: liftingResult?.attempt_created_at,
@@ -143,13 +180,12 @@ const VideoPlayer: React.FC = () => {
           })
         : standing && board
         ? standingShareText({ standing, metric: board.metric, challengeName, athleteName: name, isOwner })
-        : `${name}'s ${lift} on Tom's Gym`;
+        : `${name}’s ${lift} on Tom’s Gym`;
       const { url, method } = await shareResult(
         {
           targetUrl: window.location.href,
-          ogTitle: `${name}'s ${lift}`,
-          ogDescription: bits.join(" · ") || "Graded on Tom's Gym",
-          ogStat: report?.overall_grade || undefined,
+          ogTitle: `${name}’s ${lift}`,
+          ...shareCardFields(report, board?.metric, lift, videoData?.weight),
         },
         words,
       );
@@ -264,7 +300,7 @@ const VideoPlayer: React.FC = () => {
             // Set the processed URL
             setFinalVideoUrl(processedUrl);
             console.log("Final video URL set to:", processedUrl);
-          } else {
+          } else if (!videoDataResponse.video_deleted) {
             console.error("No video URL found in the response data", videoDataResponse);
             setVideoLoadError("No video URL available in the server response");
           }
@@ -287,7 +323,7 @@ const VideoPlayer: React.FC = () => {
   // Check for existing lifting result on mount
   useEffect(() => {
     if (videoId) {
-      getLiftingResult(videoId)
+      getLiftingResult(videoId, getUserId())
         .then(setLiftingResult)
         .catch(() => {}); // No result yet — that's fine
     }
@@ -303,7 +339,7 @@ const VideoPlayer: React.FC = () => {
     }
     const interval = setInterval(async () => {
       try {
-        const result = await getLiftingResult(videoId);
+        const result = await getLiftingResult(videoId, getUserId());
         setLiftingResult(result);
         if (result.processing_status === 'completed' || result.processing_status === 'failed') {
           setIsAnalyzing(false);
@@ -312,6 +348,11 @@ const VideoPlayer: React.FC = () => {
     }, 3000);
     return () => clearInterval(interval);
   }, [isAnalyzing, liftingResult?.processing_status, videoId]);
+
+  const reloadResult = useCallback(async () => {
+    if (!videoId) return;
+    setLiftingResult(await getLiftingResult(videoId, getUserId()));
+  }, [videoId]);
 
   const handleLiftTypeRequeued = (liftType: string) => {
     const settled = { lift_type: liftType, lift_type_source: 'user' as const, lift_type_confidence: null, needs_lift_type: false };
@@ -438,8 +479,27 @@ const VideoPlayer: React.FC = () => {
 
           {(() => {
             const hasAnalysis = liftingResult?.processing_status === 'completed' && liftingResult.report && !isAutoLiftType(liftingResult.report.lift_type);
-            const hasAnnotatedVideo = hasAnalysis && liftingResult?.annotated_video_url;
+            const hasAnnotatedVideo = hasAnalysis && !videoDeleted && liftingResult?.annotated_video_url;
             const report = liftingResult?.report;
+            const recounted = !!report?.recount;
+            const rerunLocked = recountLocksRerun(liftingResult?.recount);
+            const measuredReps = report?.rep_metrics?.length ?? 0;
+            const repsWord = (n: number) => `${n} rep${n !== 1 ? 's' : ''}${recounted ? ' measured' : ''}`;
+            const recountLine = hasAnalysis && liftingResult && videoId ? (
+              <RecountLine
+                attemptId={videoId}
+                result={liftingResult}
+                isOwner={isOwner}
+                viewerId={getUserId()}
+                participantName={videoData.participant_name}
+                weightBoard={board?.metric === 'weight'}
+                findProfileHref={`/find-profile?next=${encodeURIComponent(`${location.pathname}?recount=1`)}`}
+                autoOpen={new URLSearchParams(location.search).get('recount') === '1'}
+                adminToken={getAdminToken()}
+                onRecount={(r) => setLiftingResult((prev) => (prev ? { ...prev, recount: r, recount_eligible: r.status === 'void' ? prev.recount_eligible : false } : prev))}
+                onReload={reloadResult}
+              />
+            ) : null;
 
             // T12: very-low-confidence detection -> filming tips + retry CTA.
             // Plank exposes an explicit pose_detection_rate (mirror bowling's
@@ -497,7 +557,13 @@ const VideoPlayer: React.FC = () => {
                       </div>
                     )}
 
-                    {activeTab === 'annotated' && hasAnnotatedVideo ? (
+                    {!videoDeleted && liftingResult?.processing_status === 'completed' &&
+                      (liftingResult.delete_video_after_analysis || videoData?.delete_video_after_analysis) && (
+                      <VideoDeletePendingNotice awaitingLiftType={!!liftingResult.needs_lift_type} className="mb-2" />
+                    )}
+                    {videoDeleted ? (
+                      <VideoDeletedNotice />
+                    ) : activeTab === 'annotated' && hasAnnotatedVideo ? (
                       <video
                         ref={videoRef}
                         controls
@@ -538,6 +604,11 @@ const VideoPlayer: React.FC = () => {
                         No video available
                       </div>
                     )}
+                    {recounted && hasAnnotatedVideo && (
+                      <p data-testid="recount-video-note" className="mt-2 text-xs text-muted-foreground">
+                        The video’s own counter shows the first count.
+                      </p>
+                    )}
                   </div>
 
                   {/* Right column: Info + Analysis */}
@@ -549,11 +620,11 @@ const VideoPlayer: React.FC = () => {
                           <Link
                             to={`/profile/${participantId}`}
                             className="hover:underline"
-                            title={`View ${videoData.participant_name}'s profile`}
+                            title={`View ${videoData.participant_name}’s profile`}
                           >
                             {videoData.participant_name}
                           </Link>
-                          's {isAutoLiftType(videoData.lift_type) ? 'lift' : videoData.lift_type}
+                          ’s {isAutoLiftType(videoData.lift_type) ? 'lift' : videoData.lift_type}
                         </h1>
                         <button
                           onClick={handleShare}
@@ -565,12 +636,12 @@ const VideoPlayer: React.FC = () => {
                           {isCreatingShortLink ? 'Creating...' : 'Share'}
                         </button>
                       </div>
-                      {liftLine.present && videoId && !isAnalyzing && liftingResult?.processing_status !== 'queued' && liftingResult?.processing_status !== 'processing' && !!board && offersAutomatic(autoEnabled, board.lift_types, board.metric) && (
+                      {liftLine.present && videoId && !videoDeleted && !isAnalyzing && liftingResult?.processing_status !== 'queued' && liftingResult?.processing_status !== 'processing' && !!board && offersAutomatic(autoEnabled, board.lift_types, board.metric) && (
                         <div className="-mt-1 mb-2">
                           <LiftTypeLine
                             attemptId={videoId}
                             viewerId={getUserId()}
-                            isOwner={isOwner}
+                            isOwner={isOwner && !rerunLocked}
                             candidates={board!.lift_types}
                             liftType={liftLine.liftType}
                             source={liftLine.source}
@@ -622,7 +693,7 @@ const VideoPlayer: React.FC = () => {
                     {videoData.lift_type && videoData.lift_type !== 'Bowling' && (
                       <>
                         {/* No analysis yet or failed */}
-                        {(!liftingResult || liftingResult.processing_status === 'failed') && (
+                        {(!liftingResult || liftingResult.processing_status === 'failed') && !videoDeleted && (
                           <div className="bg-card rounded-lg shadow-lg p-6 text-center">
                             <p className="text-muted-foreground text-sm mb-3">
                               Get AI-powered form analysis with rep counting and technique feedback.
@@ -664,7 +735,7 @@ const VideoPlayer: React.FC = () => {
                                 <div>
                                   <h3 className="font-semibold">Low tracking confidence</h3>
                                   <p className="text-sm text-muted-foreground mt-1">
-                                    We couldn't reliably track your {report?.lift_type === 'plank' ? 'body' : 'reps'} in
+                                    We couldn’t reliably track your {report?.lift_type === 'plank' ? 'body' : 'reps'} in
                                     this video, so the analysis may be off. Re-record: keep the whole
                                     bar/body in frame, steady phone, landscape.
                                   </p>
@@ -706,7 +777,7 @@ const VideoPlayer: React.FC = () => {
                                 </div>
                                 <div className="flex-1">
                                   <div className="flex justify-between items-center mb-1">
-                                    <span className="font-medium">Total time held</span>
+                                    <span className="font-medium">Total time held{recounted ? ' (recounted)' : ''}</span>
                                     <span className="text-sm text-muted-foreground">
                                       Form {((report.overall_form_score ?? 0) * 100).toFixed(0)}%
                                     </span>
@@ -740,9 +811,10 @@ const VideoPlayer: React.FC = () => {
                                   </div>
                                 )}
                               </div>
+                              {recountLine}
                             </div>
 
-                            {isOwner && (
+                            {isOwner && !videoDeleted && !rerunLocked && (
                               <button
                                 onClick={handleAnalyzeForm}
                                 disabled={isAnalyzing}
@@ -767,12 +839,14 @@ const VideoPlayer: React.FC = () => {
                                 </div>
                                 <div className="flex-1">
                                   <div className="flex justify-between items-center mb-1">
-                                    <span className="font-medium">{report.total_reps} rep{report.total_reps !== 1 ? 's' : ''} detected</span>
+                                    <span className="font-medium">{report.total_reps} rep{report.total_reps !== 1 ? 's' : ''} {recounted ? '(recounted)' : 'detected'}</span>
                                     <span className="text-sm text-muted-foreground">{report.overall_score?.toFixed(0)}%</span>
                                   </div>
                                   {isQualityScoredLift(report.lift_type) && cleanRepCount(report.rep_metrics) != null && (
                                     <div data-testid="board-score" className="mb-1 text-xs text-amber-200/80">
-                                      Board score {formatScoreValue(boardReps(report) ?? 0, 'reps')} · {cleanRepCount(report.rep_metrics)} clean of {report.total_reps} · sloppy reps count half
+                                      {recounted && report.total_reps > measuredReps
+                                        ? `Board score ${formatScoreValue(boardReps(report) ?? 0, 'reps')} · added reps count half`
+                                        : `Board score ${formatScoreValue(boardReps(report) ?? 0, 'reps')} · ${Math.min(cleanRepCount(report.rep_metrics) ?? 0, report.total_reps)} clean of ${report.total_reps} · sloppy reps count half`}
                                     </div>
                                   )}
                                   <div className="w-full bg-muted rounded-full h-2.5">
@@ -786,6 +860,7 @@ const VideoPlayer: React.FC = () => {
                               <p className="text-sm text-muted-foreground mt-1">
                                 {getOverallSummary(report.lift_type, report.overall_grade)}
                               </p>
+                              {recountLine}
                             </div>
 
                             {/* Form breakdown. Pushups collapse to ONE card for the
@@ -813,7 +888,7 @@ const VideoPlayer: React.FC = () => {
                                     <div className="flex items-center justify-between mb-3">
                                       <span className="font-medium text-sm">
                                         {isSet
-                                          ? `Whole set · ${repTotal} rep${repTotal !== 1 ? 's' : ''}`
+                                          ? `Whole set · ${repsWord(repTotal)}`
                                           : `Rep ${rm.rep_number}`}
                                       </span>
                                       <span className={`text-sm font-bold ${gradeColor(rm.form_grade)}`}>
@@ -837,7 +912,7 @@ const VideoPlayer: React.FC = () => {
                                               : isTempo
                                                 ? Math.max(0, Math.min(100, (m.value / 3) * 100))  // 0:1=0%, 3:1=100%
                                                 : 0;
-                                          const hasClips = m.clip_url != null || (m.best_time_s != null && m.worst_time_s != null);
+                                          const hasClips = !videoDeleted && (m.clip_url != null || (m.best_time_s != null && m.worst_time_s != null));
                                           const isExpanded = expandedMetric === `${rm.rep_number}-${m.key}`;
                                           const metricId = `${rm.rep_number}-${m.key}`;
                                           const coaching = getMetricCoaching(report.lift_type, m.key, m.status, m.value);
@@ -933,7 +1008,9 @@ const VideoPlayer: React.FC = () => {
                                     <span className="text-blue-400 mt-0.5 shrink-0">&#9656;</span>
                                     <span className="text-muted-foreground">
                                       {usesSetSummary(report.lift_type)
-                                        ? collapseSetInsight(insight, report.rep_metrics.length)
+                                        ? (recounted
+                                            ? collapseSetInsight(insight, measuredReps).replace(/ of (\d+) reps\b/, ' of $1 reps measured')
+                                            : collapseSetInsight(insight, measuredReps))
                                         : insight}
                                     </span>
                                   </div>
@@ -943,7 +1020,7 @@ const VideoPlayer: React.FC = () => {
                             })()}
 
                             {/* Re-analyze button */}
-                            {isOwner && (
+                            {isOwner && !videoDeleted && !rerunLocked && (
                               <button
                                 onClick={handleAnalyzeForm}
                                 disabled={isAnalyzing}
@@ -968,7 +1045,7 @@ const VideoPlayer: React.FC = () => {
                       className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-2"
                     >
                       <span className={`transition-transform ${showRepDetails ? 'rotate-90' : ''}`}>&#9656;</span>
-                      Rep-by-Rep Details ({report.rep_metrics.length} rep{report.rep_metrics.length !== 1 ? 's' : ''})
+                      Rep-by-Rep Details ({repsWord(measuredReps)})
                     </button>
                     {showRepDetails && (
                       <div className="bg-card rounded-lg shadow-lg overflow-hidden">

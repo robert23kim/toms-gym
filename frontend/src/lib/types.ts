@@ -177,6 +177,78 @@ export interface LiftingReport {
   body_line_median_deg?: number;
   body_line_stdev_deg?: number;
   per_second?: PlankPerSecond[];
+  /** Written by an accepted recount; absent on the engine's own report. */
+  recount?: RecountProvenance | null;
+}
+
+export type RecountMetric = 'reps' | 'hold_s';
+export type RecountStatus = 'open' | 'accepted' | 'kept' | 'unverifiable' | 'reverted' | 'void';
+export type RecountReaderStatus = 'not_offered' | 'queued' | 'processing' | 'completed' | 'failed';
+
+/** `report.recount`: the provenance key an accepted recount writes into the report. */
+export interface RecountProvenance {
+  recount_id: string;
+  first_value: number;
+  final_value: number;
+  metric: RecountMetric;
+  /** "admin", or "second_engine" when the second engine decided (section 12). */
+  by: string;
+  own: boolean;
+  at: string;
+  /** Engine revision when `by` is "second_engine". */
+  revision?: string | null;
+}
+
+export interface RecountReader {
+  status: RecountReaderStatus;
+  value: number | null;
+  annotated_video_url: string | null;
+}
+
+/** The `recount` object on GET /lifting/result; claim, note and reader only when the server reveals them. */
+export interface Recount {
+  id: string;
+  attempt_id: string;
+  metric: RecountMetric;
+  status: RecountStatus;
+  lapsed: boolean;
+  machine_value: number;
+  final_value: number | null;
+  own: boolean;
+  /** Present when `own`: the claimant (the admin) by name, for "Tom's own recount". */
+  claimant_name?: string | null;
+  decide_by: string;
+  created_at: string;
+  decided_at: string | null;
+  /** Who decided: the admin by hand, or the second engine on its own (section 12). */
+  decided_by?: 'admin' | 'second_engine' | null;
+  claimed_value?: number | null;
+  note?: string | null;
+  reader?: RecountReader | null;
+  /** Section 13.3: why a request was closed with no decision (owner view of a void row, and admin rows). */
+  void_reason?: string | null;
+}
+
+/** A row of GET /recounts (admin). */
+export interface AdminRecount extends Recount {
+  athlete_name: string | null;
+  lift_type: string | null;
+  attempt_created_at: string | null;
+  competition_id: string | null;
+  result_path: string;
+  video_available: boolean;
+  week_finished: boolean;
+  quiet_gaps: [number, number][];
+  reviewer_value: number | null;
+  reopened_at?: string | null;
+  reverted_at?: string | null;
+  void_reason?: string | null;
+  /** Why the second engine was not offered the clip: "video_unavailable", "lift_not_measured", ... (admin only). */
+  reader_reason?: string | null;
+  /** Why the second engine's read failed or was refused (admin only). */
+  reader_error?: string | null;
+  /** Open rows after the admin's count: the clamped number an accept would apply. */
+  will_apply?: number | null;
 }
 
 export interface LiftingResult {
@@ -196,6 +268,16 @@ export interface LiftingResult {
   lift_type_source?: "user" | "auto" | null;
   lift_type_confidence?: number | null;
   needs_lift_type?: boolean | null;
+  /** True once the uploader's video was deleted after analysis; URLs are then null. */
+  video_deleted?: boolean;
+  delete_video_after_analysis?: boolean;
+  /** Live (non-void) recount; null when none or hidden from this viewer. */
+  recount?: Recount | null;
+  /** Owner view only: whether a recount may be asked now. */
+  recount_eligible?: boolean;
+  recount_engine?: boolean;
+  /** Owner view only: an ask now would be answered unverifiable at once (the lift is not one the reader is trusted on). */
+  recount_unverifiable?: boolean;
 }
 
 export type CompetitionStatus = 'upcoming' | 'ongoing' | 'completed';
@@ -474,6 +556,10 @@ export interface ChallengeLeaderboardHistoryPoint {
   /** held seconds (time) or weight_kg (weight). */
   score: number;
   date: string | null;
+  /** consistency only: upload instant, UTC ISO with seconds. */
+  at?: string | null;
+  /** consistency only: the attempt this entry banks. */
+  attempt_id?: string | null;
 }
 
 export interface ChallengeLeaderboardRow {
@@ -492,6 +578,7 @@ export interface ChallengeLeaderboardRow {
   attempt_id: string | null;
   clip_url: string | null;
   thumbnail_url: string | null;
+  video_deleted?: boolean;
   /** ISO date of the best attempt. */
   date: string | null;
   weight_class: string | null;
@@ -511,6 +598,8 @@ export interface ChallengeLeaderboardRow {
   weeks?: ConsistencyWeek[];
   /** consistency only: lifts uploaded before week 1 (display only). */
   warmup_lifts?: number;
+  /** True when the row's total includes an accepted recount. */
+  recounted?: boolean;
 }
 
 export interface ChallengeLeaderboardMomentum {

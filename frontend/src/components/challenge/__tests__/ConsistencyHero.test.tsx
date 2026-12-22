@@ -1,6 +1,6 @@
 import React from "react";
 import "@testing-library/jest-dom";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import ConsistencyHero, { finalDayLabel, startDayLabel } from "../ConsistencyHero";
 import type { ClubUpload } from "../clubBreakdown";
@@ -124,7 +124,7 @@ describe("ConsistencyHero", () => {
     const viewer = { ...base, this_week: { ...base.this_week!, index: 8, lifts: 260, met: true } };
     const block = { ...consistencyLeaderboard.consistency!, week_index: 8 };
     renderWith({ ...consistencyLeaderboard, consistency: block }, viewer);
-    expect(screen.getByTestId("consistency-caption")).toHaveTextContent(/^Quota met\.$/);
+    expect(screen.getByTestId("consistency-caption")).toHaveTextContent(/^Week 8’s yours\.$/);
   });
 
   it("fills the ring exactly once above quota, never past it", () => {
@@ -136,7 +136,7 @@ describe("ConsistencyHero", () => {
     renderWith(consistencyLeaderboard, viewer);
     const fractions = ["Situp", "Pushup"].map((t) => Number(screen.getByTestId(`consistency-ring-seg-${t}`).getAttribute("data-fraction")));
     expect(fractions[0] + fractions[1]).toBeCloseTo(1, 6);
-    expect(screen.getByTestId("consistency-caption")).toHaveTextContent("Quota met — the bar rises next week.");
+    expect(screen.getByTestId("consistency-caption")).toHaveTextContent("Week 3’s yours. Bar’s at 150 on Monday.");
   });
 
   it("notes warm-up lifts before the start", () => {
@@ -225,16 +225,16 @@ describe("ConsistencyHero", () => {
   });
 
   const uploads: ClubUpload[] = [
-    { id: "u2", liftType: "Plank", at: "2026-11-17T18:21:00+00:00", lifts: 8, seconds: 82.79, failed: false, href: "/v/u2" },
-    { id: "u3", liftType: "Pushup", at: "2026-11-17T18:22:00+00:00", lifts: null, seconds: null, failed: false, href: "/v/u3" },
-    { id: "u1", liftType: "Situp", at: "2026-11-16T12:38:00+00:00", lifts: 22, seconds: null, failed: false, href: "/v/u1" },
-    { id: "u0", liftType: "Situp", at: "2026-11-16T11:00:00+00:00", lifts: 0, seconds: null, failed: true, href: "/v/u0" },
+    { id: "u2", liftType: "Plank", at: "2026-11-17T18:21:00+00:00", lifts: 8, seconds: 82.79, status: "counted", action: null, href: "/v/u2" },
+    { id: "u3", liftType: "Pushup", at: "2026-11-17T18:22:00+00:00", lifts: null, seconds: null, status: "analysing", action: null, href: "/v/u3" },
+    { id: "u1", liftType: "Situp", at: "2026-11-16T12:38:00+00:00", lifts: 22, seconds: null, status: "counted", action: null, href: "/v/u1" },
+    { id: "u0", liftType: "Situp", at: "2026-11-16T11:00:00+00:00", lifts: null, seconds: null, status: "failed", action: null, href: "/v/u0" },
   ];
 
   it("keeps this week's uploads behind one tap and lists them by day, newest first", () => {
     renderHero(consistencyLeaderboard, "a1", uploads);
     const toggle = screen.getByTestId("consistency-uploads-toggle");
-    expect(toggle).toHaveTextContent("This week's uploads · 4");
+    expect(toggle).toHaveTextContent("This week’s uploads · 4");
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByTestId("consistency-uploads")).toBeNull();
     fireEvent.click(toggle);
@@ -253,6 +253,58 @@ describe("ConsistencyHero", () => {
     expect(screen.getByTestId("consistency-upload-u1")).toHaveTextContent("Situp7:38 am+22");
     expect(screen.getByTestId("consistency-upload-u0")).toHaveTextContent("Situp6:00 amfailed");
     expect(screen.getByTestId("consistency-upload-u2").closest("a")).toHaveAttribute("href", "/v/u2");
+  });
+
+  it("keeps a deleted video's row a link to its video page, as before, with no 'video deleted' text", () => {
+    const gone: ClubUpload = { ...uploads[0], id: "u9", href: "/v/u9", videoDeleted: true };
+    renderHero(consistencyLeaderboard, "a1", [gone]);
+    fireEvent.click(screen.getByTestId("consistency-uploads-toggle"));
+    const row = screen.getByTestId("consistency-upload-u9");
+    expect(row.closest("a")).toHaveAttribute("href", "/v/u9");
+    expect(row).not.toHaveAttribute("data-link", "false");
+    expect(row).not.toHaveTextContent("video deleted");
+    expect(row).toHaveTextContent("+8");
+  });
+
+  it("shows a refresh with loading and done states, and a retry beside a row that could not load", async () => {
+    let finish: () => void = () => undefined;
+    const onRefresh = jest.fn(() => new Promise<void>((r) => { finish = r; }));
+    const onAction = jest.fn(async () => undefined);
+    const rows: ClubUpload[] = [
+      { id: "e1", liftType: "Situp", at: "2026-11-17T18:22:00+00:00", lifts: null, seconds: null, status: "error", action: "retry", href: "/v/e1" },
+      { id: "s1", liftType: "Plank", at: "2026-11-17T12:00:00+00:00", lifts: null, seconds: null, status: "stuck", action: "reanalyse", href: "/v/s1" },
+    ];
+    render(
+      <MemoryRouter>
+        <ConsistencyHero
+          block={consistencyLeaderboard.consistency!}
+          liftTypes={consistencyLeaderboard.lift_types}
+          viewerRow={rowOf(consistencyLeaderboard, "a1")}
+          uploads={rows}
+          onRefreshUploads={onRefresh}
+          onUploadAction={onAction}
+        />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByTestId("consistency-uploads-toggle"));
+    expect(screen.getByTestId("consistency-upload-e1")).toHaveTextContent("couldn’t load");
+    expect(screen.getByTestId("consistency-upload-e1")).not.toHaveTextContent(/analysing/);
+    expect(screen.getByTestId("consistency-upload-s1")).toHaveTextContent("stuck");
+    const retry = screen.getByTestId("consistency-upload-action-e1");
+    expect(retry).toHaveTextContent("Retry");
+    expect(retry.closest("a")).toBeNull();
+    expect(screen.getByTestId("consistency-upload-action-s1")).toHaveTextContent("Re-analyse");
+    fireEvent.click(retry);
+    await waitFor(() => expect(onAction).toHaveBeenCalledWith("e1", "retry"));
+
+    const refresh = screen.getByTestId("consistency-uploads-refresh");
+    expect(refresh.className).toMatch(/min-h-\[44px\]/);
+    fireEvent.click(refresh);
+    expect(refresh).toHaveTextContent("Refreshing…");
+    expect(refresh).toBeDisabled();
+    await act(async () => finish());
+    expect(refresh).toHaveTextContent("Updated");
+    expect(onRefresh).toHaveBeenCalledTimes(1);
   });
 
   it("offers no uploads toggle when there is nothing this week", () => {

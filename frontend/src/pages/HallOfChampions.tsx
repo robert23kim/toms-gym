@@ -45,7 +45,7 @@ const HallOfChampions: React.FC = () => {
         )}
 
         {failed && (
-          <p className="text-sm text-muted-foreground">Couldn't load the hall right now. Try again in a moment.</p>
+          <p className="text-sm text-muted-foreground">Couldn’t load the hall right now. Try again in a moment.</p>
         )}
         {champions && !champions.length && (
           <div className="rounded-2xl border border-dashed border-border px-6 py-12">

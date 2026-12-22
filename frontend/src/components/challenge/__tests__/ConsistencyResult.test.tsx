@@ -159,3 +159,29 @@ describe("ConsistencyResult while the lift type is still Automatic", () => {
     expect(block).not.toHaveTextContent(/\+\d+ lifts? banked/);
   });
 });
+
+describe("ConsistencyResult sitting line", () => {
+  it("shows the sitting under the week line with the numbers in the foreground colour", () => {
+    render(
+      <MemoryRouter>
+        <ConsistencyResult
+          board={consistencyLeaderboard}
+          userId="a1"
+          report={situp}
+          sitting={{ lead: "This sitting: ", strong: "2 sets, 55.5 lifts.", tail: "" }}
+        />
+      </MemoryRouter>,
+    );
+    const line = screen.getByTestId("sitting-total");
+    expect(line).toHaveTextContent(/^This sitting: 2 sets, 55\.5 lifts\.$/);
+    expect(screen.getByText("2 sets, 55.5 lifts.")).toHaveClass("font-semibold", "text-foreground");
+    const result = screen.getByTestId("consistency-result");
+    const paragraphs = Array.from(result.querySelectorAll("p"));
+    expect(paragraphs.indexOf(line as HTMLParagraphElement)).toBe(2);
+  });
+
+  it("shows no sitting line without the prop", () => {
+    renderResult();
+    expect(screen.queryByTestId("sitting-total")).toBeNull();
+  });
+});

@@ -71,7 +71,7 @@ const FileTicket: React.FC = () => {
 
   const typeOptions: { value: TicketType; label: string; icon: React.ReactNode; hint: string }[] = [
     { value: "bug", label: "Report a bug", icon: <Bug className="w-5 h-5" />, hint: "Something is broken or not working right." },
-    { value: "feature", label: "Request a feature", icon: <Lightbulb className="w-5 h-5" />, hint: "An idea to make Tom's Gym better." },
+    { value: "feature", label: "Request a feature", icon: <Lightbulb className="w-5 h-5" />, hint: "An idea to make Tom’s Gym better." },
   ];
 
   return (
@@ -153,7 +153,7 @@ const FileTicket: React.FC = () => {
                         required
                         placeholder={
                           type === "bug"
-                            ? "e.g. Video won't upload on my phone"
+                            ? "e.g. Video won’t upload on my phone"
                             : "e.g. Add a dark mode toggle"
                         }
                         className="w-full px-3 py-2 bg-background border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"

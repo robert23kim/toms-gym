@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Play } from "lucide-react";
+import { Play, VideoOff } from "lucide-react";
 import type { ChallengeLeaderboardRow, ChallengeMetric } from "../../lib/types";
 import { getGolfAvatar } from "../../lib/api";
 import { formatScoreValue, scoreUnit } from "./metric";
@@ -61,7 +61,7 @@ const LeaderboardRow: React.FC<LeaderboardRowProps> = ({
 
   const thumb = (
     <div className="relative h-11 w-11 flex-none overflow-hidden rounded-lg bg-gradient-to-br from-[#2a3340] to-[#171b22] lg:h-[30px] lg:w-[30px]">
-      {row.clip_url ? (
+      {row.clip_url && !row.video_deleted ? (
         <video
           src={row.clip_url}
           muted
@@ -74,7 +74,11 @@ const LeaderboardRow: React.FC<LeaderboardRowProps> = ({
         />
       ) : null}
       <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-        <Play className="ml-px h-3.5 w-3.5 text-white/90 lg:h-3 lg:w-3" fill="currentColor" />
+        {row.video_deleted ? (
+          <VideoOff data-testid="video-deleted" className="h-3.5 w-3.5 text-white/70 lg:h-3 lg:w-3" aria-hidden="true" />
+        ) : (
+          <Play className="ml-px h-3.5 w-3.5 text-white/90 lg:h-3 lg:w-3" fill="currentColor" />
+        )}
       </div>
     </div>
   );
@@ -82,7 +86,7 @@ const LeaderboardRow: React.FC<LeaderboardRowProps> = ({
   const clip = clipHref ? (
     <Link
       to={clipHref}
-      aria-label={`Watch ${row.name || "athlete"}'s clip`}
+      aria-label={row.video_deleted ? `View ${row.name || "athlete"}’s result (video deleted)` : `Watch ${row.name || "athlete"}’s clip`}
       className="lg:col-start-4 lg:row-start-1 lg:justify-self-end"
     >
       {thumb}
@@ -140,7 +144,7 @@ const LeaderboardRow: React.FC<LeaderboardRowProps> = ({
               onToggleAttempts!();
             }}
             aria-expanded={expanded}
-            className="ml-2 shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+            className={`ml-2 shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-white/60 hover:text-white hover:bg-white/10 transition-colors${consistency ? " relative before:absolute before:inset-x-0 before:-inset-y-3 before:content-['']" : ""}`}
           >
             {consistency ? "Weeks" : `${attemptCount} attempts`} {expanded ? "▴" : "▾"}
           </button>
@@ -155,6 +159,11 @@ const LeaderboardRow: React.FC<LeaderboardRowProps> = ({
             <span className="ml-0.5 text-[60%] font-semibold text-white/50">
               {scoreUnit(metric)}
             </span>
+            {row.recounted && (
+              <span data-testid="recount-row-tag" className="ml-1 align-middle text-[10px] font-semibold text-white/50">
+                recounted
+              </span>
+            )}
             {row.clean_reps != null && row.reps_total != null && (
               <span className="block text-[10px] font-normal text-white/40">
                 {row.clean_reps} clean of {row.reps_total}

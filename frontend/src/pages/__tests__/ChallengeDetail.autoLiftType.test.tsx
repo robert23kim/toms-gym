@@ -83,7 +83,7 @@ describe("Automatic lift type on the board's upload form", () => {
     expect(first.textContent).toBe("Automatic");
     expect(Array.from(select.options).map((o) => o.textContent)).toEqual(["Automatic", "Squat", "Plank", "Pushup", "Situp"]);
     expect(form.querySelector('input[type="number"]')).toBeNull();
-    expect(screen.getByText("We'll work out the lift from your video. You can change it after.")).toBeInTheDocument();
+    expect(screen.getByText("We’ll work out the lift from your video. You can change it after.")).toBeInTheDocument();
   });
 
   it("uploads with lift_type Auto and weight 0 after only picking a video", async () => {
@@ -92,7 +92,7 @@ describe("Automatic lift type on the board's upload form", () => {
     const { form, select } = await liftSelect();
     await waitFor(() => expect(select.value).toBe("Auto"));
     expect((form.querySelector('input[type="email"]') as HTMLInputElement).value).toBe("sam@example.com");
-    fireEvent.change(form.querySelector('input[type="file"]')!, {
+    fireEvent.change(form.querySelector('#challenge-video-upload')!, {
       target: { files: [new File(["x"], "s.mp4", { type: "video/mp4" })] },
     });
     fireEvent.submit(form);
@@ -107,13 +107,13 @@ describe("Automatic lift type on the board's upload form", () => {
     await waitFor(() => expect(select.value).toBe("Auto"));
     fireEvent.change(select, { target: { value: "Pushup" } });
     expect(screen.queryByText(/work out the lift/)).toBeNull();
-    fireEvent.change(form.querySelector('input[type="file"]')!, {
+    fireEvent.change(form.querySelector('#challenge-video-upload')!, {
       target: { files: [new File(["x"], "s.mp4", { type: "video/mp4" })] },
     });
     fireEvent.submit(form);
     await waitFor(() => expect(uploadVideo).toHaveBeenCalled());
     expect((uploadVideo as jest.Mock).mock.calls[0][1]).toMatchObject({ lift_type: "Pushup", weight: "0" });
-    fireEvent.click(screen.getAllByText("Log this week's lifts")[0]);
+    fireEvent.click(screen.getAllByText("Record a set")[0]);
     const again = await liftSelect();
     expect(again.select.value).toBe("Auto");
   });
@@ -156,7 +156,7 @@ describe("Automatic on a bodyweight board outside the club", () => {
     await waitFor(() => expect(select.value).toBe("Auto"));
     fireEvent.change(select, { target: { value: "Pushup" } });
     fireEvent.change(select, { target: { value: "Auto" } });
-    fireEvent.change(form.querySelector('input[type="file"]')!, {
+    fireEvent.change(form.querySelector('#challenge-video-upload')!, {
       target: { files: [new File(["x"], "s.mp4", { type: "video/mp4" })] },
     });
     fireEvent.submit(form);

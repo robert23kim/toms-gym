@@ -466,3 +466,16 @@ def test_reps_board_best_by_lift_is_keyed_by_the_best_attempts_lift():
     assert rows[0]["score"] == 34
     assert rows[0]["best_by_lift"] == {"Situp": 34}
     assert rows[0]["attempt_count"] == 2
+
+
+def test_recount_below_the_clean_count_scores_the_recount():
+    from toms_gym.services.challenge_leaderboard import attempt_rep_score
+    scores = [90] * 30
+    assert attempt_rep_score({"lift_type": "Situp", "reps": 28, "rep_form_scores": scores}) == 28
+
+
+def test_recount_above_the_count_adds_half_credit():
+    from toms_gym.services.challenge_leaderboard import attempt_rep_score
+    scores = [90] * 22 + [40] * 4
+    assert attempt_rep_score({"lift_type": "Situp", "reps": 26, "rep_form_scores": scores}) == 24
+    assert attempt_rep_score({"lift_type": "Situp", "reps": 33, "rep_form_scores": scores}) == 27.5

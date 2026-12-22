@@ -48,3 +48,24 @@ describe("Navbar verticals", () => {
     expect(hrefs).toContain("/golf");
   });
 });
+
+describe("Navbar wordmark", () => {
+  beforeEach(() => (localStorage.getItem as jest.Mock).mockReturnValue(null));
+  afterEach(() => (localStorage.getItem as jest.Mock).mockReset());
+
+  it("links home with the one wordmark at 26 px, and no dumbbell beside it", () => {
+    render(
+      <MemoryRouter>
+        <Navbar />
+      </MemoryRouter>,
+    );
+    const marks = screen.getAllByTestId("brand-wordmark");
+    expect(marks).toHaveLength(1);
+    expect(marks[0].textContent).toBe("Tom’s Gym");
+    expect(marks[0]).toHaveClass("text-[26px]");
+    const home = marks[0].closest("a");
+    expect(home).toHaveAttribute("href", "/");
+    expect(home?.querySelector("svg")).toBeNull();
+    expect(screen.queryByText("Tom’s Gym")).toBeNull();
+  });
+});

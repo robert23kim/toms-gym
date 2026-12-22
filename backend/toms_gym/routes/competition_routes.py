@@ -10,6 +10,7 @@ import logging
 import json
 import uuid
 from toms_gym.config import Config
+from toms_gym.services.video_retention import mask_deleted_video
 import time
 import string
 import traceback  # Add this import for detailed stack traces
@@ -397,7 +398,13 @@ def _mode_and_rules(metadata):
 
 def _leaderboard_payload(session, competition_id, now=None):
     """Build the leaderboard response dict, or None when the competition is
-    missing.
+    missing (see _leaderboard_payload_and_name)."""
+    built = _leaderboard_payload_and_name(session, competition_id, now=now)
+    return None if built is None else built[0]
+
+
+def _leaderboard_payload_and_name(session, competition_id, now=None):
+    """(payload, competition name), or None when the competition is missing.
 
     Ranks a single challenge by exactly one metric: plank-only challenges by
     longest hold (`time`), everything else by best-lift total (`weight`).
@@ -408,7 +415,7 @@ def _leaderboard_payload(session, competition_id, now=None):
     from toms_gym.services.challenge_leaderboard import REPS_LIFT_TYPES, rank_challenge
 
     comp = session.execute(
-        sqlalchemy.text('SELECT id, description FROM "Competition" WHERE id = :id'),
+        sqlalchemy.text('SELECT id, name, description FROM "Competition" WHERE id = :id'),
         {"id": competition_id}
     ).fetchone()
     if comp is None:
@@ -432,12 +439,15 @@ def _leaderboard_payload(session, competition_id, now=None):
         sqlalchemy.text("""
             SELECT u.id AS user_id, u.name, uc.weight_class, uc.gender,
                    a.id AS attempt_id, a.lift_type, a.weight_kg, a.status,
-                   a.created_at, a.video_url,
+                   a.created_at, a.video_url, a.video_deleted_at,
                    lr.annotated_video_url,
+                   lr.processing_status AS analysis_status,
+                   lr.updated_at AS analysis_updated_at,
                    lr.report->>'total_in_plank_s'  AS held_s,
                    lr.report->>'overall_form_score' AS form_score,
                    lr.report->>'body_line_stdev_deg' AS steadiness,
                    lr.report->>'total_reps'        AS reps,
+                   lr.report->'recount'            AS recount,
                    CASE WHEN jsonb_typeof(lr.report->'rep_metrics') = 'array'
                         THEN (SELECT jsonb_agg(rm->'form_score')
                               FROM jsonb_array_elements(lr.report->'rep_metrics') rm)
@@ -489,7 +499,7 @@ def _leaderboard_payload(session, competition_id, now=None):
         if row['attempt_id'] is not None:
             if row['lift_type'] != "Auto":
                 completed_lift_types.add(row['lift_type'])
-            participants[uid]["attempts"].append({
+            participants[uid]["attempts"].append(mask_deleted_video({
                 "attempt_id": str(row['attempt_id']),
                 "lift_type": row['lift_type'],
                 "weight_kg": _to_float(row['weight_kg']),
@@ -502,7 +512,11 @@ def _leaderboard_payload(session, competition_id, now=None):
                 "steadiness": _to_float(row['steadiness']),
                 "reps": _to_int(row['reps']),
                 "rep_form_scores": row['rep_form_scores'],
-            })
+                "video_deleted_at": row['video_deleted_at'],
+                "analysis_status": row['analysis_status'],
+                "analysis_updated_at": row['analysis_updated_at'],
+                "recount": row.get('recount'),
+            }))
 
     # Metric selection: declared plank-only -> time; declared rep-lifts-only
     # (pushup/situp) -> reps; other declared -> weight; no metadata -> infer
@@ -537,6 +551,16 @@ def _leaderboard_payload(session, competition_id, now=None):
             [participants[uid] for uid in order], metric=metric
         )
 
+    recounted = {a["attempt_id"] for uid in order for a in participants[uid]["attempts"] if a.get("recount")}
+    for row in ranked:
+        if metric == "consistency":
+            mine = participants.get(str(row.get("user_id")), {}).get("attempts", [])
+            hit = any(a["attempt_id"] in recounted for a in mine)
+        else:
+            hit = row.get("attempt_id") in recounted
+        if hit:
+            row["recounted"] = True
+
     uploaded_today = session.execute(
         sqlalchemy.text("""
             SELECT COUNT(*) AS c
@@ -560,7 +584,7 @@ def _leaderboard_payload(session, competition_id, now=None):
     }
     if consistency is not None:
         payload["consistency"] = consistency
-    return payload
+    return payload, comp._mapping.get('name')
 
 
 def _parse_as_of(raw):
@@ -609,6 +633,80 @@ def get_competition_leaderboard(competition_id):
         if session:
             session.rollback()
         return {"error": f"Server error: {type(e).__name__} - {str(e)}"}, 500
+    finally:
+        if session:
+            session.close()
+
+
+_week_sheet_cache = {}
+_WEEK_SHEET_TTL_S = 300
+_WEEK_DIGITS = frozenset("0123456789")
+
+
+def _png_response(png, cache_control):
+    resp = Response(png, mimetype='image/png')
+    resp.headers['Cache-Control'] = cache_control
+    return resp
+
+
+@competition_bp.route('/competitions/<string:competition_id>/week-sheet.png')
+def get_week_sheet_png(competition_id):
+    """The 100 Club's sheet for one closed week as a 1200x630 PNG.
+
+    ``?week=<n>`` must be a closed week. ``?as_of=`` is the leaderboard's
+    admin-only preview. A sheet with a set still being counted is never cached.
+    """
+    now = None
+    if 'as_of' in request.args:
+        from toms_gym.routes.ticket_routes import _require_admin
+        denied = _require_admin()
+        if denied:
+            return denied
+        now = _parse_as_of(request.args.get('as_of'))
+        if now is None:
+            return {"error": "as_of must be an ISO 8601 datetime"}, 400
+    raw = request.args.get('week') or ''
+    if not raw or not set(raw) <= _WEEK_DIGITS or len(raw) > 3:
+        return {"error": "week must be the number of a closed week"}, 400
+    week = int(raw)
+    try:
+        competition_id = str(uuid.UUID(competition_id))
+    except ValueError:
+        return {"error": "Not a consistency club"}, 404
+
+    key = (competition_id, week)
+    if now is None:
+        hit = _week_sheet_cache.get(key)
+        if hit and time.monotonic() - hit[0] < _WEEK_SHEET_TTL_S:
+            return _png_response(hit[1], f'public, max-age={_WEEK_SHEET_TTL_S}')
+
+    from toms_gym.integrations.og_card import render_sheet_png
+    from toms_gym.services.week_sheet import build_week_sheet
+
+    session = None
+    try:
+        session = get_db_connection()
+        built = _leaderboard_payload_and_name(session, competition_id, now=now)
+        if built is None or "consistency" not in built[0]:
+            return {"error": "Not a consistency club"}, 404
+        payload, name = built
+        sheet = build_week_sheet(payload["rows"], payload["consistency"], week)
+        if sheet is None:
+            return {"error": "week must be the number of a closed week"}, 400
+        png = render_sheet_png(sheet, name or "")
+        if now is not None or sheet["pending"] > 0:
+            return _png_response(png, 'no-store')
+        stamp = time.monotonic()
+        for old in [k for k, v in _week_sheet_cache.items() if stamp - v[0] >= _WEEK_SHEET_TTL_S]:
+            del _week_sheet_cache[old]
+        _week_sheet_cache[key] = (stamp, png)
+        return _png_response(png, f'public, max-age={_WEEK_SHEET_TTL_S}')
+    except Exception as e:
+        logger.error(f"Error rendering week sheet: {str(e)}")
+        logger.error(traceback.format_exc())
+        if session:
+            session.rollback()
+        return {"error": f"Server error: {type(e).__name__}"}, 500
     finally:
         if session:
             session.close()
@@ -688,7 +786,7 @@ def get_competition_lifts(competition_id):
             sqlalchemy.text("""
                 SELECT a.id, uc.user_id as participant_id, uc.competition_id,
                        a.lift_type, a.weight_kg as weight, a.status,
-                       a.video_url, a.created_at
+                       a.video_url, a.video_deleted_at, a.created_at
                 FROM "Attempt" a
                 JOIN "UserCompetition" uc ON a.user_competition_id = uc.id
                 JOIN "User" u ON uc.user_id = u.id
@@ -708,7 +806,7 @@ def get_competition_lifts(competition_id):
                     row_dict[column] = value.isoformat()
                 else:
                     row_dict[column] = value
-            results.append(row_dict)
+            results.append(mask_deleted_video(row_dict))
             
         logger.info(f"Successfully fetched {len(results)} lifts for competition {competition_id}")
         return {"lifts": results}
@@ -787,7 +885,7 @@ def create_competition():
         logger.error(f"Error creating competition: {str(e)}")
         if session:
             session.rollback()
-        return {"error": str(e)}, 500
+        return {"error": "server_error"}, 500
     finally:
         if session:
             session.close()
@@ -1027,6 +1125,8 @@ def get_attempt_details(competition_id, participant_id, attempt_id):
                            a.weight_kg as weight, 
                            a.status,
                            a.video_url,
+                           a.video_deleted_at,
+                           a.delete_video_after_analysis,
                            a.lift_type_source,
                            a.lift_type_confidence,
                            lr.processing_status AS analysis_status
@@ -1060,6 +1160,8 @@ def get_attempt_details(competition_id, participant_id, attempt_id):
             from toms_gym.services.lift_type_auto import needs_lift_type
             result['needs_lift_type'] = needs_lift_type(
                 result.get('lift_type'), result.pop('analysis_status', None))
+            mask_deleted_video(result)
+            result['delete_video_after_analysis'] = bool(result.get('delete_video_after_analysis'))
 
             # Process video URL if available
             if result.get('video_url'):

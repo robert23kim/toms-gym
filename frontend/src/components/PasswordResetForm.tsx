@@ -122,7 +122,7 @@ export const PasswordResetForm: React.FC<PasswordResetFormProps> = ({ onSuccess,
             <div className="max-w-md mx-auto p-6 bg-white rounded-lg shadow-md text-center">
                 <h2 className="text-2xl font-bold mb-4">Reset Email Sent</h2>
                 <p className="text-gray-600 mb-4">
-                    We've sent a password reset link to your email address. Please check your inbox and follow the instructions.
+                    We’ve sent a password reset link to your email address. Please check your inbox and follow the instructions.
                 </p>
                 <button
                     onClick={() => navigate('/login')}

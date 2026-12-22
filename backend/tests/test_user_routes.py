@@ -42,7 +42,7 @@ def test_get_user_profile(client, db_session, test_auth_user_data):
     assert data is not None
     assert "user" in data
     assert data["user"]["id"] == user_id
-    assert data["user"]["email"] == test_auth_user_data["email"]
+    assert "email" not in data["user"]
 
 def test_get_nonexistent_user_profile(client):
     """Test retrieving a profile for a non-existent user"""

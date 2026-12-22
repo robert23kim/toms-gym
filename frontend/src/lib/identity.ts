@@ -1,5 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { Preferences } from "@capacitor/preferences";
+import { DELETE_AFTER_ANALYSIS_KEY } from "./videoRetention";
 
 const USER_ID_KEY = "userId";
 const EMAIL_KEY = "userEmail";
@@ -31,7 +32,7 @@ const drop = (key: string) => {
   }
 };
 
-const isNative = (): boolean => {
+export const isNative = (): boolean => {
   try {
     return Capacitor.isNativePlatform();
   } catch {
@@ -70,6 +71,7 @@ export const remember = ({ userId, email }: Identity): void => {
 export const forget = async (): Promise<void> => {
   drop(USER_ID_KEY);
   drop(EMAIL_KEY);
+  drop(DELETE_AFTER_ANALYSIS_KEY);
   if (!isNative()) return;
   await Promise.all([
     Preferences.remove({ key: USER_ID_KEY }).catch(() => {}),

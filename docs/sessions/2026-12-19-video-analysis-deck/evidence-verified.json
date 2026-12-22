@@ -1,0 +1,212 @@
+{
+ "area": "evidence",
+ "status": "DONE",
+ "verdicts": [
+  {
+   "id": "EVIDENCE-1",
+   "verdict": "corrected",
+   "statement_final": "The right answer for 43 of the 47 test videos came from two separate AI counters, not people, each counting reps or timing the hold from the video frames without seeing what the engine said.",
+   "number_final": "43 of 47 sets counted by two blind counters; 4 by a single count that was not blind",
+   "what_i_opened": "docs/sessions/2026-12-12-scorer-eval/scorecard-before.md line 5; docs/sessions/2026-12-13-scorer-last5/refute.md lines 71-73; docs/sessions/2026-12-13-squat-accuracy/holdout.md line 21; .claude/workflows/scorer-fix-targets.js lines 8 and 68-69 (the counter is a workflow agent: 'You are a BLIND counter ... your eyes (Read tool on JPGs the helper renders)'); docs/sessions/2026-12-12-scorer-eval/truth-a-h1.md lines 1-14; docs/sessions/2026-12-12-scorer-eval/prove-r2.md line 26 and refute.md lines 13 and 22; personScorecard.rows in docs/sessions/2026-12-13-scorer-last5/workflow-result.json (16 rows, all 'two-count').",
+   "could_have_failed": "The workflow script could have shown a person in the counting step; it shows an agent prompt. The four older comparison rows could have carried a two-counter source; the first December round's notes show single counts made by a fix stage and a checking stage.",
+   "note": "Changed 'two people' to AI counters and 'each video' to 43 of 47. Six of the 43 are a judge's settlement of two blind counters from an earlier session. The other 4 (3 situp sets, 1 pushup set) are single counts by stages that knew the engine's numbers, and the largest situp miss (11 reps) rests on one of them. The independent checker recounted 3 sets to the same totals but left no time-stamped proof that it counted before reading the totals. Wherever the pack says 'hand-counted' the slide should say 'frame-counted'."
+  },
+  {
+   "id": "EVIDENCE-2",
+   "verdict": "corrected",
+   "statement_final": "A rep count was judged right if it was within one rep of the frame count and the exercise was named correctly, and a plank was judged on its 10-second leaderboard step, with the seconds also compared against a tolerance of about half a second.",
+   "number_final": null,
+   "what_i_opened": "docs/sessions/2026-12-12-scorer-eval/scorecard-before.md lines 7-10; the 'tol' field of the 45 rows under rounds[0].prove.rows in docs/sessions/2026-12-13-scorer-last5/workflow-result.json (from line 682), read with python3.",
+   "could_have_failed": "The tol field could have differed from one rep or from about half a second; it is 1 on every rep row and 0.4 to 0.8 s on the 10 plank rows.",
+   "note": "Wording only: 'hand count' became 'frame count' and the exercise rule was added (scorecard-before.md line 8). In the first scorecard plank seconds were reported but not judged; the December 13 tables do compare them. The pack marks this claim kind 'how', which is not one of the three kinds asked for."
+  },
+  {
+   "id": "EVIDENCE-3",
+   "verdict": "corrected",
+   "statement_final": "Every candidate engine was run on the production service with production settings and no member traffic, and a laptop re-run from saved production body poses matched the production run those poses came from exactly, so fixes could be sized offline.",
+   "number_final": "laptop re-run matched its own production run on 24 of 24 clips; as a forecast of a fresh production run it was right on 22 of 24 (2 off by one rep)",
+   "what_i_opened": "docs/sessions/2026-12-13-scorer-last5/prove-r1.md lines 3, 13-16, 30, 36-47, 102-106; docs/sessions/2026-12-13-scorer-last5/refute.md lines 5, 13, 15-18, 30-47, 51-57; docs/plans/2026-12-13-squat-accuracy-handoff.md line 102; docs/sessions/2026-12-13-squat-accuracy/workflow-result.json line 96 (21 of 21 new captures match).",
+   "could_have_failed": "The settings re-read could have listed a difference besides the image; it lists none. The checker's own re-run could have differed from the saved run; it reports identical rep times on all three clips it tried, and its deliberately broken copy moved one set from 39 to 28.",
+   "note": "'Reproduced those runs exactly' holds only for the machine the poses were saved on: the 2 forecast misses were one rep each because a fresh run landed on a different machine. The independent checker re-ran the laptop re-run, broke each of the 7 changes to see its test fail, and rescored all 45 rows, but sent nothing to production itself, so the live build has one production sample per clip apart from 8 reruns. Engine build: 96827a9, the live build."
+  },
+  {
+   "id": "EVIDENCE-4",
+   "verdict": "corrected",
+   "statement_final": "Pushups: the live build is within one rep on 12 of 13 frame-counted sets from at least three members.",
+   "number_final": "12 of 13 sets within 1 rep (n=13, at least 3 members, live build, measured 2026-12-13); 6 of 7 on sets the fixes had not seen",
+   "what_i_opened": "Recomputed with python3 from rounds[0].prove.rows in docs/sessions/2026-12-13-scorer-last5/workflow-result.json (rows start at line 682): 13 rows whose true exercise is pushup, |fix - truth| <= tol on 12. docs/sessions/2026-12-13-scorer-last5/prove-r1.md lines 54, 59-76, 85-89.",
+   "could_have_failed": "My recount could have given another total; it gives 12 of 13, with the one miss at 26 for a true 20. Counting the set stored under the wrong exercise as a situp would give 11 of 12.",
+   "note": "Number holds. Dropped 'most accurate lift': planks are right on 9 of 10 by leaderboard step, which is level with 12 of 13 at these sample sizes. 'Hand-counted' became 'frame-counted'; one of the 13 right answers is a single count by a checking stage. Seven of the 13 are right rep by rep, not only on the total. Five of the 13 come from a member whose sample was picked toward suspicious stored numbers."
+  },
+  {
+   "id": "EVIDENCE-5",
+   "verdict": "corrected",
+   "statement_final": "Situps are within one rep on 7 of 12 frame-counted sets from at least two members, and the misses go both ways: two sets miss 7 and 11 reps, three count 2 too many.",
+   "number_final": "7 of 12 sets within 1 rep (n=12, at least 2 members, live build, measured 2026-12-13); 2 of 4 on sets the fixes had not seen",
+   "what_i_opened": "Recomputed with python3 from the same 45 rows (12 situp rows with a right answer; 3 more have none). docs/sessions/2026-12-13-scorer-last5/prove-r1.md lines 52, 56-57, 60, 63, 71, 74-80, 95-97; refute.md line 62.",
+   "could_have_failed": "My recount could have given another split; it gives 7 inside, 2 under (by 7 and 11) and 3 over (by 2 each).",
+   "note": "'Right' became 'within one rep': matched rep by rep, none of the 12 situp sets is exactly right, and each of the 7 has at least one extra count. One of the 7 is marginal (38 for a true 39; the checker's noise test read 37 in 1 to 3 of 12 tries). Three of the 12 right answers are single counts that were not blind, including the 11-rep miss. One set reads 2 over while hiding 13 extra and 11 missed counts by the rep-by-rep match."
+  },
+  {
+   "id": "EVIDENCE-6",
+   "verdict": "corrected",
+   "statement_final": "Squats have the lowest share of the four lifts: the live build is within one rep on 5 of 12 frame-counted sets, ten of them from one member.",
+   "number_final": "5 of 12 sets within 1 rep (n=12, 2 members, live build, measured 2026-12-13); 3 of 10 on sets the fixes had not seen",
+   "what_i_opened": "Recomputed with python3: 7 squat rows in docs/sessions/2026-12-13-scorer-last5/workflow-result.json (3 inside) plus holdout.rows in docs/sessions/2026-12-13-squat-accuracy/workflow-result.json lines 1138-1240 (liveOk true on 2 of 5, lines 1213 and 1233). docs/sessions/2026-12-13-squat-accuracy/holdout.md lines 3, 12-17, 53-59; docs/plans/2026-12-13-squat-accuracy-handoff.md lines 13-25.",
+   "could_have_failed": "The five later sets could have been scored on another build; the session note names the live build and the saved request files are labelled for it. My recount could have differed from 5 of 12; it does not.",
+   "note": "Number holds. Two of the 5 right sets are the two sets the December 13 fix was built on, and only 2 of the 12 are right rep by rep. All ten stored squat videos of the one member are in, so within his videos nothing was picked; the weakness of the claim is that it is one member plus two sets from a second. One production sample per set."
+  },
+  {
+   "id": "EVIDENCE-7",
+   "verdict": "confirmed",
+   "statement_final": "Planks land on the right 10-second leaderboard step 9 times in 10, but the exact seconds are within tolerance only 3 times in 10, usually about one second short.",
+   "number_final": "9 of 10 on the right step, 3 of 10 within the seconds tolerance (n=10, 3 members, live build, measured 2026-12-13)",
+   "what_i_opened": "Recomputed with python3 from the 10 plank rows of docs/sessions/2026-12-13-scorer-last5/workflow-result.json: step right on 9, seconds inside tolerance on 3; differences in seconds 22.69, -1.28, -0.23, -0.96, -1.62, -1.08, -1.27, -0.27, -0.10, 2.61. prove-r1.md lines 55, 58, 61, 64, 67, 69, 72, 98-100, 135. Still-open check: grep -rn -i kneel over docs/reference, docs/plans and CLAUDE.md (no hit); docs/sessions/2026-12-13-scorer-eval-memory-guard-engine-fixes-shipped.md line 50 still lists it as an open decision.",
+   "could_have_failed": "The recount could have given other totals. For the open decision: the same grep for 'plank' returns files in docs/reference, so a recorded kneeling rule there would have shown.",
+   "note": "Five of the 7 seconds misses are 1.0 to 1.6 s short; one is 2.6 s long and one is the plank done partly on the knees (39 s read, 16 s on the toes). The live build now reports the kneeling seconds separately but still credits them. All 5 planks the fixes had not seen are on the right step. I could not check whether the owner decided the kneeling question outside the repository."
+  },
+  {
+   "id": "EVIDENCE-8",
+   "verdict": "corrected",
+   "statement_final": "The December rounds fixed most pushup errors: on the same 13 sets, the results stored before the rounds were within one rep 4 times, and the live build is 12 times.",
+   "number_final": "pushup 4 of 13 as stored, 12 of 13 on the live build (n=13); situp 4 to 7 of 12; squat 3 to 5 of 12; plank step 8 to 9 of 10",
+   "what_i_opened": "Recomputed with python3 from the 'stored' and 'fix' fields of the same rows plus the five later squat rows (stored within one rep and under the right exercise: pushup 4, situp 4, squat 3, plank step 8). docs/sessions/2026-12-13-scorer-last5/prove-r1.md lines 6, 62, 68; docs/sessions/2026-12-12-scorer-eval/scorecard-before.md lines 26, 30, 39.",
+   "could_have_failed": "The stored-result recount could have differed from 4 of 13; it matches only if the set stored under the wrong exercise counts as a miss, which is the stated rule.",
+   "note": "'As first stored' was wrong for one of the 4: that set had already been re-analysed after a rotation repair and first read 10 for a true 29 (scorecard-before.md line 39). In the detail, 'sets that read near zero' overstates it: two side-on sets were read from the wrong angle and counted 5 of 19 and 9 of 21. Most of the pushup gain came from the first December round (previous build); the live build added the set that had been filed under the wrong exercise. Stored results come from whichever older build ran at upload time."
+  },
+  {
+   "id": "EVIDENCE-9",
+   "verdict": "corrected",
+   "statement_final": "On two squat sets from one member the knee-angle reading counts most deep squats twice, so a set of 35 reads 60 and a set of 30 reads 50 on the live build.",
+   "number_final": "60 for 35 and 50 for 30 on the live build (n=2 sets, one member, measured 2026-12-13); the unshipped fix reads 36 and 31",
+   "what_i_opened": "docs/plans/2026-12-13-squat-accuracy-handoff.md lines 3, 15-18, 29-37, 52; docs/sessions/2026-12-13-squat-accuracy/diag-double.md lines 3-12; rounds[1].prove.rows, holdout.rows and refute.fittedConstants (5 entries) in docs/sessions/2026-12-13-squat-accuracy/workflow-result.json (blockers at line 1251); git -C /Users/toka/code/bowling-app/scorer-eval-engine show 96827a9:src/lifting/config.py (line 132: \"side_view_only\": True); git branch -a --contains 6c35eab; git merge-base --is-ancestor 6c35eab 96827a9.",
+   "could_have_failed": "The branch listing for the fix shows one local branch only; the same command for the live build's commit lists a remote branch, so a pushed fix would have shown. The ancestor check exits 1 for the fix and 0 for an older commit, so the fix is not inside the live build. The ground truth puts no traffic on the fix.",
+   "note": "Still open today. Changed 'each deep squat about twice' to 'most' (25 and 20 extra counts on 35 and 30 reps). The detail should drop the hint that the other reading was right: the cause is now known (at the bottom of a deep squat the pose puts the hip on the knee), and the other reading was right on these two sets by accident and read 2, 1, 1, 18 and 26 for 40, 10, 20, 12 and 9 on the other five. The unshipped fix (engine commit 6c35eab, local branch only) made a later set worse on the total (27 to 33 for a true 29), and the checker listed five of its constants as sized on these clips, one of them changed to fit a single clip."
+  },
+  {
+   "id": "EVIDENCE-10",
+   "verdict": "corrected",
+   "statement_final": "Walking into the frame, setting up and walking off are still counted as reps on one member's squat sets, about 2 to 6 extra per set, and the live build added one more on two of them.",
+   "number_final": "+1 on 2 of the 5 squat sets first tested (12 to 13 for a true 10; 45 to 46 for a true 40), both repeated on a second production run; about 2 to 6 extra counts per set on 8 sets of one member (live build, measured 2026-12-13)",
+   "what_i_opened": "docs/sessions/2026-12-13-scorer-last5/refute.md lines 3, 7-11, 55-56, 96, 102, 108-109; docs/plans/2026-12-13-squat-accuracy-handoff.md lines 39-52; squat rows in both workflow-result.json files (extra counts on the live build: 6, 3, 2 on three of the first five sets, and 5, 6, 4, 2, 2 on the five later sets, the last by counting one rep per true rep because its reps are stamped late); docs/sessions/2026-12-13-squat-accuracy/holdout.md lines 61-64, 84; round-1 row notes in docs/sessions/2026-12-13-squat-accuracy/workflow-result.json ('BASE rerun 46', 'BASE rerun 13'); same git checks as EVIDENCE-9.",
+   "could_have_failed": "The reruns on the live build could have read 12 and 45; they read 13 and 46 again. The fix that removes these counts could have been on a remote branch or inside the live build; the canaries under EVIDENCE-9 show it is neither.",
+   "note": "Still open today. '2 to 5 per gym set' was written before the live build and for the gym only; the live rows give 2 to 6, in a gym and a living room. The other two of his ten sets are the doubled ones in EVIDENCE-9. The detail pins both extra reps on one change, but only the first is proven from production logs; the second is a likely effect of another squat change shipped the same day and could not be re-run. All of this is one member."
+  },
+  {
+   "id": "EVIDENCE-11",
+   "verdict": "corrected",
+   "statement_final": "Squat and pushup misses are mostly over-counts, situps miss both ways and planks read about a second short, but all eight squat and pushup misses come from one member, so the direction is not settled.",
+   "number_final": "7 over-counts and 1 under-count among the 8 squat and pushup misses (n=25 sets); 3 over and 2 under among the 5 situp misses (n=12); 5 of the 7 plank seconds misses are 1.0 to 1.6 s short (n=10); live build, measured 2026-12-13",
+   "what_i_opened": "Recomputed with python3 from both workflow-result.json files. docs/sessions/2026-12-13-scorer-last5/refute.md lines 75-78, 98; docs/plans/2026-12-13-squat-accuracy-handoff.md lines 25, 66-74; docs/sessions/2026-12-13-squat-accuracy/holdout.md lines 53-59, 84; docs/sessions/2026-12-13-squat-accuracy/workflow-result.json line 1211.",
+   "could_have_failed": "The recount could have shown under-counts dominating; it shows 7 over and 1 under. The five squat sets the checker called unchecked could have stayed unchecked; they were scored the same evening.",
+   "note": "The checker's objection (the member's sets were picked toward high stored numbers) still stands for his pushups, situps and planks. For his squats it was partly answered later: the five sets not picked were scored and read 2 over, 1 under and 2 within one rep. The example in the detail is wrong as written: the set that reads 29 for a true 30 is 27 real reps plus 2 walk-in counts when counted one rep per true rep; '7 extra and 8 missed' mostly reflects reps stamped late. No later frame count exists; one was being prepared on 2026-12-19."
+  },
+  {
+   "id": "EVIDENCE-12",
+   "verdict": "corrected",
+   "statement_final": "The November speed work made an older build about three times faster on eight real clips run on a copy of the production service, and the one plank clip showed no clear speed-up.",
+   "number_final": "953 s to 311 s summed over 8 clips (3.07x); older build, measured 2026-11-14, 2 runs per clip and build",
+   "what_i_opened": "docs/perf/2026-11-14-engine-perf-deploy.md lines 22-32; docs/sessions/2026-11-13-perf-loop/candidate.md lines 3, 30, 47-63 (summed the per-clip means by hand: 953.05 s and about 310.5 s); docs/sessions/2026-11-13-perf-loop/verify-engine.md lines 3-5, 30, 32, 88-97; git merge-base --is-ancestor f198bac 96827a9 (exit 0).",
+   "could_have_failed": "My sum of the table could have differed from 953 and 311; it does not. The ancestor check exits 1 for a commit that is not in the live build (the unshipped squat fix), so exit 0 means the speed work is inside the live build; the ground truth still shows its three settings.",
+   "note": "Added 'older build' and 'a copy of the production service'. The eight clips are 3 pushup, 3 situp, 1 squat and 1 plank, so the squat and plank figures are one clip each. Plank: 0.95 times in the back-to-back test, 1.18 times on the same machine type with one run; two of the three speed settings (parallel pose work, skipping per-rep clips) do not act on planks and only the video-encoder setting does. Never run on the production service: a 1080p, portrait or multi-person clip, and a phone upload end to end."
+  },
+  {
+   "id": "EVIDENCE-13",
+   "verdict": "corrected",
+   "statement_final": "In 45 test requests on the live build the analysis itself took a median of about 28 seconds for a pushup set, 52 for a plank, 66 for a situp set and 74 for a squat set, and the member uploads logged since then ran somewhat longer.",
+   "number_final": "test requests, live build, 2026-12-13: medians 27.5 s pushup (n=13), 51.6 s plank (n=10), 66.3 s situp (n=15), 74.0 s squat (n=7, range 27-149); 11 member uploads matched to logged live-build requests, 2026-12-15 to 2026-12-19: pushup median 38 s (n=5), plank 54 s (n=5), one situp set 93 s",
+   "what_i_opened": "Recomputed with python3 from processing_time_s in all 45 files docs/sessions/2026-12-13-scorer-last5/prove-r1/runs/*-new.json, grouped by the exercise in each response. docs/sessions/2026-11-13-perf-loop/candidate.md lines 47-57; docs/sessions/2026-12-13-squat-accuracy/holdout-runs/*-live.json (5 more squat sets: 66 to 133 s); docs/sessions/2026-12-19-scorer-eval-week/prod/attempts.json, build_inputs.py, fetch.py and engine-requests.tsv (401 logged engine requests), joined by duration and time with python3.",
+   "could_have_failed": "The test medians could have come out differently from the 45 files; they match to the first decimal. The join of stored upload times to logged requests could have matched nothing; 11 of 21 match a request on the live build to within 0.02 s, and 10 find no match.",
+   "note": "The test medians hold. Drop the detail's 'longer clips, so not a slowdown': no clip length was recorded, and the one clip timed both times took 26.6 s now against 20.9 to 23.2 s and 16.7 s in November. For 11 of the 21 member uploads since go-live the stored time equals a logged engine request on the live build, so it is the same kind of clock as the test requests; the other 10 could not be matched, and across all 21 the stored medians read pushup 47 s (n=7), situp 95 s (n=6), plank 62 s (n=6). These are different clips from two members, and this is engine time, not the whole wait a member sees."
+  },
+  {
+   "id": "EVIDENCE-14",
+   "verdict": "corrected",
+   "statement_final": "The same video can get a slightly different result depending on which production machine runs it, by one rep or under a second of plank time.",
+   "number_final": "November, older build: 5 of 8 clips by the note's own headline (its table shows all 6 clips that ran on two machines differing); December, previous build: 5 of 24 (3 by one rep, 1 plank by 0.08 s, 1 in form scores only); live build: 8 of 8 reruns identical, with no sign that a second machine was involved",
+   "what_i_opened": "docs/sessions/2026-11-13-perf-loop/baseline.md lines 5-10, 23, 43-65; docs/sessions/2026-11-13-perf-loop/verify-engine.md lines 7-11, 24; docs/perf/2026-11-14-engine-perf-deploy.md lines 37-39; docs/sessions/2026-12-13-scorer-last5/workflow-result.json line 64; docs/sessions/2026-12-13-squat-accuracy/workflow-result.json lines 96, 312, 525; git log --all -i --grep for determinis, host class, instance in the engine repository.",
+   "could_have_failed": "The engine log search returns commits for 'squat' with the same command and only unrelated commits for the three terms, so a recorded fix would have shown. The November table could have matched its headline; it shows 6 differing, not 5.",
+   "note": "Still open: no fix is recorded and the machine type behind each result was never identified. 'Identical reruns on the live build' is 'no difference seen', not proof that the effect is gone. In November one rep also moved between clean and sloppy across machines. A laptop reads the same clip a few reps apart from production, which is why every number here comes from the production service."
+  },
+  {
+   "id": "EVIDENCE-15",
+   "verdict": "corrected",
+   "statement_final": "The evidence is small: 47 frame-counted sets from at least three members, 26 of them sets the fixes had not seen.",
+   "number_final": "47 sets (squat 12, pushup 13, situp 12, plank 10); 26 not seen by the fixes, 17 the fixes were developed on, 4 older comparison sets; the live build is inside tolerance on 16 of 26, 15 of 17 and 2 of 4",
+   "what_i_opened": "Tallied with python3 by the 'set' field of the 45 rows plus the 5 later squat rows. docs/sessions/2026-12-13-scorer-last5/refute.md lines 59-67; docs/sessions/2026-12-13-squat-accuracy/holdout.md lines 12-17; docs/sessions/2026-12-13-scorer-last5/prove-r1.md lines 5, 30; listing of docs/sessions; find over docs/sessions/2026-12-19-scorer-eval-week for truth, scorecard and .md files; prod/blind-map.json there (27 entries) and build_inputs.py lines 68-81.",
+   "could_have_failed": "The pack's check said no session folder after 2026-12-13 exists besides the deck: my listing shows one, created 2026-12-19, with 27 blind copies staged for counting. My search for a finished count in it finds only the input folder, while the same search pattern finds the counters' notes in the squat session, so a finished count would have shown.",
+   "note": "'Most of them sets the fixes were tuned on' contradicts the pack's own number: 21 of 47 were developed on or used for comparison, 26 were not. The 26 are 21 sets from one member and 5 from another with no squat. No new frame count exists yet; the pack's reason for saying so was wrong but the conclusion holds as of this read. 'Hand-counted' became 'frame-counted' (see EVIDENCE-1)."
+  },
+  {
+   "id": "EVIDENCE-16",
+   "verdict": "corrected",
+   "statement_final": "The engine now serving every upload is the one the independent checker marked not ready, because three squat changes add one rep on one or two sets, and every accuracy number here comes from test requests, not from member uploads scored since it went live.",
+   "number_final": null,
+   "what_i_opened": "docs/sessions/2026-12-13-scorer-last5/refute.md lines 3, 5, 7-11, 56, 87-88; docs/sessions/2026-12-13-scorer-eval-memory-guard-engine-fixes-shipped.md lines 30-32, 48, 59; docs/plans/2026-12-13-squat-accuracy-handoff.md line 52; docs/sessions/2026-12-19-scorer-eval-week/prod/attempts.json (42 rows), build_inputs.py lines 9-10 and 58, engine-requests.tsv (38 logged requests on the live build through the main address).",
+   "could_have_failed": "The ground truth could have shown traffic on another build; it shows 100% on the build the checker blocked. A frame count of uploads since go-live could have existed in the new session folder; the search described under EVIDENCE-15 finds none.",
+   "note": "Dropped 'no member upload went through it before it took traffic': that is true of any build with no traffic and says nothing. The checker sized its own objection as one rep on one or two of five squat sets that were already wrong, found no set leaving tolerance on 45 clips, and the owner shipped on that basis. 21 member uploads from two members were stored after the switch and 11 of them match a logged request on the live build; none had been frame-counted when read."
+  }
+ ],
+ "missing": [
+  {
+   "statement": "Across the four lifts the live build is inside tolerance on 33 of 47 frame-counted sets, against 19 of 47 for the results stored before the December rounds, and on 16 of the 26 sets the fixes had not seen.",
+   "number": "33 of 47 on the live build; 19 of 47 as stored; 16 of 26 on sets the fixes had not seen against 15 of 17 on sets they were developed on (rep lifts within 1 rep, planks by 10-second step; measured 2026-12-13)",
+   "sources": [
+    { "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/workflow-result.json", "lines": "682-1400", "quote": "\"rows\": [" },
+    { "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-squat-accuracy/workflow-result.json", "lines": "1138-1240", "quote": "\"liveOk\": true," }
+   ],
+   "why": "The pack gives four per-lift numbers but no overall figure and no split between sets the fixes were built on and sets they had not seen; the split is the honest reading of how well the fixes carry over. Computed by me from the rows, not copied from prose."
+  },
+  {
+   "statement": "Within one rep describes the total only: matched rep by rep, the live build is exactly right on 7 of 12 pushup sets, 2 of 12 squat sets and none of 12 situp sets.",
+   "number": "exactly right rep by rep: pushup 7 of 12, squat 2 of 12, situp 0 of 12 (live build, measured 2026-12-13; a rep stamped more than 0.6 s late counts as one extra plus one missed)",
+   "sources": [
+    { "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/workflow-result.json", "lines": "682-1400", "quote": "\"rows\": [" },
+    { "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/prove-r1.md", "lines": "28", "quote": "Matching is within 0.6 s, so late but real reps (32b583ed, 430b530b) show up as one phantom plus one miss." },
+    { "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-squat-accuracy/workflow-result.json", "lines": "1204-1213", "quote": "\"livePhantom\": 7," }
+   ],
+   "why": "A right total can come from extra counts and missed reps cancelling, which matters because each counted rep also gets a form grade; a deck that shows only 'within one rep' overstates how well reps are found. The match rule is strict on timing, so the rep-by-rep figures are a lower bound."
+  },
+  {
+   "statement": "A squat fix that is built but not live is within one rep on 11 of the same 12 squat sets, against 5 of 12 for the live build, and was held back because one set got worse.",
+   "number": "11 of 12 for the unshipped fix against 5 of 12 live (n=12, 2 members, one production sample per set, measured 2026-12-13; the unshipped fix has no traffic)",
+   "sources": [
+    { "path": "/Users/toka/code/toms_gym/docs/plans/2026-12-13-squat-accuracy-handoff.md", "lines": "3", "quote": "On the production host all seven truthed squats are within 1 rep (five clean) and the 38 other clips are identical." },
+    { "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-squat-accuracy/holdout.md", "lines": "6-8", "quote": "**1 worse:** c6515991 27->33 against a truth of 29." },
+    { "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-squat-accuracy/workflow-result.json", "lines": "1251", "quote": "\"blockers\": [" }
+   ],
+   "why": "The weakest lift already has a measured fix; a deck that shows 5 of 12 without the 11 of 12 that is waiting on an owner decision leaves out the most concrete improvement. Seven of the 12 are sets the fix was built on, and the checker listed five of its constants as sized on these clips, one of them changed to fit a single clip."
+  },
+  {
+   "statement": "Since the live build took traffic on 13 December, 21 member uploads from two members have been stored and none has been checked against a frame count yet.",
+   "number": "21 uploads between 2026-12-15 and 2026-12-19 (pushup 7, situp 6, plank 6, squat 2); 11 of them matched to a logged request on the live build; 0 frame-counted as of 2026-12-19",
+   "sources": [
+    { "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-19-scorer-eval-week/prod/build_inputs.py", "lines": "9", "quote": "first main-URL request served by 00083-hes was in the 19:00 UTC hour" },
+    { "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-19-scorer-eval-week/prod/build_inputs.py", "lines": "68-69", "quote": "need_truth.append(rows[-1])" },
+    { "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-19-scorer-eval-week/prod/engine-requests.tsv", "lines": "1", "quote": "bowling-service-00083-hes" }
+   ],
+   "why": "The pack says no later session exists; one was started on 2026-12-19 and holds the week's uploads with 27 blind copies staged for counting. That no count is finished rests on my search of that folder, which finds only the input folder while the same pattern finds the counters' notes in an earlier session. The inputs label the serving build by upload time; the request log confirms it for the 11 I could match."
+  },
+  {
+   "statement": "Form grades were never checked against a frame count, yet they decide situp credit, where a rep graded sloppy earns half.",
+   "number": null,
+   "sources": [
+    { "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-12-scorer-eval/scorecard-before.md", "lines": "10", "quote": "Form credit cannot be truthed from frames." },
+    { "path": "/Users/toka/code/toms_gym/docs/sessions/2026-11-13-perf-loop/verify-engine.md", "lines": "8", "quote": "That includes a `clean_split` (pushup_e18a31d1 rep 24: 70.10 vs 67.73) and a rep count (pushup_97b4aaf2: 25 vs 26)." },
+    { "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-19-scorer-eval-week/prod/build_inputs.py", "lines": "35-36", "quote": "return clean + 0.5 * max(0, reps - clean)" }
+   ],
+   "why": "Every accuracy number in the pack is about counts and hold times; the pack lists form grades only under not covered. A deck on how good the analysis is should say that the part of the score that depends on form has no measured accuracy, and that one rep was seen to change grade between two machines."
+  }
+ ],
+ "not_covered": [
+  "I ran no engine, video, image, test, cloud command, web request or database query; every number is recomputed from saved result files or tables, and production itself was read only through the ground-truth block.",
+  "How long a member waits end to end on the live build (upload, queue, analysis, notice): only engine time was found.",
+  "Why 10 of the 21 uploads stored since go-live match no logged engine request by duration; their stored times are not confirmed as engine time.",
+  "Whether the owner has decided the kneeling-plank question outside the repository.",
+  "The laptop-against-production gap is carried from the handoff and one baseline line (a squat set at 13 against 12); the memory lead's '0 of 8 match' was not re-derived.",
+  "The September performance findings were only searched, not read in full; the memory leads on plank speed and on slide summaries were not opened; build_slides.py and the earlier slide decks were not read.",
+  "The six right answers taken over from the 2026-12-06 session were not traced beyond a search of its judge note.",
+  "Capacity under load (one video per machine, at most three machines) is in the ground truth but no measurement of waiting under simultaneous uploads was found.",
+  "Which counters produced each right answer in the five later squat sets and the one member's 16 sets was taken from the result files' own 'two-count' labels, not re-derived from the counters' notes."
+ ]
+}

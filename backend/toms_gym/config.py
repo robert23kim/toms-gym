@@ -6,6 +6,9 @@ from dotenv import load_dotenv
 # Load environment variables from .env file
 load_dotenv()
 
+PUBLIC_BACKEND_URL = os.environ.get('PUBLIC_BACKEND_URL', 'https://my-python-backend-quyiiugyoq-ue.a.run.app')
+PUBLIC_FRONTEND_HOST = os.environ.get('PUBLIC_FRONTEND_HOST', 'my-frontend-quyiiugyoq-ue.a.run.app')
+
 class Config:
     """Base configuration class"""
     # Flask settings

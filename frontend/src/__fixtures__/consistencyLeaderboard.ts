@@ -122,6 +122,7 @@ export const consistencyLeaderboard: ChallengeLeaderboard = {
       attempt_id: "att-a1-situp-1117",
       clip_url: "https://storage.example/ana-situp-1117-annotated.mp4",
       thumbnail_url: null,
+      video_deleted: false,
       date: "2026-11-17",
       attempt_count: 6,
       history: [
@@ -198,6 +199,7 @@ export const consistencyLeaderboard: ChallengeLeaderboard = {
       attempt_id: "att-b1-plank-1118",
       clip_url: "https://storage.example/ben-plank-1118-annotated.mp4",
       thumbnail_url: null,
+      video_deleted: false,
       date: "2026-11-18",
       attempt_count: 4,
       history: [
@@ -235,6 +237,7 @@ export const consistencyLeaderboard: ChallengeLeaderboard = {
       attempt_id: null,
       clip_url: null,
       thumbnail_url: null,
+      video_deleted: false,
       date: null,
       attempt_count: 0,
       history: [],
@@ -293,6 +296,7 @@ export const upcomingConsistencyLeaderboard: ChallengeLeaderboard = {
       attempt_id: null,
       clip_url: null,
       thumbnail_url: null,
+      video_deleted: false,
       date: null,
       attempt_count: 0,
       history: [],
@@ -330,6 +334,7 @@ export const upcomingConsistencyLeaderboard: ChallengeLeaderboard = {
       attempt_id: null,
       clip_url: null,
       thumbnail_url: null,
+      video_deleted: false,
       date: null,
       attempt_count: 0,
       history: [],
@@ -367,6 +372,7 @@ export const upcomingConsistencyLeaderboard: ChallengeLeaderboard = {
       attempt_id: null,
       clip_url: null,
       thumbnail_url: null,
+      video_deleted: false,
       date: null,
       attempt_count: 0,
       history: [],
@@ -586,6 +592,7 @@ export const endedConsistencyLeaderboard: ChallengeLeaderboard = {
       attempt_id: "a1-situp3",
       clip_url: "https://storage.example/a1-situp3-annotated.mp4",
       thumbnail_url: null,
+      video_deleted: false,
       date: "2026-11-17",
       attempt_count: 6,
       history: [
@@ -697,7 +704,7 @@ export const endedConsistencyLeaderboard: ChallengeLeaderboard = {
             Plank: 10
           },
           plank_seconds: 100,
-          pending: 1
+          pending: 0
         },
         {
           index: 4,
@@ -792,6 +799,7 @@ export const endedConsistencyLeaderboard: ChallengeLeaderboard = {
       attempt_id: "b1-plank",
       clip_url: "https://storage.example/b1-plank-annotated.mp4",
       thumbnail_url: null,
+      video_deleted: false,
       date: "2026-11-18",
       attempt_count: 4,
       history: [
@@ -983,6 +991,7 @@ export const endedConsistencyLeaderboard: ChallengeLeaderboard = {
       attempt_id: null,
       clip_url: null,
       thumbnail_url: null,
+      video_deleted: false,
       date: null,
       attempt_count: 0,
       history: [],

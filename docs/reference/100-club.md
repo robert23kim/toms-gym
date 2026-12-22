@@ -1,6 +1,6 @@
 # The 100 Club (consistency challenge, shipped 2026-10-31)
 
-Live challenge: `32ca7bad-a970-4a09-acec-02b768793063` (start 2026-10-31, end 2026-12-27T23:59:59-05:00, week 1 starts Mon 2026-11-02). Branch `feat/100-club`, backend `my-python-backend-00196-mtt`, frontend `my-frontend-00205-95c` (friend-feedback fixes, 2026-11-13; 00199-qfz was week-1 fixes 2026-11-07; shipped at 2026-10-31 as 00194-8wr / 00197-h8f).
+Live challenge: `32ca7bad-a970-4a09-acec-02b768793063` (start 2026-10-31, end 2027-01-24T23:59:59-05:00, week 1 starts Mon 2026-11-02; extended from 8 to 12 weeks on 2026-12-20). Branch `feat/100-club`, backend `my-python-backend-00196-mtt`, frontend `my-frontend-00205-95c` (friend-feedback fixes, 2026-11-13; 00199-qfz was week-1 fixes 2026-11-07; shipped at 2026-10-31 as 00194-8wr / 00197-h8f).
 
 Design contract: `docs/superpowers/specs/2026-10-31-100-club-design.md`. This file holds the operational notes.
 
@@ -8,7 +8,7 @@ Design contract: `docs/superpowers/specs/2026-10-31-100-club-design.md`. This fi
 
 - Lifts that count: Situp, Pushup, Squat (one per rep; situps keep the clean-full / sloppy-half rule of
   `attempt_rep_score`) and Plank (`floor(held_s / 10)`). Any other lift type counts zero.
-- Weeks run Monday to Sunday in `America/New_York`. Week 1 starts 2026-11-02 and there are 8 weeks. An
+- Weeks run Monday to Sunday in `America/New_York`. Week 1 starts 2026-11-02 and there are 12 weeks (8 until 2026-12-20). To change the length, `PATCH /competitions/<id>` with `end_date` and the `description` carrying the new `rules.weeks` in one request; the board ends on `rules.weeks`, the Champions scan on `end_date`. An
   upload belongs to the week of its `Attempt.created_at` in that zone. Uploads before week 1 are warm-up:
   they show as `warmup_lifts` and score nothing.
 - Quota: 100 in week 1. After a met week the next quota is +25; after a miss it resets to 100. Nobody is
@@ -179,3 +179,24 @@ Log `docs/sessions/2026-11-13-caleb-feedback/bugs.md`; session doc `docs/session
 - Copy risk (refute round 2): the bonus line may still read as "log each type"; Find Profile says "straight to your profile" though it returns to the board.
 - Podium viewers get no YOU marker (product decision).
 - **Automatic lift type (2026-11-14):** the club upload form defaults to Automatic once `AUTO_LIFT_TYPE=1`; it is currently **off** because the auto-capable engine is not deployed. Auto attempts bank nothing until a type is set. See `auto-lift-type.md`.
+
+## Rows that read "analysing" for days, and Refresh (2026-12-05, live on web, APK built)
+
+- **Cause.** The word came from "This week's uploads" (`ConsistencyHero.tsx`): `u.failed ? "failed" : u.lifts == null ? "analysing" : "+N"`. `ChallengeDetail` fired one `GET /lifting/result/<id>` per video in the challenge (117) at once, which exhausted the 25 slots of the db-f1-micro Postgres (`53300`); the `catch {}` swallowed the 500, so a failed fetch left `lifts == null` and the completed row read "analysing". The page never refetched, so in a WebView resumed for days it stayed that way. Evidence: all 12 of Tom's week rows were `completed` on the server; the headless walk saw 0-5 "analysing" rows per load, each with its own 500; phone logs showed 379 such 500s from the Capacitor UA in 7 days.
+- **Fan-out fixed.** Only the viewer's own results are fetched (anonymous visitors none), through one page-wide pool of 4 (`lib/resultFetch.ts`, `RESULT_FETCH_CONCURRENCY`), 5xx/network retried twice (400 / 1200 ms). Result per id is ok / missing (404) / error; a failed or missing re-pull never replaces a good result.
+- **Row states** (`clubBreakdown.uploadStatus`): loading, couldn't load + Retry, no analysis, analysing (only a server queued/processing result touched under `STUCK_AFTER_MS` = **30 min**), stuck + Re-analyse, failed + Re-analyse, pick lift type, 0 counted, +N. A 60 s clock tick re-derives them. A stuck job from any week raises `stuck-banner` linking to `/lift/status/<newest stuck id>?challenge=<id>`.
+- **Refresh** (`consistency-uploads-refresh`, 44 px): re-pulls leaderboard, `/competitions/<id>/lifts` and this week's results, settled ones forced; any failure reads "Couldn't refresh · Try again", never "Updated". `visibilitychange` to visible re-pulls unsettled ids, throttled to 5 s and skipped during an upload.
+- **Re-analyse rules:** shown for stuck, failed and no-analysis (older than 30 min) rows; never for a deleted video, Bowling, or when `result.user_id` names someone else (UI only: `POST /lifting/analyze` is still unauthenticated server-side, handoff). It first re-reads the row and stops with "Already analysed" if it completed. 409 marks the row deleted. Backend: `queue_lifting_analysis` requeues a queued/processing job whose `updated_at` is older than `STUCK_AFTER_MIN = 30` (SQL `make_interval`); the lift-type change route shares it. "Analysis already in progress" is reported as such, never as a requeue.
+- **Backend side:** `GET /attempts/<id>` no longer 500s (returns the row, masks a deleted video's URLs); the board's "N videos still analysing" counts only queued/processing results touched within 30 min of the board's `now` (a completed Auto attempt awaiting a pick is not pending). Ended-board fixture week-3 Ben pending 1 -> 0.
+- **Status page** (`AnalysisStatus`): 5 consecutive 404s (about 20 s) give "No analysis found" + "Analyse this video"; a 5xx gives "Couldn't reach the server" and keeps polling; a non-terminal result older than 30 min gives "This analysis looks stuck" + Re-analyse; every non-terminal state has Refresh. Polling stops on unmount.
+- **Tests:** frontend 1091/1091, 136 suites (`--maxWorkers=4`); backend gate 618 passed / 18 skipped (needs `PYTEST_ADDOPTS="-p no:pytest_cov"`, the venv lacks `coverage`). Mutations M1-M12 killed (M6 busy guard alone survived, so the guard and `disabled` are tested together). Tsc: `-p tsconfig.app.json` has 43 pre-existing errors, same set as before; plain `npx tsc --noEmit` checks nothing.
+- **Live:** backend `my-python-backend-00201-sjf`, frontend `my-frontend-00213-2jj`; APK https://my-python-backend-quyiiugyoq-ue.a.run.app/s/FWP6Ic (7-day link). Prover and refuter re-ran A1-A6 on the website at 390 px (no prod writes, non-GETs fulfilled locally): 0 analysing rows over 3 loads, max 4 in flight, Refresh recovers a faked 500, a faked 3-day-old row reads stuck with Re-analyse.
+- **Not verified:** the APK on a real phone (Tom's phone runs the old build until he installs; emulator was signed out), `visibilitychange` on APK resume, the backend requeue and the new leaderboard SQL against a real stuck job (leaderboard returned 200 after deploy), a real `53300` under multiple clients, and failed/404 rows from earlier weeks still have no list surface. `LiftHistoryList` and `AttemptHistory` got no resume re-pull.
+
+## Every athlete's weekly uploads (2026-12-13, live on web and APK)
+
+- Each week row in an athlete's week table opens to that week's uploads (`week-uploads`): type, time, lifts counted, link to the video (a deleted video keeps its count, no link), built from the page's `/competitions/<id>/lifts` list with `attemptWeek` and `attemptLifts`.
+- A check line compares the uploads' sum with the board's weekly lifts: same, differs (after one refetch of the board and the lifts list), or "Can't compare yet" while results load or analyse. It mirrors `consistency.py` (failed attempts left out, Auto banks nothing, plank floored per attempt).
+- Other athletes' results load only when a week is opened, through the shared pool of 4. Page load still fetches only the viewer's own.
+- On phones the Bonuses column becomes a "Bonus: ..." line under the week so the table and its arrows fit at 360 px.
+- Design, proof and open items: `docs/sessions/2026-12-13-one-tap-record/README.md`.

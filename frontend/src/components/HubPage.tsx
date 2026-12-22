@@ -10,6 +10,8 @@ export interface HubLink {
   label: string;
   description?: string;
   icon?: React.ReactNode;
+  trailing?: string;
+  testId?: string;
 }
 
 interface HubPageProps {
@@ -46,7 +48,7 @@ const HubPage: React.FC<HubPageProps> = ({ title, subtitle, icon, primary, secon
 
         {lead && (
           <div className="mb-3">
-            <RowCard to={lead.to} icon={lead.icon} title={lead.label} />
+            <RowCard to={lead.to} icon={lead.icon} title={lead.label} trailing={lead.trailing} testId={lead.testId} />
           </div>
         )}
 

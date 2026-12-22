@@ -1,0 +1,209 @@
+{
+ "area": "engine",
+ "status": "DONE",
+ "verdicts": [
+  {
+   "id": "ENGINE-1",
+   "verdict": "corrected",
+   "statement_final": "A lift request hands the analysis service a link to the stored video, the lift type (or \"auto\" with a list of allowed types) and, for clips filmed with the phone on its side, a turn of 90, 180 or 270 degrees; the service downloads the file, applies the turn by rewriting only the video's orientation tag, then checks on the first frame that both of its video readers return the turned picture.",
+   "number_final": null,
+   "what_i_opened": "scorer-eval-engine at HEAD 96827a9 (git rev-parse; status clean). service/app.py 89-106 (download), 337-398 (request fields, rotation check, analyze call); src/lifting/video_rotation.py 1-200 whole; src/lifting/analysis/analyze.py 304-308; src/lifting/pipeline.py 217-221.",
+   "could_have_failed": "The rotation file could have re-encoded or rotated frames in memory, or skipped the read-back; it patches 36 bytes and raises 'video_rotation not applied' when either reader disagrees with the expected first frame.",
+   "note": "Two changes. The turn can be 90, 180 or 270 degrees, not only a quarter-turn. The check compares the first frame from both readers with the expected turned frame: it proves the turn was applied, not that the turn sent was the right one, since the service trusts the value it is given. Detail caveat: forcing a front or side view only matters for curls and deadlifts; squat, pushup and situp are always read from the side and the plank ignores it."
+  },
+  {
+   "id": "ENGINE-2",
+   "verdict": "confirmed",
+   "statement_final": "Every frame of a rep lift goes through Google's MediaPipe pose model (its mid-size \"full\" version, up to five people per frame, on CPU only), while a plank uses the larger \"heavy\" version on about 15 frames a second.",
+   "number_final": "33 body points per person per frame",
+   "what_i_opened": "src/lifting/pose/estimator.py 1-372 whole (model link line 31, num_poses=5 line 138, CPU default 22-27, no frame stride in 354-372 or in parallel.py 69-87); src/lifting/plank_analyzer.py 24-35, 85-91, 199-226, 325-336; src/lifting/pipeline.py 198-237; service/app.py 391-398; src/lifting/config.py 1-37; Dockerfile and requirements-service.txt at 96827a9; git grep -E 'pose_backend|POSE_BACKEND|hybrid|cigpose|onnx' 96827a9 -- service Dockerfile (0 hits).",
+   "could_have_failed": "The service grep for a back-end switch returned nothing while the same grep for lift_type returned 10 hits in service/app.py, so a switch in the service would have shown. A frame stride for rep lifts would have shown in the read loops; the plank loop has one and it was found.",
+   "note": "Holds as written with the live settings (4 workers for rep lifts, 8 for planks, no GPU). Short clips get fewer than 4 workers. In auto mode a plank is first read by the mid-size model for at least 8 seconds, then re-read by the heavy one. The service's install list has only the MediaPipe runtime, not the runtime the two other back-ends are written for (their own imports were not opened)."
+  },
+  {
+   "id": "ENGINE-3",
+   "verdict": "confirmed",
+   "statement_final": "For squats and pushups the engine keeps, frame by frame, the person who looks most upright, most complete and largest (with a bonus for staying near the last frame's hips) and smooths their joints as it goes; for situps it instead follows one body through the whole video and smooths forwards and backwards.",
+   "number_final": null,
+   "what_i_opened": "src/lifting/pose/estimator.py 68-126, 152-181, 253-282; src/lifting/pose/tracking.py 1-107 whole; src/lifting/config.py 113-229 (only situp sets pose_tracking); src/lifting/pipeline.py 169-178 and 229-234 (auto mode and typed mode both branch on that flag); src/lifting/analysis/analyze.py 304-333; src/lifting/pose/arm_selector.py 4-32.",
+   "could_have_failed": "Auto mode could have routed every lift through the follow-one-body tracker; pipeline.py 174-177 shows it replays the same per-frame pick for lifts without the tracking flag. Squat or pushup could have carried the flag in config.py; only situp does.",
+   "note": "Detail also holds: squat, pushup and situp are pinned to the side reading on the body side seen with more confidence; curls and deadlifts try both readings and keep the one with more reps (a tie goes to the side reading). Caveat for the slide: the per-frame picker was written for a standing lifter and pushups still use it (see missing)."
+  },
+  {
+   "id": "ENGINE-4",
+   "verdict": "corrected",
+   "statement_final": "Each lift is counted from one joint angle over time (knee for squats, elbow for pushups and curls, ear-hip-knee for situps, hip for deadlifts; a curl or deadlift read from the front uses the height between shoulder and wrist instead): the angle is gap-filled and smoothed, every clear high point at least half a second apart marks the straight position, and each span between two high points is one rep.",
+   "number_final": null,
+   "what_i_opened": "src/lifting/analysis/rep_segmenter.py 1-434 whole (front-view signal 23-31 and 309-316, smoothing 328-342, peaks 344-346, rest limit 415-426, end trims 62-138, gap fills 213-283); src/lifting/config.py 113-229; src/lifting/analysis/analyze.py 295-345 and 352-399; src/lifting/analysis/joint_angles.py 73-84.",
+   "could_have_failed": "Each number in the detail was ticked against the code and any could have differed: prominence 20 (10 for situps), half-second spacing, rest limit 5 s / 8 s / 15 s, half the frames seen with squats exempt.",
+   "note": "One change: curls and deadlifts are also read from the front, where the signal is a shoulder-to-wrist height, not an angle. All thresholds in the detail are as stated. The end-of-set trims only act on sets of five or more reps, and for squats the 5-second limit counts only frames with a person in them."
+  },
+  {
+   "id": "ENGINE-5",
+   "verdict": "corrected",
+   "statement_final": "Each rep gets a 0-100 form score built mostly from range of motion (half the weight for every lift except the deadlift, where it is 30 %) plus a control score and how still the body or hips stay, which the engine turns into a letter from A (90+) to F; the engine itself never says clean or sloppy.",
+   "number_final": "70 out of 100 is the clean-rep bar, for situps only",
+   "what_i_opened": "src/lifting/config.py 91-101 and 113-223 (weights per lift); src/lifting/analysis/form_scorer.py 158-345 (control score 215-273); src/lifting/analysis/rep_segmenter.py 428-432; src/lifting/analysis/analyze.py 443-455 and 534-540; git grep -n -i -E 'sloppy|clean_rep|clean rep|full_rep|half_rep|half rep|is_clean' 96827a9 -- src/lifting service (0 hits); toms_gym-second-opinion backend/toms_gym/services/challenge_leaderboard.py 20-61 at worktree HEAD fe85812 (git status shows the file unmodified).",
+   "could_have_failed": "The clean/sloppy grep returned nothing while a grep for form_grade in the same folders hit 5 files, and the bare word clean hit only three plank comments, so an engine-side clean-rep rule would have shown.",
+   "note": "Two wording changes: the deadlift weights range of motion at 0.30, not half, and 'steadiness' is replaced by 'a control score'. That score rates how abruptly one tracked point moves at the end of the stretch from the rep's lowest-angle frame to its end, which is the way down for a curl but the way up for a squat or pushup, so no direction should be put on a slide. For squats the range half is read from the elbow (see ENGINE-12). The full-or-half rule (70 or more counts in full, anything else as half, situps only) was read in the backend worktree the live backend was deployed from; that its current commit is the deployed one was not proven here."
+  },
+  {
+   "id": "ENGINE-6",
+   "verdict": "confirmed",
+   "statement_final": "A plank is timed, not counted: each moment is marked as holding when, over the surrounding second, the hips stay level, the shoulder-hip-heel line stays steady and close to straight, and both shoulder and hip are inside the picture; the engine reports both the total time held and the longest single hold.",
+   "number_final": "1-second window; hip spread up to 20 px, body-line spread up to 8 deg, line at least 150 deg",
+   "what_i_opened": "src/lifting/plank_analyzer.py 1-733 whole (thresholds 62-75, per-frame features 134-173, window rule 434-462, bridging 464-465 and 631-651, timing 467-471, kneeling 551-559, result 604-616).",
+   "could_have_failed": "Each number was read at its definition and at its use; kneeling could have been subtracted from the hold, but kneeling_s is computed from frames already marked holding and nothing is taken out.",
+   "note": "Holds as written; breaks of half a second or less are bridged and time on the knees (under 135 degrees) is reported beside the hold. Caveats the slide may carry: the 20 px hip limit is in picture pixels and is not scaled to resolution or body size, frames are sampled at about 15 a second, and at least half the frames in the window must show a usable pose."
+  },
+  {
+   "id": "ENGINE-7",
+   "verdict": "confirmed",
+   "statement_final": "When the lift type is \"auto\", hand-written rules look at one pose pass (which joints bend and straighten, how often, and how still the body stays) and score situp, pushup, squat and plank, returning the best guess with a confidence.",
+   "number_final": null,
+   "what_i_opened": "src/lifting/analysis/lift_type_classifier.py 1-265 whole; src/lifting/pipeline.py 134-195; src/lifting/summary.py 4-16; service/app.py 357-358 and 403-404; toms_gym-second-opinion backend/toms_gym/services/lift_type_auto.py 1-82 plus git grep for needs_lift_type in backend/toms_gym (hits in lifting_routes.py and competition_routes.py).",
+   "could_have_failed": "The guard numbers could have differed from the pack; the code reads at least 5 extra reps and more than 2.5 times the joint cycles, and the early plank call needs 8 seconds of steady hold.",
+   "note": "Detail holds with one precision: the asking is done by the app, not the engine. The engine drops the guess and returns no count and no annotated video; the backend then flags the upload as still needing a lift type (the frontend step was not opened). Auto knows only these four lift types."
+  },
+  {
+   "id": "ENGINE-8",
+   "verdict": "corrected",
+   "statement_final": "The service sends back the rep count, an overall score and letter, per-rep scores and times (or the plank's hold numbers), and a link to an annotated video encoded straight to web video: for rep lifts the skeleton, joint-angle arcs and an on-screen overlay on every frame, for planks only the body line and a state label on the frames that were sampled.",
+   "number_final": null,
+   "what_i_opened": "src/lifting/pipeline.py 90-93, 273-362, 372-505; src/lifting/plank_analyzer.py 338-348 and 683-733; src/lifting/video_writer.py 1-144 whole; service/app.py 109-131 and 391-441; src/lifting/summary.py 1-57 whole; git grep of the import lines of src/lifting/visualization/metrics_overlay.py at 96827a9 (cv2, numpy and an engine module only) against requirements-service.txt.",
+   "could_have_failed": "The summary card could have been requested by the service: the analyze call at app.py 391-398 passes output_video but no output_summary, so the card step is never reached. The plank renderer could have drawn the skeleton; it draws two lines, an angle and a state label. The overlay is loaded inside a guard that skips it silently when an import is missing; its imports are all in the service's install list.",
+   "note": "Two changes. The plank video is different from the rep-lift video: body line, angle and a state label (holding, settling or no pose), written at the sampled rate. 'Score overlay' became 'on-screen overlay' because what the overlay shows was not read; it does load in the service. Encoded straight to web video holds with the live encoder setting; without it the service re-encodes. Detail correction: per-rep clips are still made in production for any lift not on the skip list (squats, curls, deadlifts), and the clip drawings follow the elbow and wrist whatever the lift. When auto finds no lift type there is no annotated video."
+  },
+  {
+   "id": "ENGINE-9",
+   "verdict": "corrected",
+   "statement_final": "For rep lifts, the pose work is split across several workers in a way built to give the same result as one worker: a later chunk is only taken over once its output matches the earlier worker's bit for bit on five frames in a row, and a chunk that never matches is thrown away.",
+   "number_final": null,
+   "what_i_opened": "src/lifting/pose/parallel.py 1-308 whole (fingerprint 36-49, match search 185-195, splice 198-226, chunk sizes 258-262); src/lifting/pose/estimator.py 221-234 (fallback to one worker); src/lifting/plank_analyzer.py 176-182, 229-301, 350-358 (the plank split); toms_gym docs/perf/2026-11-14-engine-perf-deploy.md lines 14 and 27 (lead); git ls-tree for tests/test_lifting/test_pose_parallel.py (exists, not run).",
+   "could_have_failed": "The match could have been within a tolerance; it is an exact comparison of a fingerprint over the decoded frame and every number the pose model returned. The plank split could have used the same check; it does not.",
+   "note": "Two changes. Scope: the claim holds for rep lifts only; the plank split (8 workers in production) starts each chunk cold with no matching check, and the plank code itself notes that this flips the body-side pick for short runs, which a later step repairs. Strength: 'exactly the same' was not re-measured here (tests not run); a 2026-11-14 performance write-up reports identical outputs on its test clips for an older build. Detail fix: a clip under 120 frames runs on one worker, and any failure of the split falls back to one worker."
+  },
+  {
+   "id": "ENGINE-10",
+   "verdict": "corrected",
+   "statement_final": "The lifting code has a large set of tests, and several of the hardest cases (kneeling into a pushup, a situp set with a weak swing, a squatter out of the picture) are pinned with body points recorded from real sets.",
+   "number_final": "43 test files with 345 test functions in the lifting test folder, 8 of those files loading body points recorded from real sets (counted 2026-12-19 on the live build's code, not run)",
+   "what_i_opened": "git ls-tree -r --name-only 96827a9 tests/test_lifting | grep -E '(^|/)test_[^/]*\\.py$' | wc -l (43); git grep -h -E '^[[:space:]]*(async[[:space:]]+)?def test_' 96827a9 -- tests/test_lifting | wc -l (345); git grep -l -E 'real[a-z_0-9]*\\.npz' 96827a9 -- tests/test_lifting (8 files); git ls-tree for tests/fixtures/lifting (9 recorded files, named for kneel-in pushup, weak-swing situp, squat standing out of frame).",
+   "could_have_failed": "My own count could have disagreed with the pack; it matched. Canary: the same pattern on one file (test_metric_clip_gate.py) gave 4, equal to a plain grep -c 'def test_' on that file's content.",
+   "note": "'Well covered' replaced by 'a large set of tests': a count is not coverage and the tests were not run for this deck. The 2026-12-13 evaluation notes report 420 passed and 4 skipped on this build (a lead, not re-run). 13 of the tests are parametrised, so the number of cases run is higher than 345."
+  },
+  {
+   "id": "ENGINE-11",
+   "verdict": "confirmed",
+   "statement_final": "Only the pose model is learned; everything after it (how a rep is cut, what counts as good form, when a plank is held, which lift it is) is hand-written rules with numbers set by hand per lift, some of them sized on only a handful of sets.",
+   "number_final": null,
+   "what_i_opened": "src/lifting/config.py 1-309 whole; rep_segmenter.py whole; form_scorer.py 158-345; plank_analyzer.py whole; lift_type_classifier.py whole; git grep -n 'initial guess' 96827a9 -- src/lifting/config.py (1 hit, line 170, the pushup range); git grep -n 'Sized on' same file (1 hit, line 178, four sets).",
+   "could_have_failed": "The still-open check could have come back empty if the pushup range had been tuned since: the grep at the live commit still returns the 'initial guess' comment on the pushup line, and the same command finds the 'Sized on four DEV sets' comment, so it can return hits.",
+   "note": "Holds as written. Every stage after the pose model that I read is peak finding, fixed thresholds or a state machine; no second learned model is loaded on the lifting path."
+  },
+  {
+   "id": "ENGINE-12",
+   "verdict": "confirmed",
+   "statement_final": "The squat form grade measures the elbow, not the knee: its range-of-motion part is scored on the elbow angle against the curl's 160-to-60-degree band, and its metric rows are the curl ones (elbow stability, shoulder swing).",
+   "number_final": null,
+   "what_i_opened": "src/lifting/analysis/analyze.py 67-101 (rows: rom, control, elbow_stability, shoulder_swing, tempo), 443-455, 508-572; src/lifting/analysis/form_scorer.py 276-307 (default angle is the elbow, default band from config); src/lifting/config.py 87-88 and 126-147 (squat weights: range 0.50, non-zero).",
+   "could_have_failed": "Squat could have been listed with pushup and situp at analyze.py 514, or its range weight could have been zero; it is not listed and the weight is 0.50. Canary: pushup and situp are listed there and do pass their own angle and band.",
+   "note": "Holds as written and is still open at the live commit. It goes further than the claim: the squat's control quarter also follows the wrist by default, so three quarters of a squat grade read the arm. The code comment says this was left on purpose to avoid re-basing existing grades."
+  },
+  {
+   "id": "ENGINE-13",
+   "verdict": "corrected",
+   "statement_final": "On the live build, five squat sets checked for one member came to 190 reps counted for a true 135, with four of the five over-counted; the last round's squat changes fixed none of them, the live build counted one more rep than the previous build on two, and the follow-up squat fix was built but never put live.",
+   "number_final": "190 counted for a true 135 across all five squat sets from one member, for example 13 for a true 10 and 60 for a true 35 (one run per set, 2026-12-13, on the build now live)",
+   "what_i_opened": "toms_gym docs/sessions/2026-12-13-scorer-last5/refute.md 1-110; prove-r1.md lines 7 and 90-94; recomputed with python from the five saved live-build responses in prove-r1/runs/*-new.json (total_reps 60, 50, 46, 21, 13; previous build 60, 50, 45, 21, 12) and the truth file in that evaluation's per-member folder (35, 30, 40, 20, 10, tolerance 1); src/lifting/config.py 134-136; git cat-file -t 6c35eab (commit); git merge-base --is-ancestor 6c35eab 96827a9 (exit 1); same for 8f854bb and 28a5e13 (exit 0).",
+   "could_have_failed": "The ancestry check returned 'contained' for two commits known to be in the live build and 'not contained' for the fix, and the object exists, so 'not contained' is a real answer and not a missing commit. The recount from the saved responses could have disagreed with the doc's table; it matched row for row.",
+   "note": "Scoped from 'squat counting is still unreliable' to what was measured: five sets from one member, picked from that member's ten squat sets leaning toward the high stored counts, one run each. Two sets carry 45 of the 55 extra reps and one set (21 for 20) is inside the one-rep tolerance. Cause is stated only where it was shown: the extra rep at the start of one set is tied to the dropped half-the-frames check by service log lines quoted in the evaluation notes; the cause of the other extra rep is marked unverified there, and with one run per set neither was shown to repeat. That the fix build has no traffic comes from the live state given for this deck."
+  },
+  {
+   "id": "ENGINE-14",
+   "verdict": "corrected",
+   "statement_final": "Rep times and plank hold seconds are worked out as a frame count divided by the frame rate the video file states, not from each frame's own timestamp, so on a phone clip whose frame rate wanders the times can be off; how much was not measured.",
+   "number_final": null,
+   "what_i_opened": "src/lifting/analysis/analyze.py 574-577; src/lifting/pose/estimator.py 306-307 and 354-355; src/lifting/plank_analyzer.py 325-333 and 467-471; src/bowling/video/io.py 1-25 whole; git grep -n NORMALIZE_BEFORE_ANALYZE 96827a9 -- . (0 hits) and case-insensitive normalize_before (0 hits); git grep -n CAP_PROP_POS_MSEC 96827a9 -- src/lifting service (0 hits).",
+   "could_have_failed": "Canaries: the same whole-tree grep for CLIP_UPLOAD_WORKERS returns 2 hits in service/app.py, and the same lifting-and-service grep for CAP_PROP_FPS hits 6 files, so a reader of the normalise switch or of per-frame timestamps would have shown.",
+   "note": "'The times drift' softened to 'can be off': no measurement of the effect exists, on any build. The detail holds: the shared video opener only sets orientation, and the normalise-before-analysis switch set in production is read by no file in the engine at the live commit. Size and direction of the error on real clips are unknown."
+  },
+  {
+   "id": "ENGINE-B1",
+   "verdict": "corrected",
+   "statement_final": "The bowling analyzer in the same service maps where things move between frames, finds the lane edges and the pins, masks off the lane, then follows the ball and reports the board it crosses at the pins with an annotated video and a picture of the path.",
+   "number_final": null,
+   "what_i_opened": "service/app.py 140-293; scripts/debug_ball_motion.py 1-200, 318-372, 404-416; src/bowling/pipeline.py 304-312, 868-926, 1010-1022, 1188-1236 and its pass headers (motion 921, lane edges 1014, pins 1192, lane mask 1231).",
+   "could_have_failed": "The service could have called a different program than the one the pack cites; app.py 188-192 runs scripts.debug_ball_motion, and that script calls the preparation function holding the four pass headers before its own ball-detection pass.",
+   "note": "Order only: the code runs motion first, then lane edges, then pins, then the lane mask, then the ball. The detail holds (separate program, 240-second limit, a detection rate beside the board). The inside of the motion step and the detector, lane-tracking and trajectory modules were not read."
+  },
+  {
+   "id": "ENGINE-B2",
+   "verdict": "corrected",
+   "statement_final": "In production the bowling path is classic image processing only: a learned ball detector, a newer lane-segmentation model and an AI lane helper all exist in the code, but each sits behind an off-by-default switch the service never sets, and the service's install list carries no learned-model library besides the pose model's.",
+   "number_final": null,
+   "what_i_opened": "service/app.py 188-195; scripts/debug_ball_motion.py 47-135 and 328-367; src/bowling/pipeline.py 504-615 (pin step outline) and guards at 933, 984, 1178, 1203; src/bowling/lane_tracking/gutter_detector.py 114-124, 176-205, 270-292; src/bowling/lane_tracking/pin_formation.py 1366-1384 and its except lines 1464-1469; git grep for callers of the foul-line gutter function in src and the script (definitions only, no call found); Dockerfile 1-41 and requirements-service.txt whole at 96827a9; git grep for os.environ in src/bowling (only an API key, read when the helper is switched on).",
+   "could_have_failed": "A search of the service's install list for learned-model libraries returned only the pose library on line 8, and the file was also read whole (10 lines), so a listed detector library would have shown. An environment switch for the three named models would have shown in the environment grep.",
+   "note": "One addition, because the switches alone do not prove 'classic only': the bowling code also holds two attempts at a fourth learned detector that have no switch, one in the gutter code (no caller found in the source tree) and one in the pin code (whether the service's settings reach it was not traced). Both fall back when their library is missing, and that library is not in the service's install list. This was read from the image recipe at the live commit, not from the running image. The detail holds: the service passes only the simple-detect switch plus an output path, and hand-drawn lane edges can be sent to override the detection."
+  }
+ ],
+ "missing": [
+  {
+   "statement": "The engine scores one body per video: for rep lifts it keeps the single best-scoring body out of up to five per frame, and for planks it asks the pose model for one body only.",
+   "number": null,
+   "sources": [
+    { "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pose/estimator.py", "lines": "265-267", "quote": "best_score, best_raw = candidates[0]" },
+    { "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/plank_analyzer.py", "lines": "219-225", "quote": "num_poses=1," }
+   ],
+   "why": "The mapper was asked to check 'one person assumed' and the pack never states it; a deck on strengths and weaknesses should say two people in the picture are not handled."
+  },
+  {
+   "statement": "Pushups still use the person picker written for a standing lifter, whose largest term rewards an upright body; only situps were moved to the tracker that follows one lying body.",
+   "number": null,
+   "sources": [
+    { "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pose/estimator.py", "lines": "83-94", "quote": "# --- Uprightness (weight 0.5) ---" },
+    { "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pose/tracking.py", "lines": "3-4", "quote": "The per-frame selector in estimator.py favours an upright lifter, which picks" },
+    { "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/config.py", "lines": "205-207", "quote": "\"pose_tracking\": True," }
+   ],
+   "why": "A weakness the code itself shows: a pushup body is level, so the picker's main term gives it nothing and a bystander standing in the picture would outscore the athlete. No failure was measured here; it is a risk read from the code."
+  },
+  {
+   "statement": "Automatic lift type knows four lifts only (situp, pushup, squat, plank); curls and deadlifts have settings in the engine but must be picked by hand.",
+   "number": "4 of the 6 lift types in the settings",
+   "sources": [
+    { "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/lift_type_classifier.py", "lines": "20", "quote": "SUPPORTED_TYPES = (\"situp\", \"pushup\", \"squat\", \"plank\")" },
+    { "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/config.py", "lines": "113-229", "quote": "\"deadlift\": {" }
+   ],
+   "why": "Sets the limit of the auto feature on one line; without it a reader will assume auto covers every lift."
+  },
+  {
+   "statement": "When automatic lift type finds nothing, or its guess is thrown away by the rep-count guard, the engine returns no count and no annotated video, only the guess scores.",
+   "number": null,
+   "sources": [
+    { "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/summary.py", "lines": "13-15", "quote": "if guess.detected is None:" },
+    { "path": "/Users/toka/code/bowling-app/scorer-eval-engine/service/app.py", "lines": "403-404", "quote": "if lift_type != 'auto' or report.get('detected_lift_type') is not None:" }
+   ],
+   "why": "Explains what a member sees when auto fails: the whole analysis has to be asked for again with a lift type, since nothing is kept from the first pass."
+  },
+  {
+   "statement": "The plank's hip-steadiness limit is a fixed 20 picture pixels, not scaled to the video's resolution or to how large the person appears.",
+   "number": "20 px",
+   "sources": [
+    { "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/plank_analyzer.py", "lines": "62-65", "quote": "HIP_Y_STDEV_MAX = 20.0      # px" },
+    { "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/plank_analyzer.py", "lines": "155-166", "quote": "hp_pt = (hp.x * w, hp.y * h)" }
+   ],
+   "why": "A hand-set threshold whose meaning changes with the phone's video resolution and the camera distance; it belongs with the hand-written-rules weakness. Its effect on real holds was not measured here."
+  }
+ ],
+ "not_covered": [
+  "Nothing was run: no engine, no tests, no video or image opened. Test numbers are counts of test functions in the code, not results.",
+  "Not read: the skeleton and summary-card drawing modules and the body of the overlay module (only its imports), tempo.py, camera_view.py, smoothing.py, and the hybrid, CIGPose and ONNX plank back-ends beyond their first lines.",
+  "Bowling: the detector, lane-tracking and trajectory modules and the inside of the motion step were not read; whether the entry-board field is ever filled was not established; whether the pin step's learned-detector attempt is reached under the service's settings was not traced.",
+  "The step where the app asks the member for a lift type was checked only as a backend flag; the frontend was not opened.",
+  "The backend clean-rep rule was read at the current commit of the worktree the live backend was deployed from; that this commit is the deployed one was not proven.",
+  "'Same result as one worker' for the rep-lift split rests on reading the matching logic and on a dated performance write-up; it was not re-measured.",
+  "No accuracy number for pushups, situps or planks on the live build was checked; the squat numbers are five sets from one member, one run each, from the 2026-12-13 evaluation.",
+  "That no learned bowling detector can load in production was read from the image recipe at the live commit, not from the running image.",
+  "How far rep times are off on clips with a wandering frame rate has never been measured."
+ ]
+}

@@ -1,15 +1,15 @@
 import React, { Fragment, useState } from "react";
-import { Link } from "react-router-dom";
 import type { ChallengeLeaderboardRow, ConsistencyBlock, ConsistencyThisWeek } from "../../lib/types";
 import { formatScoreValue, typeBonusClause } from "./metric";
 import {
   groupUploadsByDay,
   pointsReceipt,
   ringSegments,
-  timeLabel,
   typeColor,
   type ClubUpload,
+  type UploadAction,
 } from "./clubBreakdown";
+import UploadRow from "./UploadRow";
 
 interface ConsistencyHeroProps {
   block: ConsistencyBlock;
@@ -18,6 +18,8 @@ interface ConsistencyHeroProps {
   viewerRow: ChallengeLeaderboardRow | null;
   /** The viewer's uploads in the week in progress, shown behind a tap. */
   uploads?: ClubUpload[];
+  onRefreshUploads?: () => Promise<void>;
+  onUploadAction?: (id: string, action: "retry" | "reanalyse") => Promise<void>;
 }
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -53,7 +55,11 @@ export const viewerCaption = (block: ConsistencyBlock, row: ChallengeLeaderboard
   if (block.status === "ended") {
     return `Final: ${formatScoreValue(row.score, "consistency")} pts · ${row.weeks_met ?? 0} of ${block.weeks_total} weeks met`;
   }
-  if (week.met) return block.week_index < block.weeks_total ? "Quota met — the bar rises next week." : "Quota met.";
+  if (week.met) {
+    return block.week_index < block.weeks_total
+      ? `Week ${block.week_index}’s yours. Bar’s at ${week.quota + block.rules.ramp} on Monday.`
+      : `Week ${block.weeks_total}’s yours.`;
+  }
   return `Week ${block.week_index} quota: ${week.quota} lifts`;
 };
 
@@ -203,9 +209,39 @@ const Receipt: React.FC<{ week: ConsistencyThisWeek; block: ConsistencyBlock; sc
   );
 };
 
-const Uploads: React.FC<{ uploads: ClubUpload[]; tz: string }> = ({ uploads, tz }) => {
+const ACTION_LABEL: Record<Exclude<UploadAction, null>, string> = { retry: "Retry", reanalyse: "Re-analyse" };
+
+type RefreshState = "idle" | "loading" | "done" | "failed";
+
+const Uploads: React.FC<{
+  uploads: ClubUpload[];
+  tz: string;
+  onRefresh?: () => Promise<void>;
+  onAction?: (id: string, action: Exclude<UploadAction, null>) => Promise<void>;
+}> = ({ uploads, tz, onRefresh, onAction }) => {
   const [open, setOpen] = useState(false);
+  const [refresh, setRefresh] = useState<RefreshState>("idle");
+  const [busyId, setBusyId] = useState<string | null>(null);
   const days = open ? groupUploadsByDay(uploads, tz) : [];
+  const runRefresh = async () => {
+    if (!onRefresh || refresh === "loading") return;
+    setRefresh("loading");
+    try {
+      await onRefresh();
+      setRefresh("done");
+    } catch {
+      setRefresh("failed");
+    }
+  };
+  const runAction = async (id: string, action: Exclude<UploadAction, null>) => {
+    if (!onAction || busyId) return;
+    setBusyId(id);
+    try {
+      await onAction(id, action);
+    } finally {
+      setBusyId(null);
+    }
+  };
   return (
     <div>
       <button
@@ -216,12 +252,32 @@ const Uploads: React.FC<{ uploads: ClubUpload[]; tz: string }> = ({ uploads, tz 
         className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 text-[13px] font-semibold text-white hover:bg-white/10"
       >
         <span>
-          This week&apos;s uploads <span className="text-white/60">· {uploads.length}</span>
+          This week’s uploads <span className="text-white/60">· {uploads.length}</span>
         </span>
         <span aria-hidden="true" className="text-white/60">{open ? "▴" : "▾"}</span>
       </button>
       {open && (
         <div data-testid="consistency-uploads" className="mt-2 flex flex-col">
+          {onRefresh && (
+            <div className="flex items-center justify-end">
+              <button
+                type="button"
+                data-testid="consistency-uploads-refresh"
+                onClick={runRefresh}
+                disabled={refresh === "loading"}
+                aria-busy={refresh === "loading"}
+                className="min-h-[44px] min-w-[44px] rounded-lg px-3 text-[13px] font-semibold text-[#9fc2ff] hover:bg-white/5 disabled:opacity-60"
+              >
+                {refresh === "loading"
+                  ? "Refreshing…"
+                  : refresh === "done"
+                    ? "Updated · Refresh"
+                    : refresh === "failed"
+                      ? "Couldn’t refresh · Try again"
+                      : "Refresh"}
+              </button>
+            </div>
+          )}
           {days.map((d) => (
             <Fragment key={d.day}>
               <div
@@ -231,34 +287,26 @@ const Uploads: React.FC<{ uploads: ClubUpload[]; tz: string }> = ({ uploads, tz 
                 {d.day}
               </div>
               {d.items.map((u) => (
-                <Link
+                <UploadRow
                   key={u.id}
-                  to={u.href}
-                  data-testid={`consistency-upload-${u.id}`}
-                  className="flex min-h-[52px] items-center gap-3 border-t border-white/[.06] py-1.5 text-white no-underline hover:bg-white/5"
-                >
-                  <span
-                    className="flex h-10 w-10 flex-none items-center justify-center rounded-[10px] border"
-                    style={{ background: `${typeColor(u.liftType)}22`, borderColor: `${typeColor(u.liftType)}55` }}
-                    aria-hidden="true"
-                  >
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: typeColor(u.liftType) }} />
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="flex items-baseline gap-1.5 text-[14px] font-bold">
-                      <span>{u.liftType}</span>
-                      {u.seconds != null && <span className="font-medium text-white/60">{u.seconds.toFixed(1)} s</span>}
-                    </span>
-                    <span className="text-[12px] text-white/60">{timeLabel(u.at, tz)}</span>
-                  </span>
-                  {u.failed ? (
-                    <span className="text-[12px] font-semibold text-white/60">failed</span>
-                  ) : u.lifts == null ? (
-                    <span className="text-[12px] font-semibold text-white/60">analysing</span>
-                  ) : (
-                    <span className="text-[16px] font-extrabold tabular-nums text-green-300">+{fmt(u.lifts)}</span>
-                  )}
-                </Link>
+                  upload={u}
+                  tz={tz}
+                  testIdPrefix="consistency-upload"
+                  trailing={
+                    u.action && onAction ? (
+                      <button
+                        type="button"
+                        data-testid={`consistency-upload-action-${u.id}`}
+                        onClick={() => runAction(u.id, u.action!)}
+                        disabled={busyId !== null}
+                        aria-busy={busyId === u.id}
+                        className="min-h-[44px] min-w-[44px] flex-none rounded-lg border border-white/15 px-2.5 text-[12px] font-semibold text-white hover:bg-white/10 disabled:opacity-60"
+                      >
+                        {busyId === u.id ? "…" : ACTION_LABEL[u.action]}
+                      </button>
+                    ) : null
+                  }
+                />
               ))}
             </Fragment>
           ))}
@@ -269,7 +317,14 @@ const Uploads: React.FC<{ uploads: ClubUpload[]; tz: string }> = ({ uploads, tz 
 };
 
 /** 100 Club hero: the week line, the viewer's ring, legend, points receipt and uploads, and this week's type leaders. */
-const ConsistencyHero: React.FC<ConsistencyHeroProps> = ({ block, liftTypes, viewerRow, uploads = [] }) => {
+const ConsistencyHero: React.FC<ConsistencyHeroProps> = ({
+  block,
+  liftTypes,
+  viewerRow,
+  uploads = [],
+  onRefreshUploads,
+  onUploadAction,
+}) => {
   const week = viewerRow?.this_week ?? null;
   const streak = viewerRow?.streak ?? 0;
   const live = block.status === "live";
@@ -314,7 +369,9 @@ const ConsistencyHero: React.FC<ConsistencyHeroProps> = ({ block, liftTypes, vie
         <div className="mt-3.5 flex flex-col gap-3.5">
           <Legend week={week} liftTypes={liftTypes} />
           <Receipt week={week} block={block} score={viewerRow!.score} />
-          {uploads.length > 0 && <Uploads uploads={uploads} tz={block.rules.tz} />}
+          {uploads.length > 0 && (
+            <Uploads uploads={uploads} tz={block.rules.tz} onRefresh={onRefreshUploads} onAction={onUploadAction} />
+          )}
         </div>
       )}
 

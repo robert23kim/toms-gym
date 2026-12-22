@@ -75,7 +75,7 @@ describe("Index (quiet-gym home)", () => {
     expect(screen.getByText("Summer Plank Challenge").closest("a")).toHaveAttribute("href", "/challenges/c1");
     expect(screen.getByText("Plank")).toBeInTheDocument();
     expect(screen.queryByText("Old Squat-Off")).toBeNull();
-    expect(screen.getByText(/tonight's to-do/i)).toBeInTheDocument();
+    expect(screen.getByText(/tonight’s to-do/i)).toBeInTheDocument();
   });
 
   it("keeps only the lift to-do row for anyone but the owner", async () => {
@@ -86,7 +86,7 @@ describe("Index (quiet-gym home)", () => {
     expect(screen.queryByText("Bowling night")).toBeNull();
     expect(screen.queryByText(/bowling/i)).toBeNull();
     expect(screen.queryByText(/golf/i)).toBeNull();
-    expect(screen.getByText("Log a lift").closest("a")).toHaveAttribute("href", "/lift/upload");
+    expect(screen.getByText("Upload a lift").closest("a")).toHaveAttribute("href", "/lift/upload");
   });
 
   it("keeps the standing to-do rows for the owner when nothing is ongoing", async () => {
@@ -97,7 +97,7 @@ describe("Index (quiet-gym home)", () => {
     expect(screen.getByText("Snap tonight's bowling recap").closest("a")).toHaveAttribute("href", "/bowling/snap");
     expect(screen.getByText("Snap a bowling game").closest("a")).toHaveAttribute("href", "/bowling/snap");
     expect(screen.getByText("Snap a golf scorecard").closest("a")).toHaveAttribute("href", "/golf/snap");
-    expect(screen.getByText("Log a lift").closest("a")).toHaveAttribute("href", "/lift/upload");
+    expect(screen.getByText("Upload a lift").closest("a")).toHaveAttribute("href", "/lift/upload");
   });
 
   it("renders the demo loop with only the plank scene for anyone but the owner", async () => {

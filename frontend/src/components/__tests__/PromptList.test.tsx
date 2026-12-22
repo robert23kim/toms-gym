@@ -51,7 +51,7 @@ describe("PromptList", () => {
     expect(screen.getByText("Situp challenge").closest("a")).toHaveAttribute("href", "/challenges/c1");
     expect(screen.getByText("Squat-off").closest("a")).toHaveAttribute("href", "/challenges/c2");
     expect(screen.getByText("Snap a golf scorecard").closest("a")).toHaveAttribute("href", "/golf/snap");
-    expect(screen.getByText("Log a lift").closest("a")).toHaveAttribute("href", "/lift/upload");
+    expect(screen.getByText("Upload a lift").closest("a")).toHaveAttribute("href", "/lift/upload");
   });
 
   it("offers camera and library pickers on both bowling rows", () => {
@@ -97,7 +97,7 @@ describe("PromptList", () => {
 
   it("gives a bodyweight challenge record and upload pickers, and keeps weighted ones as links", () => {
     renderList("u1");
-    expect(screen.getByTestId("home-challenge-c1-record")).toHaveAttribute("capture", "environment");
+    expect(screen.getByTestId("home-challenge-c1-record")).toHaveAttribute("capture", "user");
     expect(screen.getByTestId("home-challenge-c1-upload")).toHaveAttribute("accept", "video/*");
     expect(screen.getByText("Situp challenge").closest("a")).toBeNull();
     expect(screen.getByText("Squat-off").closest("a")).toHaveAttribute("href", "/challenges/c2");
@@ -114,7 +114,7 @@ describe("PromptList", () => {
       expect(resumable.uploadVideo).toHaveBeenCalledTimes(1);
       const [file, fields, , options] = (resumable.uploadVideo as jest.Mock).mock.calls[0];
       expect(file).toBe(clip);
-      expect(fields).toEqual({ competition_id: "c1", lift_type: "Situp", weight: "0", user_id: "u1" });
+      expect(fields).toEqual({ competition_id: "c1", lift_type: "Situp", weight: "0", user_id: "u1", delete_video_after_analysis: false });
       expect(options).toEqual({ compression: "auto" });
       expect(api.triggerLiftingAnalysis).toHaveBeenCalledWith("a9");
     },

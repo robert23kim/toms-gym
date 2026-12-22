@@ -5,6 +5,7 @@ import { boardReps, type RepReport } from "../../lib/cleanReps";
 import { formatScoreValue } from "./metric";
 import { startDayLabel } from "./ConsistencyHero";
 import { inChallenge } from "../../lib/standing";
+import type { SittingCopy } from "../../lib/sitting";
 
 export type ConsistencyReport = RepReport & { total_in_plank_s?: number | null };
 
@@ -69,7 +70,7 @@ function clubAttempt({ board, userId, report, attemptAt }: ClubArgs) {
   return { block, lifts, row, week, warmup, afterEnd, inLiveWeek };
 }
 
-const firstName = (name: string | null | undefined) => (name || "").trim().split(/\s+/)[0] || "Someone";
+export const firstName = (name: string | null | undefined) => (name || "").trim().split(/\s+/)[0] || "Someone";
 
 /** Share text for a 100 Club video: lifts and the week, never a rank. */
 export function consistencyShareText(
@@ -91,8 +92,19 @@ interface Props {
   attemptAt?: string | null;
   isOwner?: boolean;
   athleteName?: string | null;
+  /** What this sitting has added; shown under the week line. */
+  sitting?: SittingCopy | null;
   className?: string;
 }
+
+/** "This sitting: 2 sets, 55.5 lifts." with the numbers in the foreground colour. */
+export const SittingLine: React.FC<{ copy: SittingCopy; className?: string }> = ({ copy, className = "" }) => (
+  <p data-testid="sitting-total" className={`tabular-nums ${className}`}>
+    {copy.lead}
+    {copy.strong && <span className="font-semibold text-foreground">{copy.strong}</span>}
+    {copy.tail}
+  </p>
+);
 
 /** Result-page block on a 100 Club board: what this upload added and where the week stands. */
 const ConsistencyResult: React.FC<Props> = ({
@@ -102,6 +114,7 @@ const ConsistencyResult: React.FC<Props> = ({
   attemptAt,
   isOwner = true,
   athleteName,
+  sitting,
   className = "",
 }) => {
   if (!board.consistency) return null;
@@ -136,6 +149,7 @@ const ConsistencyResult: React.FC<Props> = ({
     <div data-testid="consistency-result" className={`rounded-xl border border-accent/30 bg-accent/5 p-4 ${className}`}>
       <p className="text-lg font-semibold tabular-nums">{headline}</p>
       {weekText && <p className="mt-1 text-sm text-muted-foreground tabular-nums">{weekText}</p>}
+      {sitting && <SittingLine copy={sitting} className="mt-1 text-sm text-muted-foreground" />}
       <Link to={`/challenges/${board.competition_id}`} className="mt-3 inline-block text-sm font-medium text-accent hover:underline">
         See the board →
       </Link>

@@ -16,6 +16,10 @@ import {
   GolfScoresUpdateRequest,
   GolfScoresUpdateResponse,
   BowlingResult,
+  Recount,
+  AdminRecount,
+  LiftingReport,
+  ChallengeLeaderboardRow,
 } from './types';
 
 // Collection of default challenge images for variety
@@ -390,7 +394,9 @@ export async function getChallengeLeaderboard(id: string): Promise<ChallengeLead
   return response.data;
 }
 
-export async function triggerLiftingAnalysis(attemptId: string): Promise<{ lifting_result_id: string; status: string }> {
+export const ANALYSIS_IN_PROGRESS = "Analysis already in progress";
+
+export async function triggerLiftingAnalysis(attemptId: string): Promise<{ lifting_result_id: string; status: string; message?: string }> {
   const response = await axios.post(`${API_URL}/lifting/analyze/${attemptId}`);
   return response.data;
 }
@@ -407,8 +413,10 @@ export async function changeLiftType(attemptId: string, liftType: string, userId
   return response.data;
 }
 
-export async function getLiftingResult(attemptId: string): Promise<LiftingResult> {
-  const response = await axios.get(`${API_URL}/lifting/result/${attemptId}`);
+/** Public view; pass the device's user id to get the owner view (claim, note, recount_eligible). */
+export async function getLiftingResult(attemptId: string, userId?: string | null): Promise<LiftingResult> {
+  const query = userId ? `?user_id=${encodeURIComponent(userId)}` : "";
+  const response = await axios.get(`${API_URL}/lifting/result/${attemptId}${query}`);
   return response.data;
 }
 
@@ -553,6 +561,77 @@ export async function fetchTickets(
     adminHeaders(),
   );
   return response.data.tickets || [];
+}
+
+// ---------------------------------------------------------------------------
+// Recounts — second opinion on a lift analysis.
+// Mirrors docs/superpowers/specs/2026-12-13-second-opinion-design.md section 5.4.
+// ---------------------------------------------------------------------------
+
+export async function askRecount(
+  attemptId: string,
+  body: { user_id: string; value: number; note?: string },
+): Promise<{ recount: Recount }> {
+  const response = await axios.post(`${API_URL}/attempts/${attemptId}/recount`, body);
+  return response.data;
+}
+
+export type RecountListStatus = "open" | "decided" | "not_checked" | "all";
+
+export async function fetchRecounts(
+  filters: { status?: RecountListStatus; attemptId?: string; limit?: number } = {},
+): Promise<AdminRecount[]> {
+  const params = new URLSearchParams();
+  if (filters.status) params.set("status", filters.status);
+  if (filters.attemptId) params.set("attempt_id", filters.attemptId);
+  if (filters.limit !== undefined) params.set("limit", String(filters.limit));
+  const query = params.toString();
+  const response = await axios.get(`${API_URL}/recounts${query ? `?${query}` : ""}`, adminHeaders());
+  return response.data.recounts || [];
+}
+
+export async function countRecount(id: string, value: number): Promise<AdminRecount> {
+  const response = await axios.post(`${API_URL}/recounts/${id}/count`, { value }, adminHeaders());
+  return response.data.recount ?? response.data;
+}
+
+export interface BoardEffect {
+  finished_week?: boolean;
+  before: ChallengeLeaderboardRow | null;
+  after: ChallengeLeaderboardRow | null;
+}
+
+export interface RecountDecision {
+  outcome?: "accepted" | "kept";
+  applied?: number;
+  recount: AdminRecount;
+  result?: { report: LiftingReport };
+  board_effect?: BoardEffect;
+}
+
+export async function decideRecount(
+  id: string,
+  body:
+    | { decision: "accept"; final_value?: number; dry_run?: boolean; confirm_finished_week?: boolean }
+    | { decision: "keep" },
+): Promise<RecountDecision> {
+  const response = await axios.put(`${API_URL}/recounts/${id}`, body, adminHeaders());
+  return response.data;
+}
+
+export async function revertRecount(id: string): Promise<{ recount: AdminRecount }> {
+  const response = await axios.post(`${API_URL}/recounts/${id}/revert`, {}, adminHeaders());
+  return response.data;
+}
+
+export async function voidRecount(id: string, reason: string): Promise<{ recount: AdminRecount }> {
+  const response = await axios.post(`${API_URL}/recounts/${id}/void`, { reason }, adminHeaders());
+  return response.data;
+}
+
+export async function reopenRecount(id: string): Promise<{ recount: AdminRecount }> {
+  const response = await axios.post(`${API_URL}/recounts/${id}/reopen`, {}, adminHeaders());
+  return response.data;
 }
 
 export async function updateTicketStatus(

@@ -1,0 +1,186 @@
+{
+ "area": "backlog",
+ "status": "DONE",
+ "verdicts": [
+  {
+   "id": "BACKLOG-1",
+   "verdict": "corrected",
+   "statement_final": "Decide whether to ship the squat fix that is built and waiting, which removed the double-counting on the two sets that showed it, or to run one more round on it first.",
+   "number_final": "today's build counts 60 reps for a true 35 on one member's squat set, one of 7 hand-counted squat sets (2026-12-13)",
+   "what_i_opened": "docs/sessions/2026-12-13-squat-accuracy/refute.md lines 3-13, 19-27, 42-58, 62, 88-95, 108, 114-118; docs/plans/2026-12-13-squat-accuracy-handoff.md lines 3, 13-23. Engine repo /Users/toka/code/bowling-app/scorer-eval-engine (head 96827a9, clean): git branch -r --contains 6c35eab (no output), git branch --contains 6c35eab (one local branch), git rev-list --count 96827a9..6c35eab = 6, git grep max_depth / min_descent_share at 96827a9 -- src (exit 1) and at 6c35eab (rep_segmenter.py:151-185, 342-368; config.py:139). Ground truth traffic block.",
+   "could_have_failed": "The same branch -r --contains command lists one remote branch for the live commit 96827a9, and the same grep hits nine lines on the fix commit, so both empty results were able to come out non-empty. I recounted the within-1-rep tallies row by row from the two tables; any row off by more than one would have changed them.",
+   "note": "DECISION for the owner, still open: 100% of traffic is on the live build and the fix has none. Wording changed: 'finished' and 'stops most double-counted squats' say more than the evidence. The fix did not meet its own acceptance bar, and the doubling was seen and removed on two sets by one member in one room. Recounted and holding: on the 7 sets it was built on, 7 of 7 within 1 rep (today's build 3 of 7); on 5 unseen sets, 4 of 5 (today's build 2 of 5); one unseen set reads 33 for a true 29 where today's build reads 27; all 5 unseen sets are one person. Three values were fitted to these clips, not two, and none is in today's code. The fix has no copy off the laptop. The fix is also the service's newest revision, so any update that sends traffic to the newest revision would ship it without a decision. Sizes S and M are the mapper's judgment."
+  },
+  {
+   "id": "BACKLOG-2",
+   "verdict": "corrected",
+   "statement_final": "Turn the hand-counted accuracy check into a repeatable test that every engine change must pass, instead of a laptop session someone has to start by hand.",
+   "number_final": "47 clips have a hand count and a saved production answer; 45 have recorded poses, and replaying those gives production's count on 42 of 45 (2026-12-13)",
+   "what_i_opened": "docs/sessions/2026-12-13-squat-accuracy/refute.md lines 36, 81, 99; docs/sessions/2026-12-13-squat-accuracy/capture/dumps.json (45 entries: all replayable; headline count or hold equal to the saved answer on 42; every value equal within 1e-9 on 38; the 3 misses are one rep on two situp sets and 0.08 s on a plank); docs/sessions/2026-12-19-scorer-eval-week/guards.json (50 clips: hand count on 47, saved answer on 50, pose file on 45); pose files on disk 21 + 24. In /Users/toka/code/toms_gym: git ls-files and git log --all --oneline -1 on backend/tools/scorer_eval and the four evaluation folders under docs/sessions = 0 each. Engine tree at 96827a9: 462 paths, none under .github, .gitlab, cloudbuild, .circleci, Jenkinsfile or Makefile; data/lifting/golden holds only .gitkeep; five test files under tests/test_lifting name real clips. Backend .github/workflows/ci-cd.yml lines 3-7 and 27-30; backend/tools/run_ci_tests.sh (44 test entries, grep for accuracy, scorer, truth, golden: exit 1).",
+   "could_have_failed": "Canaries: git ls-files backend/tools lists 9 tracked files and git log --all finds docs/perf, so the zero counts are not a path error; the CI file pattern finds .github/workflows/ci-cd.yml in the backend tree; the grep on run_ci_tests.sh counts 44 lines for 'tests/'. The replay tally comes from the saved per-clip file and would read 45 of 45 if every replay matched.",
+   "note": "Still open. Numbers changed: the pack said 46 pose files replay exactly and 45 clips have hand counts. The saved files show 45 clips with recorded poses; replaying them gives production's count on 42, and matches to the last digit on 38. The 3 misses are one rep on two situp sets and a fraction of a second on a plank, on poses recorded on a different machine from the saved answer. 47 clips have a hand count (3 of the 45 with poses have none, and 5 unseen squat sets have a count but no poses). 'One-off' changed: the check has been run by hand in three sessions since 2026-12-12 and a fourth started today; none of it runs automatically. Stronger than the pack: not only the tools but the hand counts, saved answers and pose recordings are on no branch of the repository on this laptop. Caveat for the slide: the engine's own tests include a few built from real clips, but nothing runs them automatically, and the backend's automatic tests run only for its main branch, which production is not built from. Size M is the mapper's judgment."
+  },
+  {
+   "id": "BACKLOG-3",
+   "verdict": "corrected",
+   "statement_final": "Collect squat videos from more people and rooms, hand-count them before anyone tunes on them, and keep them aside as the honest test set.",
+   "number_final": "5 unseen squat sets, all from 1 person (2026-12-13); of 7 squat sets uploaded from 2026-12-12 to 2026-12-19, only 2 still have video, both from that same person",
+   "what_i_opened": "docs/sessions/2026-12-13-squat-accuracy/refute.md lines 42, 58; docs/plans/2026-12-13-squat-accuracy-handoff.md lines 3, 25, 66-76; docs/sessions/2026-12-13-scorer-last5/refute.md lines 65-66. Listing of docs/sessions for folders dated 2026-12-13 or later. docs/sessions/2026-12-19-scorer-eval-week: guards.json (50 clips from 4 people, 39 from 2 of them; 12 squat clips, 10 from one person, who also supplies all 5 unseen ones), prod/attempts.json and prod/attempts-raw.json joined on the uploader field (42 sets created 2026-12-12 to 2026-12-19; 3 already in the 50-clip list; of the 39 new ones 27 have video, all from the same 2 people who supply the 39; 12 have none, all with the delete-after-analysis option on, all uploaded 2026-12-12, including all 10 sets from two people who have no clip in the list; squat: 2 with video, 5 without), prod/fetch.py lines 11, 29-44.",
+   "could_have_failed": "The folder listing returned 14 entries including one dated today, so the pack's 'nothing newer than 2026-12-13' was able to fail and did. The join on the uploader field would show a kept squat video for a new person if one existed; it shows kept videos for two people, both already in the test set, and none for the other two.",
+   "note": "Still open, with two changes. First, 'every unseen test set comes from one member' is true only for squats: the other December round held back 5 sets from a different person, none of them squats. Second, the pack's still-open check missed an evaluation folder created today. It shows why the item is still open: between 2026-12-12 and 2026-12-19, 39 new sets came in from 4 people, but video remains for only 27, all from the 2 people who already supply 39 of the 50 test clips. The other 12 were uploaded with the 'delete my video after analysis' option on, and they include every set from the two people who are not yet in the test set, 5 of them squats. So the members who would widen the test set are the ones whose videos cannot be hand-counted. These counts come from files another stage of today's run exported; I did not query production. Size S is the mapper's judgment."
+  },
+  {
+   "id": "BACKLOG-4",
+   "verdict": "corrected",
+   "statement_final": "Point the 'count it again' feature at a counter that actually works differently, because today it asks an older build of the same counter.",
+   "number_final": "the recount build counted higher than today's build on 0 of 32 hand-counted rep clips (2026-12-13)",
+   "what_i_opened": "/Users/toka/code/toms_gym-second-opinion/docs/reference/second-opinion.md lines 6, 10, 44, 62-65, 76-78; docs/sessions/2026-12-13-second-opinion/notes-qa.md line 79; docs/sessions/2026-12-13-scorer-last5/refute.md lines 10, 55. Engine repo: git merge-base --is-ancestor 5cc80bc 96827a9 (exit 0), git rev-list --count 5cc80bc..96827a9 = 7 and the 7 subjects. Ground truth SECOND_READER_* values.",
+   "could_have_failed": "The same ancestry command exits 1 for the live commit against the engine's main, so exit 0 here is a real answer. The 0 of 32 would be contradicted by any changed clip where the older build read higher; the 2026-12-13 check lists every clip that changed between the two builds and in each the older build's count is lower or equal.",
+   "note": "DECISION for the owner, still open. The sentence is unchanged; the number gains its scope and date, and the supporting reason is changed. The recount does not 'almost always agree' with the first count (on the 11 clips the first count got wrong it returned the same number on 4). What matters is that a recount can only raise a count and the older build did not count higher on any hand-counted clip, so no request on those clips would have changed a score. The two builds are 7 commits apart, all of them counting fixes (the feature's own doc says 'about a dozen'; the repository says 7). I did not recompute 0 of 32 clip by clip, only cross-checked it. No squat recount has ever been asked in production. Size M to L is the mapper's judgment."
+  },
+  {
+   "id": "BACKLOG-5",
+   "verdict": "corrected",
+   "statement_final": "Stamp each rep with the video's real frame times instead of dividing by the average frame rate.",
+   "number_final": "up to 0.72 s timing drift on one squat set (2026-12-13)",
+   "what_i_opened": "Engine at 96827a9: src/lifting/analysis/analyze.py lines 574-577 ('rm.start_s = round(rep.start_frame / fps, 2)'); the rate comes from src/lifting/pose/estimator.py lines 307 and 355 and src/lifting/pose/parallel.py lines 62 and 277 ('fps = cap.get(cv2.CAP_PROP_FPS)'), handed on in src/lifting/pipeline.py lines 231-244. git grep for POS_MSEC, pkt_pts, pts_time in src/lifting and service: exit 1. docs/sessions/2026-12-13-squat-accuracy/refute.md lines 31, 64.",
+   "could_have_failed": "The grep for real frame timestamps ran on the same paths where a grep for CAP_PROP_FPS returns four hits, so a timestamp read would have shown up if the code had one.",
+   "note": "Still open in today's build. The sentence and the number are unchanged; the supporting detail is changed in two places. 'Phone videos often vary their frame rate' rests on one squat set, so say 'can vary'. Whether members see these rep times on a page was not checked, so say 'the reported rep times'. The pack's second source (pipeline.py line 299) is the line that sets the rate for the drawn video, not for rep times; the lines listed here are the right ones and say the same thing. On that one set the timing error cost 3 matches against the hand count (24 of 30 matched instead of 27). Size S is the mapper's judgment."
+  },
+  {
+   "id": "BACKLOG-6",
+   "verdict": "confirmed",
+   "statement_final": "Merge the code that production actually runs into each repository's main branch.",
+   "number_final": "18 live engine commits not on the engine's shared main, which last moved 2026-11-14",
+   "what_i_opened": "Engine repo: git merge-base --is-ancestor 96827a9 main and origin/main (exit 1 both), git rev-list --count origin/main..96827a9 = 18 (20 against the local main), git rev-list --count 96827a9..origin/main = 0, origin/main tip dated 2026-11-14, git branch -r --contains 96827a9 (one branch). Backend worktree /Users/toka/code/toms_gym-second-opinion: head fe85812, backend and deploy.py clean, git diff --stat 9c7b153 HEAD -- backend deploy.py (empty), git branch -r --contains for 9c7b153, efc3026 and fe85812 (0 each), origin/main is an ancestor of the head, git rev-list --count origin/main..HEAD = 148. second-opinion.md line 47.",
+   "could_have_failed": "Canaries: main against itself exits 0 on the ancestry test; the engine's live commit is found on one remote branch and the backend's origin/main tip on four, so the zero remote copies for the backend commits is a real zero.",
+   "note": "Still open. Add for the backend: production's backend is 148 commits ahead of its shared main (also last moved 2026-11-14) and that code has no remote copy at all, while the engine's live branch is pushed. Both merges would be plain fast-forwards, which supports size S (the mapper's judgment). The pack names the backend's live commit as the worktree head; that head is a docs-only commit made after the deploy, with identical backend code. Remote state is what the local clones last recorded; I could not fetch."
+  },
+  {
+   "id": "BACKLOG-7",
+   "verdict": "corrected",
+   "statement_final": "Decide whether to finish or drop the July work that runs each analysis as a separate job and turns away over-long videos before analysing them.",
+   "number_final": "22 backend commits and 7 engine commits, unmerged and untouched since 2026-07-06",
+   "what_i_opened": "Backend worktree: git merge-base --is-ancestor feat/analysis-pipeline-hardening HEAD (exit 1), git rev-list --count HEAD..feat/analysis-pipeline-hardening = 22, tip 9723efd dated 2026-07-06, merge base dated 2026-07-05 with 514 commits on the live side since, git branch -r --contains 9723efd = 0, the branch's services/analysis_dispatch.py lines 40-41 and 157-160; live deploy.py lines 688-689; live backend/toms_gym/integrations/lifting_processor.py line 277 ('timeout=890,'). Engine repo: MAX_ANALYSIS_DURATION found only on local branch feat/normalize-before-analyze (service/app.py lines 40, 62; tip f4e54a8 dated 2026-07-06, 7 commits not in the live build, no remote copy); grep for a length check in live src and service. Live frontend/src/lib/inAppRecorder.ts line 7. docs/sessions/2026-12-19-scorer-eval-week/prod/attempts-raw.json (42 sets since 2026-12-12: all completed, no error message, longest stored analysis time 410 s) and prod/fetch.py lines 38-42. Ground truth: dispatch mode tasks, engine request limit 880 s.",
+   "could_have_failed": "Canaries: main is an ancestor of the live head (exit 0) under the same command; the length-check grep hits the unmerged engine branch twice and the live build zero times; the dispatch-mode grep finds the live setting in deploy.py. The export query has no status filter and keeps sets with no result row, so a failed or unfinished analysis would have appeared in it.",
+   "note": "DECISION for the owner, still open. Three changes. The work is two unmerged branches in two repositories, not one, and neither has a copy off the laptop; the over-long-video check is in the engine branch. 'No length limit' is too strong: the in-app recorder stops at 10 minutes, but a video picked from the phone is not checked for length anywhere in the live backend or engine. And the size of the risk today: in an export saved today, all 42 sets uploaded since 2026-12-12 finished their analysis without an error, and the longest took 410 s against the 880 s limit, on the build that was live before 2026-12-13. The backend does hold the call open for up to 890 s. Size M to L is the mapper's judgment."
+  },
+  {
+   "id": "BACKLOG-8",
+   "verdict": "confirmed",
+   "statement_final": "Remove the production setting that says videos are resized before analysis, because no live code reads it.",
+   "number_final": null,
+   "what_i_opened": "Engine at 96827a9, whole tree: git grep -i normalize_before (exit 1) and git grep NORMALIZE (no hits). Backend head: git grep NORMALIZE_BEFORE -- backend deploy.py (exit 1). docs/perf/2026-09-05-upload-analysis-performance-findings.md lines 87-93; docs/reference/pushup-challenge.md line 7. Tip of the unmerged engine branch that would read it (f4e54a8). Ground truth env still lists the setting as true.",
+   "could_have_failed": "The canary grep for LIFT_POSE_WORKERS on the same commit returns five hits, and the unmerged engine branch does contain the setting's code, so a reader in the live build would have been found.",
+   "note": "Still open: the setting is on in production and nothing in today's build reads it. This item and the July work in BACKLOG-7 are two answers to the same thing (remove the setting, or merge the code that reads it), so a slide should not count them twice. A reference note in the repository still warns whoever deploys the engine to keep passing this setting. Size S is the mapper's judgment."
+  },
+  {
+   "id": "BACKLOG-9",
+   "verdict": "confirmed",
+   "statement_final": "Delete the old background polling code that the queue replaced in July.",
+   "number_final": "clean-up due since 2026-07-10",
+   "what_i_opened": "Live backend head: backend/toms_gym/integrations/lifting_processor.py lines 56-64 and 86; backend/toms_gym/integrations/bowling_processor.py lines 43, 47, 73; deploy.py lines 682-689. git show feat/analysis-pipeline-hardening:docs/sessions/2026-07-06-analysis-jobs-cutover.md lines 41-44 ('flipping to jobs woke the dormant pollers'). docs/sessions/2026-07-06-ship-day.md line 58; docs/plans/2026-07-05-analysis-pipeline-hardening.md line 180. Ground truth env (both processors enabled, poll interval 5, mode tasks).",
+   "could_have_failed": "The grep that finds the polling function in both files would have returned nothing had the code been removed; the same grep finds the stand-down test on the exact word in both files.",
+   "note": "Still open: the polling code for both lifting and bowling is in the live tree and is held off only while the mode setting reads exactly 'tasks'. The pack cited no source for 'came back to life by accident' or the due date; both are in dated notes (2026-07-06), opened above. Caveat for the slide: the deploy script names the poller as the rollback path, so deleting it also removes that fallback, and the job-running code it shares with the queue has to stay. Size S is the mapper's judgment."
+  },
+  {
+   "id": "BACKLOG-10",
+   "verdict": "confirmed",
+   "statement_final": "Fix the queue-wait timer so it starts when a job is queued, not when the result row was first created.",
+   "number_final": "4059 s and 4722 s reported for jobs that started within seconds (2 production samples, 2026-09-05)",
+   "what_i_opened": "Live backend head: backend/toms_gym/integrations/lifting_processor.py lines 238-245; backend/toms_gym/services/analysis_timing.py lines 36-43; backend/toms_gym/routes/lifting_routes.py lines 55-61; backend/toms_gym/integrations/bowling_processor.py line 157. git grep queued_at -- backend/toms_gym (exit 1). docs/perf/2026-09-05-upload-analysis-performance-findings.md lines 16, 107-110, 191-192.",
+   "could_have_failed": "The canary grep for queue_wait in the same folder returns nine lines, so a queued-at field would have been found if one had been added.",
+   "note": "Still open. The two samples are from an earlier backend build (2026-09-05); the code path is unchanged today. It only misreports jobs that are queued a second time (a re-analysis); a first analysis is timed correctly. Size S is the mapper's judgment."
+  },
+  {
+   "id": "BACKLOG-11",
+   "verdict": "confirmed",
+   "statement_final": "Stop making arm-movement highlight clips for squats, which draw the elbow and use curl measure names.",
+   "number_final": null,
+   "what_i_opened": "Engine at 96827a9: src/lifting/pipeline.py lines 91-92, 281-286, 393, 397-401, 453-470; src/lifting/analysis/analyze.py lines 67-81, 104, 136, 379-380, 512-514, 556-563; src/lifting/config.py lines 238-256. Live frontend/src/pages/VideoPlayer.tsx lines 915, 962. docs/plans/2026-12-13-squat-accuracy-handoff.md line 109. Ground truth SKIP_METRIC_CLIPS_FOR.",
+   "could_have_failed": "The analysis code has three measure builders (generic, situp, deadlift). Had squats used their own, line 563 would route them away from the generic one; it routes only situps away, and the generic builder's keys are the four the clip renderer draws. Had squat been in the skip setting, the ground truth would list it; it lists two other lifts.",
+   "note": "Still open. Two caveats: the cost in seconds for a squat was not measured (the pack gives no number and none was found), and the result page shows a clip whenever one exists, so switching these off changes what members see on a squat result. Size S is the mapper's judgment."
+  },
+  {
+   "id": "BACKLOG-12",
+   "verdict": "corrected",
+   "statement_final": "Find out why two cloud machines running the same build can score the same video slightly differently, and make the count repeatable.",
+   "number_final": "all 6 test clips that ran on both machines differed in some score, and the rep count differed by one on 2 of them (2026-11-14, an earlier build)",
+   "what_i_opened": "docs/perf/2026-11-14-engine-perf-deploy.md lines 37-39; docs/sessions/2026-11-13-perf-loop/baseline.md lines 5-10, 23-25, 41; docs/sessions/2026-11-13-perf-loop/cloudrun-base/instances.tsv (16 requests, 2 machine ids; 6 of the 8 clips ran on both, 2 on one machine only) and compare.txt (every section header and result line, and the rep-total and plank-hold lines: 14 vs 13 and 30 vs 31 on two situp sets, 82.79 vs 82.19 s on a plank, 26 vs 25 on a pushup set against the laptop copy); docs/sessions/2026-12-13-squat-accuracy/capture/dumps.json; docs/sessions/2026-12-13-squat-accuracy/refute.md line 30.",
+   "could_have_failed": "The machine list would show one id if every request had landed on the same machine; it shows two. Each of the 6 clips that saw both machines matches the reference on one run and fails on the other; a clip that behaved the same on both would match on both, as the two single-machine clips do.",
+   "note": "Not re-measured on today's build (read-only). Four changes. 'Two kinds of machine' is a guess in the source: its notes say the two were told apart by id and by their outputs, not by hardware, so say 'two machines'. The dated note says 5 of 8 clips; my recount of the saved comparison finds that only 6 of the 8 ran on both machines and all 6 differed (the rep total by one on two situp sets, scores or grades on the rest). The '25 vs 26 pushups' example compares a cloud machine with the same build run on a laptop, and both cloud runs of that set landed on one machine, so it is dropped. The build was the November baseline, the one before the speed-up build the pack names. Later evidence on today's code, dated 2026-12-13: of 5 clips whose poses were recorded on a different machine from the saved answer, 2 situp sets came out one rep different and a plank 0.08 s different; the saved file labels this machine noise and I did not check the cause. Size L is the mapper's judgment."
+  },
+  {
+   "id": "BACKLOG-13",
+   "verdict": "corrected",
+   "statement_final": "Speed is not the next problem: on today's build an analysis takes about a minute on ordinary processors, so the graphics-card option stays switched off.",
+   "number_final": "31 to 159 s, median 67 s, over the 21 sets analysed by today's build from 2026-12-13 to 2026-12-19; the 3.07x speed-up (953 s to 311 s over 8 clips) was measured 2026-11-14 on an earlier build",
+   "what_i_opened": "docs/perf/2026-11-14-engine-perf-deploy.md lines 12-16, 24-27, 40-41. docs/sessions/2026-12-19-scorer-eval-week/prod/attempts.json and attempts-raw.json (stored analysis time per set: 21 sets served by the live build, 31 to 159 s, median 67; squat 51-67 s n=2, situp 68-159 s n=6, pushup 31-69 s n=7, plank 53-96 s n=6; longest of all 42 sets since 2026-12-12 is 410 s, on the build before) and prod/engine-requests.tsv (106 completed requests on the live revision: 11 to 163 s, median 54). Engine at 96827a9: src/lifting/pose/estimator.py lines 22-27. docs/superpowers/plans/2026-07-02-analysis-engine-rearchitecture.md line 555. Ground truth: 8 processors, no graphics card, the three speed settings on.",
+   "could_have_failed": "The export query keeps every set uploaded since 2026-12-12 with no status filter, so a slow or failed analysis would be in it; one slow one is (410 s, on the previous build). The request log is weaker evidence: every one of its 401 rows is a success and how it was filtered is not recorded, so it could not have shown a failure.",
+   "note": "Two changes. The pack stated a November bench range (17 to 63 s on 8 short clips, an earlier build) as what a set takes today. An export saved today shows the 21 sets analysed by today's build taking 31 to 159 s with a median near one minute; squats took 51 to 67 s (2 sets) and situps 68 to 159 s (6 sets), both above the November ranges. The longest set since 2026-12-12 took 410 s, on the build before today's, which is under half of the 880 s limit. The speed-up itself (3.07x) holds as measured in November. The clause that graphics-card pose models 'could not read a plank' is dropped: the only written source found calls those attempts dead ends without saying why. The graphics-card switch exists in code and is off. Caveat: the export was saved by another stage of today's evaluation run; I did not query production. 'Not the next problem' is a judgment."
+  }
+ ],
+ "missing": [
+  {
+   "statement": "The 'count it again' feature can only raise a count, so it offers nothing for the largest error found so far, which is counting too many reps.",
+   "number": "a lower number from the member is refused outright; the worst over-count on record is 60 for a true 35",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/services/recount.py", "lines": "162-163", "quote": "return 422, {\"error\": \"claim_below_first\", \"machine_value\": ctx[\"machine_value\"]}"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/docs/reference/second-opinion.md", "lines": "65", "quote": "a count that is too high (a lower claim is refused; there is no remedy here)"},
+    {"path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-squat-accuracy/refute.md", "lines": "21", "quote": "| 9745aa8b | 35 | 60 | 36 | 35 / 1 (107.17) / 0 | in tolerance, not clean |"}
+   ],
+   "why": "BACKLOG-4 on its own suggests that a different second counter would settle disputes. It would not for over-counts, which are the squat problem in BACKLOG-1."
+  },
+  {
+   "statement": "The squat settings in today's build were shipped over the independent check's objection and were sized on two sets from one member; they made a walk-in count as a rep on another member's set.",
+   "number": "13 counted for a true 10 on one squat set, up from 12 on the previous build (2026-12-13)",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/refute.md", "lines": "3", "quote": "it fixes none and adds a walk-in phantom on f47a8848 (12 -> 13 for a true 10) that the valid-frame gate used to drop"},
+    {"path": "/Users/toka/code/toms_gym/docs/plans/2026-12-13-squat-accuracy-handoff.md", "lines": "50-52", "quote": "The independent check blocked these three commits (`8f854bb`, `73b3a4f`, `b5ed781`); they were shipped anyway on the owner's call."},
+    {"path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/config.py", "lines": "132-140", "quote": "\"skip_valid_frame_gate\": True,"}
+   ],
+   "why": "The mapper was asked whether settings a checker called fitted to a few clips are still in live code. The pack answers only for the unshipped fix; for today's build the answer is yes, and the squat decision in BACKLOG-1 is made against that background."
+  },
+  {
+   "statement": "Much of this work exists only on one laptop: the backend code production runs, the unshipped squat fix, the July job work, and every hand count, saved answer and pose recording.",
+   "number": "0 remote copies for 4 commits checked in the backend and 2 in the engine; 0 commits on any branch for 4 evaluation folders",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion", "lines": "git", "quote": "git branch -r --contains 9c7b153 / efc3026 / fe85812 / 9723efd -> 0 branches each (canary: origin/main tip -> 4)"},
+    {"path": "/Users/toka/code/bowling-app/scorer-eval-engine", "lines": "git", "quote": "git branch -r --contains 6c35eab -> 0; f4e54a8 -> 0 (canary: 96827a9 -> 1)"},
+    {"path": "/Users/toka/code/toms_gym", "lines": "git", "quote": "git log --all --oneline -1 -- docs/sessions/2026-12-12-scorer-eval, 2026-12-13-scorer-last5, 2026-12-13-squat-accuracy, 2026-12-19-scorer-eval-week -> 0 each (canary: docs/perf -> 1)"}
+   ],
+   "why": "It is the cheapest item on the list (push and commit) and it protects several of the others: BACKLOG-1, 2, 6 and 7 all depend on material that one disk failure would lose. Remote state is as the local clones last recorded it; a copy kept outside git was not looked for."
+  },
+  {
+   "statement": "The analysis service takes one video per machine and runs at most three machines, so a fourth upload at the same moment waits for a whole analysis to finish.",
+   "number": "3 videos at once; a wait of about a minute at today's speed",
+   "sources": [
+    {"path": "ground truth 2026-12-19", "lines": "analysis_service.resources", "quote": "\"concurrency_per_instance\": 1, \"max_instances\": 3"},
+    {"path": "/Users/toka/code/toms_gym/docs/perf/2026-09-05-upload-analysis-performance-findings.md", "lines": "50-51", "quote": "The engine's concurrency 1 × max 3 is the real ceiling: a 4th simultaneous upload waits a full analysis."}
+   ],
+   "why": "The pack's speed item says speed is fine per video but says nothing about how many videos can run at once, which is the limit a busy challenge evening would meet first."
+  },
+  {
+   "statement": "Whether the in-app recorder's fix for sideways videos turns the picture the right way has never been checked on a real phone, and a wrong direction would give an upside-down video with no error.",
+   "number": null,
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym/docs/reference/recorder-video-rotation.md", "lines": "20", "quote": "The sign table is derived on paper and proven only with injected gravity on an emulator. A wrong sign is silent (an upside-down video, HTTP 200)."},
+    {"path": "/Users/toka/code/toms_gym/docs/reference/recorder-video-rotation.md", "lines": "26", "quote": "Not proven: anything on a real phone"},
+    {"path": "/Users/toka/code/bowling-app/scorer-eval-engine/service/app.py", "lines": "377-378", "quote": "video_rotation_mod.apply_video_rotation(input_path, rotate)"}
+   ],
+   "why": "The pack sets this aside as not changing how videos are analysed, but the analysis service turns the picture by this value when a request carries it, so a wrong direction reaches the count without any error. It is a short check with a phone in hand."
+  }
+ ],
+ "not_covered": [
+  "No engine run, no video or image opened, no production query, no fetch: every statement about production today rests on the ground-truth block or on files already on disk.",
+  "Remote branch state is what the local clones last recorded (backend last fetched 2026-12-17; the engine's last fetch record is older, though later pushes updated its remote refs).",
+  "The ground truth names the backend worktree, not a commit. I read the worktree head, a docs-only commit made after the deploy whose backend code and deploy script are identical to the commit the feature's own doc names as shipped.",
+  "The 2026-12-19 evaluation folder belongs to a run still in flight. I used its saved files (the uploads since 2026-12-12, the 50-clip list, a request log) and read the export query, but did not re-run it; its new hand counts are not in yet and could change the accuracy picture the same day.",
+  "The request log in that folder holds only successful requests and its filter is not recorded, so nothing here rests on it showing no failures.",
+  "The '0 of 32' recount figure was cross-checked against the 2026-12-13 list of changed clips, not recomputed clip by clip.",
+  "Machine-to-machine differences were not re-measured on today's build.",
+  "Whether members see rep times on a page, and how many seconds the squat highlight clips cost.",
+  "The pack's six already-fixed items: three were spot-checked and hold (per-rep seek in the clip renderer at pipeline.py line 484, the parallel pose setting, no pose-recording code in the live build with a canary of 4 files on the debug commit); the other three were not re-opened.",
+  "Bowling analysis, upload-side speed items and the pushup threshold note (which predates the December hand counts) were not checked."
+ ]
+}

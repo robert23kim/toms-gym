@@ -58,6 +58,13 @@ describe("identity on the web", () => {
     expect(getEmail()).toBeNull();
   });
 
+  test("forget also clears the remembered delete-my-video choice", async () => {
+    store.set("deleteVideoAfterAnalysis", "true");
+    remember({ userId: "u-2", email: "a@example.com" });
+    await forget();
+    expect(store.has("deleteVideoAfterAnalysis")).toBe(false);
+  });
+
   test("remember with only an email keeps the stored id", () => {
     store.set("userId", "u-3");
     remember({ email: "b@example.com" });

@@ -48,7 +48,7 @@ const StreakCard: React.FC = () => {
     try {
       await createAndCopyShareLink({
         targetUrl: `${window.location.origin}/profile/${userId}`,
-        ogTitle: `${streak.weeks}-week streak on Tom's Gym`,
+        ogTitle: `${streak.weeks}-week streak on Tom’s Gym`,
         ogDescription: "Lifting, bowling and golf — tracked every week.",
         ogStat: `${streak.weeks}w`,
       });
@@ -103,7 +103,7 @@ const StreakCard: React.FC = () => {
                       ? "border-2 border-foreground"
                       : d.isFuture
                         ? "border border-border text-muted-foreground"
-                        : "bg-secondary text-muted-foreground",
+                        : "bg-secondary text-secondary-foreground",
                 ].join(" ")}
               >
                 {d.active ? <Flame className="w-4 h-4" aria-hidden="true" /> : d.date.getDate()}

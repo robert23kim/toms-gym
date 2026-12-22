@@ -692,6 +692,13 @@ class DeploymentManager:
             "TASKS_SERVICE_ACCOUNT=toms-gym-service@toms-gym.iam.gserviceaccount.com",
             # Automatic lift type. Set back to "0" before rolling the engine back past bowling-service-00057-qag.
             "AUTO_LIFT_TYPE=1",
+            # Second opinion: only marks a recount the admin asked about their own lift (no email goes to this address)
+            "RECOUNT_ADMIN_EMAIL=toka778@gmail.com",
+            # Second engine that decides recounts: 0 % traffic tag opinion2 on bowling-service. Unset to switch it off.
+            "SECOND_READER_URL=https://opinion2---bowling-service-quyiiugyoq-ue.a.run.app",
+            "SECOND_READER_REVISION=bowling-service-00075-xuq",
+            # Lifts the second engine is trusted on (design 13.9); ';' because this list is joined with ','.
+            "SECOND_READER_LIFTS=situp;pushup;squat",
         ]
 
         # Secrets from GCP Secret Manager (format: ENV_VAR=secret-name:version)
@@ -710,7 +717,7 @@ class DeploymentManager:
             "--region", self.config.region,
             "--allow-unauthenticated",
             "--min-instances=1",
-            "--memory=2Gi",
+            "--memory=1Gi",
             "--cpu=1",
             "--concurrency=80",
             "--timeout=3600",
@@ -799,7 +806,7 @@ class DeploymentManager:
             "--platform", "managed",
             "--region", self.config.region,
             "--allow-unauthenticated",
-            "--min-instances=1",
+            "--min-instances=0",
             "--memory=512Mi",
             "--cpu=1",
             "--concurrency=80",

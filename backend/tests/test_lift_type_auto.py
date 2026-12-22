@@ -53,6 +53,13 @@ def client():
     return app.test_client()
 
 
+_ATTEMPT_LOCK = 'SELECT video_deleted_at FROM "Attempt" WHERE id = :attempt_id FOR UPDATE'
+
+
+def _kept(r):
+    r.fetchone.return_value = SimpleNamespace(video_deleted_at=None)
+
+
 def _dispatch_session(handlers):
     """MagicMock session whose execute() answers by the first matching SQL marker."""
     session = MagicMock()
@@ -277,7 +284,7 @@ def _job_session(description=CLUB_DESC):
 
     def created(r):
         r.scalar.return_value = None
-    return _dispatch_session([('JOIN "Competition"', comp), ("SELECT created_at", created)])
+    return _dispatch_session([(_ATTEMPT_LOCK, _kept), ('JOIN "Competition"', comp), ("SELECT created_at", created)])
 
 
 def _run_job(monkeypatch, lift_type, engine_body, description=CLUB_DESC):
@@ -427,7 +434,8 @@ def _lr_row(**kw):
                 created_at=dt.datetime(2026, 11, 13), updated_at=dt.datetime(2026, 11, 13),
                 attempt_created_at=dt.datetime(2026, 11, 13), user_id=USER_ID,
                 competition_id=COMP_ID, lift_type="Pushup", lift_type_source="auto",
-                lift_type_confidence=0.83)
+                lift_type_confidence=0.83, video_deleted_at=None,
+                delete_video_after_analysis=False)
     base.update(kw)
     return SimpleNamespace(**base)
 
@@ -486,7 +494,7 @@ def test_attempt_details_carry_lift_type_fields(client, monkeypatch, row_kw, nee
 
 def _owner_row(**kw):
     base = dict(id=ATTEMPT_ID, lift_type="Pushup", weight_kg=0, video_url="https://x/v.mp4",
-                user_id=USER_ID, competition_id=COMP_ID, description=CLUB_DESC,
+                video_deleted_at=None, user_id=USER_ID, competition_id=COMP_ID, description=CLUB_DESC,
                 processing_status="completed")
     base.update(kw)
     return SimpleNamespace(**base)
@@ -495,15 +503,15 @@ def _owner_row(**kw):
 def _change_session(row, lr=None):
     """lr: the (id, processing_status) the shared re-queue helper sees."""
     if lr is None and row is not None and row.processing_status is not None:
-        lr = SimpleNamespace(id=RESULT_ID, processing_status=row.processing_status)
+        lr = SimpleNamespace(id=RESULT_ID, processing_status=row.processing_status, stale=False)
 
     def lookup(r):
         r.fetchone.return_value = row
 
     def existing(r):
         r.fetchone.return_value = lr
-    return _dispatch_session([('JOIN "Competition"', lookup),
-                              ('SELECT id, processing_status FROM "LiftingResult"', existing)])
+    return _dispatch_session([(_ATTEMPT_LOCK, _kept), ('JOIN "Competition"', lookup),
+                              ('AS stale', existing)])
 
 
 @pytest.fixture
@@ -585,7 +593,7 @@ def test_change_400_on_a_board_without_automatic(client, monkeypatch, enqueued, 
 
 def test_change_409_when_the_shared_helper_finds_analysis_running(client, monkeypatch, enqueued):
     session = _change_session(_owner_row(processing_status="completed"),
-                              lr=SimpleNamespace(id=RESULT_ID, processing_status="processing"))
+                              lr=SimpleNamespace(id=RESULT_ID, processing_status="processing", stale=False))
     resp = _change(client, monkeypatch, session, lift_type="Situp")
     assert resp.status_code == 409
     assert enqueued == []
@@ -648,8 +656,9 @@ def test_change_same_type_after_failed_analysis_requeues(client, monkeypatch, en
 def test_analyze_route_still_uses_the_same_helper(client, monkeypatch, enqueued):
     session = _dispatch_session([
         ('FROM "Attempt" WHERE id', lambda r: setattr(r.fetchone, "return_value",
-                                                      SimpleNamespace(id=ATTEMPT_ID, video_url="v"))),
-        ('SELECT id, processing_status FROM "LiftingResult"',
+                                                      SimpleNamespace(id=ATTEMPT_ID, video_url="v",
+                                                                      video_deleted_at=None))),
+        ('AS stale',
          lambda r: setattr(r.fetchone, "return_value",
                            SimpleNamespace(id=RESULT_ID, processing_status="completed"))),
     ])
@@ -732,3 +741,36 @@ def test_profile_aggregates_exclude_auto(monkeypatch):
     best = [s for s in sqls if "best_weight" in s]
     assert successful and "a.lift_type <> 'Auto'" in successful[0]
     assert best and "a.lift_type <> 'Auto'" in best[0]
+
+
+def test_change_lift_type_racing_a_deletion_is_409_and_rolls_back(client, monkeypatch, enqueued):
+    import datetime as dt
+    session = _change_session(_owner_row(lift_type="Pushup", processing_status="completed"))
+    gone = lambda r: setattr(r.fetchone, "return_value",
+                             SimpleNamespace(video_deleted_at=dt.datetime(2026, 11, 28)))
+    inner = session.execute.side_effect
+
+    def execute(statement, params=None):
+        if _ATTEMPT_LOCK in str(statement):
+            r = MagicMock()
+            gone(r)
+            return r
+        return inner(statement, params)
+    session.execute.side_effect = execute
+    resp = _change(client, monkeypatch, session, lift_type="Situp")
+    assert resp.status_code == 409
+    assert resp.get_json()["video_deleted"] is True
+    assert enqueued == []
+    assert _sqls(session, 'UPDATE "LiftingResult"') == []
+    session.rollback.assert_called()
+    session.commit.assert_not_called()
+
+
+def test_change_lift_type_of_a_deleted_video_is_409_and_queues_nothing(client, monkeypatch, enqueued):
+    import datetime as dt
+    session = _change_session(_owner_row(video_deleted_at=dt.datetime(2026, 11, 28)))
+    resp = _change(client, monkeypatch, session, lift_type="Situp")
+    assert resp.status_code == 409
+    assert resp.get_json()["video_deleted"] is True
+    assert enqueued == []
+    assert _sqls(session, "UPDATE") == []

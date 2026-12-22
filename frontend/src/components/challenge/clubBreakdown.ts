@@ -1,4 +1,5 @@
 import type { ConsistencyRules, ConsistencyThisWeek } from "../../lib/types";
+import { isOlderThan, STUCK_AFTER_MS, type ResultOutcome } from "../../lib/resultFetch";
 
 const TYPE_COLORS: Record<string, string> = {
   situp: "#5b9cff",
@@ -71,17 +72,73 @@ export function pointsReceipt(
   };
 }
 
+export type UploadStatus =
+  | "loading"
+  | "error"
+  | "missing"
+  | "analysing"
+  | "stuck"
+  | "failed"
+  | "counted"
+  | "pick-lift"
+  | "uncounted";
+
+export type UploadAction = "retry" | "reanalyse" | null;
+
 export interface ClubUpload {
   id: string;
   liftType: string;
   /** Upload instant, ISO. */
   at: string;
-  /** Lifts the attempt banked; null while analysis is pending. */
+  /** Lifts the attempt banked; null unless status is "counted". */
   lifts: number | null;
   /** Plank seconds held, when known. */
   seconds: number | null;
-  failed: boolean;
+  status: UploadStatus;
+  action: UploadAction;
   href: string;
+  videoDeleted?: boolean;
+  /** The banked lifts include an accepted recount. */
+  recounted?: boolean;
+}
+
+export const STATUS_LABEL: Record<Exclude<UploadStatus, "counted">, string> = {
+  loading: "loading…",
+  error: "couldn’t load",
+  missing: "no analysis",
+  analysing: "analysing",
+  stuck: "stuck",
+  failed: "failed",
+  "pick-lift": "pick lift type",
+  uncounted: "0 counted",
+};
+
+/** True when the result's report carries an accepted recount. */
+export const isRecounted = (result: { report?: { recount?: unknown } | null } | null | undefined): boolean =>
+  !!result?.report?.recount;
+
+/** Row status from the result fetch; never "analysing" unless the server said queued/processing recently. */
+export function uploadStatus(
+  outcome: ResultOutcome | undefined,
+  lifts: number | null,
+  { at, liftType, videoDeleted, now }: { at: string; liftType: string; videoDeleted: boolean; now: number },
+): { status: UploadStatus; action: UploadAction } {
+  const canAnalyse = !videoDeleted && liftType.trim().toLowerCase() !== "bowling";
+  const reanalyse: UploadAction = canAnalyse ? "reanalyse" : null;
+  if (!outcome) return { status: "loading", action: null };
+  if (outcome.state === "error") return { status: "error", action: "retry" };
+  if (outcome.state === "missing") {
+    return { status: "missing", action: isOlderThan(at, STUCK_AFTER_MS, now) ? reanalyse : null };
+  }
+  const r = outcome.result;
+  if (r.processing_status === "failed") return { status: "failed", action: reanalyse };
+  if (r.processing_status === "queued" || r.processing_status === "processing") {
+    const since = r.updated_at ?? r.created_at ?? at;
+    return isOlderThan(since, STUCK_AFTER_MS, now) ? { status: "stuck", action: reanalyse } : { status: "analysing", action: null };
+  }
+  if (lifts != null) return { status: "counted", action: null };
+  const auto = (r.report?.lift_type ?? "").trim().toLowerCase() === "auto";
+  return { status: r.needs_lift_type || auto ? "pick-lift" : "uncounted", action: null };
 }
 
 const HAS_OFFSET = /([zZ]|[+-]\d\d:?\d\d)$/;

@@ -175,6 +175,19 @@ def _empty_week(index, start, quota, types):
     }
 
 
+STUCK_AFTER = timedelta(minutes=30)
+
+
+def _still_analysing(attempt, now) -> bool:
+    """Queued/processing (or no result yet) and touched in the last 30 min; callers without the analysis keys count it."""
+    if "analysis_status" not in attempt:
+        return True
+    if attempt["analysis_status"] not in (None, "queued", "processing"):
+        return False
+    since = to_utc(attempt.get("analysis_updated_at") or attempt.get("created_at"))
+    return since is None or to_utc(now) - since < STUCK_AFTER
+
+
 def rank_consistency(participants, rules, now, lift_types=None) -> Tuple[List[dict], dict]:
     rules = fill_rules(rules)
     types = list(lift_types) if lift_types else list(COUNTED_LIFT_TYPES)
@@ -208,7 +221,7 @@ def rank_consistency(participants, rules, now, lift_types=None) -> Tuple[List[di
             if w is None or w > cap:
                 continue
             if a.get("lift_type") == "Auto":
-                if w >= 1:
+                if w >= 1 and _still_analysing(a, now):
                     weeks[w]["pending"] += 1
                 continue
             lifts = attempt_lifts(a, rules)
@@ -219,7 +232,7 @@ def rank_consistency(participants, rules, now, lift_types=None) -> Tuple[List[di
             if a.get("lift_type") not in scoring:
                 continue
             if lifts is None:
-                if a.get("status") != "completed":
+                if a.get("status") != "completed" and _still_analysing(a, now):
                     weeks[w]["pending"] += 1
                 continue
             weeks[w]["by_type"][a["lift_type"]] += lifts
@@ -316,6 +329,7 @@ def rank_consistency(participants, rules, now, lift_types=None) -> Tuple[List[di
             "attempt_id": latest.get("attempt_id") if latest else None,
             "clip_url": (latest.get("annotated_video_url") or latest.get("video_url"))
             if latest else None,
+            "video_deleted": bool(latest and latest.get("video_deleted")),
             "thumbnail_url": None,
             "date": local_date(latest.get("created_at"), rules).isoformat() if latest else None,
             "attempt_count": len(counted),

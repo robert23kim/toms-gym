@@ -1,0 +1,192 @@
+[
+ {
+  "label": "1280 upload page: checkbox present",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "1280 upload page: unchecked by default",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "1280 upload page: label + helper",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "1280 upload page: nothing stored yet",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "1280 ticking stores the preference",
+  "ok": true,
+  "detail": "localStorage=true"
+ },
+ {
+  "label": "1280 preference survives a reload",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "1280 challenge page: checkbox in the capture form, ticked from memory",
+  "ok": true,
+  "detail": "boxes=1"
+ },
+ {
+  "label": "1280 new visitor: no writes attempted",
+  "ok": false,
+  "detail": "POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error"
+ },
+ {
+  "label": "1280 new visitor: no page errors",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "1280 deleted player: deleted state shown",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "1280 deleted player: no <video> element",
+  "ok": true,
+  "detail": "videos=0"
+ },
+ {
+  "label": "1280 deleted player: metrics still shown",
+  "ok": true,
+  "detail": "Longest hold: 4s"
+ },
+ {
+  "label": "1280 deleted player: no re-analyse / change lift type",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "1280 control player: <video> present",
+  "ok": true,
+  "detail": "videos=1"
+ },
+ {
+  "label": "1280 control player: no deleted state",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "1280 status page (deleted): deleted state, no pending notice",
+  "ok": true,
+  "detail": "deleted=1"
+ },
+ {
+  "label": "1280 challenge page renders for the canary",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "1280 profile renders",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "1280 canary: no writes attempted",
+  "ok": false,
+  "detail": "POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error"
+ },
+ {
+  "label": "390 upload page: checkbox present",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "390 upload page: unchecked by default",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "390 upload page: label + helper",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "390 upload page: nothing stored yet",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "390 ticking stores the preference",
+  "ok": true,
+  "detail": "localStorage=true"
+ },
+ {
+  "label": "390 preference survives a reload",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "390 challenge page: checkbox in the capture form, ticked from memory",
+  "ok": true,
+  "detail": "boxes=1"
+ },
+ {
+  "label": "390 new visitor: no writes attempted",
+  "ok": false,
+  "detail": "POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error"
+ },
+ {
+  "label": "390 new visitor: no page errors",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "390 deleted player: deleted state shown",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "390 deleted player: no <video> element",
+  "ok": true,
+  "detail": "videos=0"
+ },
+ {
+  "label": "390 deleted player: metrics still shown",
+  "ok": true,
+  "detail": "Longest hold: 4s"
+ },
+ {
+  "label": "390 deleted player: no re-analyse / change lift type",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "390 control player: <video> present",
+  "ok": true,
+  "detail": "videos=1"
+ },
+ {
+  "label": "390 control player: no deleted state",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "390 status page (deleted): deleted state, no pending notice",
+  "ok": true,
+  "detail": "deleted=1"
+ },
+ {
+  "label": "390 challenge page renders for the canary",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "390 profile renders",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "390 canary: no writes attempted",
+  "ok": false,
+  "detail": "POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error"
+ }
+]

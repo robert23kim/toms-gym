@@ -1,4 +1,4 @@
-export const APP_NAME = "Tom's Gym";
+export const APP_NAME = "Tom’s Gym";
 
 export const NAV_LINKS = [
   { label: "Home", href: "/" },

@@ -1,0 +1,216 @@
+{
+ "area": "path",
+ "status": "DONE",
+ "verdicts": [
+  {
+   "id": "PATH-1",
+   "verdict": "corrected",
+   "statement_final": "A clip comes either from the in-app recorder, which exists only inside the Android app, or from the phone's camera app or file picker, and only a recorder take sends the server a hint about which way the picture must turn to stand upright.",
+   "number_final": null,
+   "what_i_opened": "frontend/src/lib/inAppRecorder.ts 1-118 (whole file); git grep at fe85812 over frontend/src for video_rotation, recorderUploadFields, isRecorderTake, markRecorderTake; frontend/src/components/challenge/VideoCaptureInput.tsx 60-92; engine at 96827a9 (git show): service/app.py 340-382, src/lifting/video_rotation.py 1-200 (whole file), src/bowling/video/io.py 1-22, and a git grep for rotat|ORIENTATION over src/lifting and that io.py; backend/toms_gym/routes/upload_routes.py 109-122 and 602-664; docs/reference/recorder-video-rotation.md 14-15.",
+   "could_have_failed": "The grep for the hint field would have shown any other sender: it returned the two call sites that do send it (the challenge page and the home to-do list) plus the type definition, and nothing on the plain upload page, which has no recorder. On the engine side the orientation grep returned 21 hits in the rotation module (canary) and, outside it, only the shared video opener, which switches on 'respect rotation metadata' for every file.",
+   "note": "Statement holds with 'phone app' tightened to 'Android app' (the code comment says 'True only inside the Android app'). The DETAIL must change: 'the analysis service turns the picture only when it is given that hint' says more than the code shows. The service's video opener already follows the orientation tag a file carries ('Always enables CAP_PROP_ORIENTATION_AUTO to respect rotation metadata'), so a camera-app clip with its own tag is stood upright with no hint; when a hint is given, the service overwrites that tag in its own copy of the file ('Overwrite the video track's display matrix') and checks that its readers then return turned frames. Replacement detail: 'The recorder works out the turn from the phone's gravity sensor; the analysis service reads every clip by the orientation tag the file carries, and a hint replaces that tag.' The hint is left out when the recorder cannot tell (phone lying flat), and an admin can set the turn by hand on a stored clip."
+  },
+  {
+   "id": "PATH-2",
+   "verdict": "corrected",
+   "statement_final": "The app shrinks a clip to 720p before sending only when the file is 24 MiB to 200 MiB, the device is not an iPhone or iPad, and the browser has a built-in video encoder; otherwise, and for every recorder take, the original is sent.",
+   "number_final": "24 MiB lower bound, 200 MiB upper bound, 720p target",
+   "what_i_opened": "frontend/src/lib/compressionPolicy.ts 1-46 (whole); frontend/src/lib/resumableUpload.ts 1-358 (whole; thresholds 24-39, gate 239-272); frontend/src/lib/videoCompress.ts 77-89 and a grep for hardwareAcceleration|fastPathOnly|prefer-hardware; grep for isRecorderTake and 'compression:' and for every place the recorder component is mounted; frontend/src/pages/ChallengeDetail.tsx 313; frontend/src/components/home/PromptList.tsx 174; frontend/src/pages/UploadVideo.tsx 160-186.",
+   "could_have_failed": "Boundary operators could have been off by one (they are >= 24 MiB and not > 200 MiB, so both ends are included). A third screen with a recorder and no 'off' switch would have broken 'every recorder take': the recorder is mounted only on the challenge page and the home to-do list, and both pass compression 'off' for a recorder take. The hardware grep found no hardware test; the same command did match fastPathOnly in the same file, so it could match.",
+   "note": "Two wording changes. (1) 'a hardware encoder is present' is more than the code checks: it only tests that the browser's built-in video encoder and decoder exist. (2) 'The phone' became 'the app': the same rule runs in a desktop browser. The detail holds (iPhones skipped because whole-file reading crashed the page; a failed shrink falls back to the original), and the shrunk copy is also dropped when it does not come out smaller."
+  },
+  {
+   "id": "PATH-3",
+   "verdict": "confirmed",
+   "statement_final": "From the app's lifting pages, the video bytes go straight from the phone to cloud storage through a short-lived signed link rather than through the app's server, and the server records the attempt only once the bytes are there.",
+   "number_final": "32 MiB switch point; 16 MiB parts, 4 at a time; 5 retries per 8 MiB chunk",
+   "what_i_opened": "frontend/src/lib/upload.ts 1-104 (whole); frontend/src/lib/parallelUpload.ts 1-194 (whole); frontend/src/lib/resumableUpload.ts 24-33, 86-131, 289-311; backend/toms_gym/routes/upload_routes.py 1-824 (whole: link lifetime 204-223 and 678, finalize 602-672); grep for uploadVideo( callers in frontend/src.",
+   "could_have_failed": "A lifting page still posting the file to the server would show as a caller of the old route: the three lifting upload screens all call the shared uploader, and the only form posts left are bowling and golf. The finalize route could have created the attempt without looking at storage; it checks the file exists first (lines 630-635).",
+   "note": "Confirmed rather than corrected because the detail is incomplete, not wrong. Caveats the slide may want: the one-piece path (under 32 MiB) has no automatic retry at all; each 16 MiB part gets 3 tries; the link lasts 15 minutes for one piece and 60 minutes for parts; the switch point is judged on the size after shrinking. One small hole in 'only once the bytes are there': if the storage check itself errors, the server logs it and records the attempt anyway (lines 636-638)."
+  },
+  {
+   "id": "PATH-4",
+   "verdict": "confirmed",
+   "statement_final": "Recording the attempt does not start the analysis; the phone has to make a second call afterwards, and if that call fails the error is only written to the browser console and nothing is queued.",
+   "number_final": null,
+   "what_i_opened": "frontend/src/pages/UploadVideo.tsx 190-212; frontend/src/pages/ChallengeDetail.tsx 322-345 and 870-884; frontend/src/components/home/PromptList.tsx 174-192; backend/toms_gym/routes/lifting_routes.py 21-80; backend/toms_gym/routes/upload_routes.py whole; frontend/src/pages/AnalysisStatus.tsx 148-151, 205-232, 251-258, 416-434; docs/perf/2026-09-05-upload-analysis-performance-findings.md 112-114. Own still-open check: git grep -c at fe85812 for enqueue_analysis_job( and queue_lifting_analysis( over backend/toms_gym.",
+   "could_have_failed": "The grep counts hits per file and returned attempt_routes.py, bowling_routes.py, lifting_routes.py, recount_routes.py and analysis_dispatch.py (canary: it does match where the call exists); upload_routes.py is absent from that list, and I also read that file end to end and found no queueing call. Had the September proposal been built, finalize would show the call.",
+   "note": "Still open at fe85812. Confirmed rather than corrected because the statement holds on all three screens as written and the detail is incomplete, not wrong: only two of the three screens send the person to the waiting page, where the start-by-hand button appears after five empty checks (about 20 seconds); the challenge page keeps the person where they are and has its own start action. A slide should say 'two of the three screens lead to a waiting page with a start button'. 'The phone' is the app in general."
+  },
+  {
+   "id": "PATH-5",
+   "verdict": "confirmed",
+   "statement_final": "The start call puts a job on a cloud queue, the queue calls the app's server back, and the server then makes one long call to the analysis service and simply waits for the answer.",
+   "number_final": "870 s / 880 s / 890 s / 900 s nested time limits",
+   "what_i_opened": "backend/toms_gym/services/analysis_dispatch.py 1-59 (whole; deadline at 52); backend/toms_gym/routes/jobs_routes.py 1-135 (whole); backend/toms_gym/integrations/lifting_processor.py 229-388 (call at 271-278); engine Dockerfile 30-41 at 96827a9; engine service/app.py grep for timeout= (only 120 s and 240 s helper limits, the lift analysis runs in-process); backend/Dockerfile 76-85 (server worker limit 900 s); the 880 s figure is from the live state given for today.",
+   "could_have_failed": "Any of the four numbers could have been out of order (for example a server worker limit below 890 s would cut the wait short): the code shows 870 in the engine start command, 890 in the server's call, 900 in the queue deadline and 900 for the server's own worker.",
+   "note": "Holds on the live builds. Two caveats: the last margin is only 10 s and has to cover everything else the handler does (cold start, storing the result, deletion, e-mail), which a 2026-12-13 session note already flags as a race; and comments in backend/Dockerfile, analysis_dispatch.py and the engine Dockerfile still quote older limits (620 s, 600 s, 540 s) that no longer match the code, so quote the numbers, not the comments."
+  },
+  {
+   "id": "PATH-6",
+   "verdict": "corrected",
+   "statement_final": "A job that already finished is skipped if the queue sends it again, the ready e-mail goes out at most once, and a job silent for 30 minutes can be restarted from the waiting page, but a job still running when the queue sends it again is not skipped and would be run again.",
+   "number_final": "30 minutes before a job counts as stuck",
+   "what_i_opened": "backend/toms_gym/routes/jobs_routes.py 37-49 and 64-90; backend/toms_gym/integrations/analysis_notify.py 1-16, 114-135, 332-370; backend/toms_gym/routes/lifting_routes.py 15-80; backend/toms_gym/integrations/lifting_processor.py 288-294; frontend/src/lib/resultFetch.ts 10; frontend/src/pages/AnalysisStatus.tsx 148-151, 205-232, 416-434.",
+   "could_have_failed": "An in-flight guard would show as a status test for 'processing' or a row lock in the loader; the loader's only skip is the test on 'completed' at line 43, with no lock. The e-mail could have been sent before the slot is claimed; the slot is claimed first with a unique-row insert.",
+   "note": "Dropped the lead-in 'Repeat deliveries are handled': the three specifics are true, the umbrella is not. Only a finished job is skipped; nothing in the loader stops a second run of one that is running or has failed, and the code itself plans for that ('A duplicate run finished after the video was deleted'). I read the missing guard in code; I did not observe a double run. 'At most once' can also mean zero: the ready e-mail's slot is not given back if sending fails. Once a result exists, the restart button shows only to the clip's owner."
+  },
+  {
+   "id": "PATH-7",
+   "verdict": "confirmed",
+   "statement_final": "When the analysis service answers, the server stores its report, marks the attempt done, and e-mails the uploader a short link to the result, while the waiting page checks for the result every 4 seconds.",
+   "number_final": "4 s polling interval",
+   "what_i_opened": "backend/toms_gym/integrations/lifting_processor.py 283-355; backend/toms_gym/integrations/analysis_notify.py 1-16, 273-283, 332-370; frontend/src/pages/AnalysisStatus.tsx 88, 112-126, 136; frontend/src/routes/index.tsx 98-99; frontend/src/pages/UploadVideo.tsx 194-209.",
+   "could_have_failed": "The interval constant could have differed or been unused: it is 4000 ms and is the argument of every polling timer on the page. The e-mail could have been inside the result's transaction; it runs after the commit, wrapped so it cannot raise.",
+   "note": "The e-mail goes only to accounts with a deliverable address and never to test accounts. Uploads made from the challenge page stay on that page and check from there; the other two screens go to the waiting page."
+  },
+  {
+   "id": "PATH-8",
+   "verdict": "corrected",
+   "statement_final": "Rep, plank and consistency boards take the count or hold time straight out of the stored analysis report, so there is no separate score table to keep in step, while weight boards rank by the weight entered at upload.",
+   "number_final": null,
+   "what_i_opened": "backend/toms_gym/routes/competition_routes.py 425-577 (the board query, the comment above it, the attempt fields and the metric choice at 515-532); backend/toms_gym/services/challenge_leaderboard.py 26 and 369-386 (what each board type ranks on); backend/toms_gym/services/consistency.py 150-157 (grep); backend/toms_gym/routes/recount_routes.py 207-215 (where an accepted recount is written); grep for statements that set a status to failed across backend/toms_gym.",
+   "could_have_failed": "A separate score table would show as another table in the board query or as a second place an accepted recount is written: the query reads count and hold time from the report column only, and the recount writes into that same column. The ranking function could have used the analysis for every board; its own description lists four kinds, 'time' (best hold), 'reps' (best rep count), 'weight' (best-lift total) and 'consistency', and the query comment says 'a weight board's score is the self-reported load'.",
+   "note": "Two changes. (1) Not every board uses the analysis: a challenge with any lift other than plank, push-up or sit-up, outside the consistency challenge, is a weight board and ranks by the weight sent with the upload. I read the function's dispatch and description, not the body of the weight ranking. (2) The detail 'failed attempts are left out' will be misread: the filter is on the attempt's own status, and a failed analysis sets the result's status, not the attempt's, so an attempt whose analysis failed is still in the query, just with no count. Replacement detail: 'Test accounts are left out, and an accepted recount lands in the same stored report.'"
+  },
+  {
+   "id": "PATH-9",
+   "verdict": "confirmed",
+   "statement_final": "With automatic lift type, the analysis service is told which lifts the challenge allows and its guess is kept only if it names one of them; otherwise the uploader is asked which lift it was, and picking a different lift re-runs the analysis.",
+   "number_final": null,
+   "what_i_opened": "backend/toms_gym/integrations/lifting_processor.py 251-262 and 325-338; backend/toms_gym/services/lift_type_auto.py 1-82 (whole); backend/toms_gym/routes/attempt_routes.py 204-282; backend/toms_gym/routes/upload_routes.py 61-73; frontend/src/pages/AnalysisStatus.tsx 272 and 450-455.",
+   "could_have_failed": "The server could have stored whatever the service guessed: it stores a guess only after matching it against the challenge's own list, and only while the attempt is still marked automatic. The change route could have skipped the owner or the still-running test; both are there (lines 236-242).",
+   "note": "Caveats: 'only the uploader' is enforced by comparing an account id sent with the request to the clip's owner, not by a sign-in; automatic lift type is offered only on challenges where every allowed lift is a bodyweight lift; the service's own guessing rules were not read (engine area)."
+  },
+  {
+   "id": "PATH-10",
+   "verdict": "confirmed",
+   "statement_final": "If the uploader ticked delete-my-video, the original clip and the marked-up copies are deleted right after a successful analysis, the count is kept, and the uploader gets an e-mail saying so.",
+   "number_final": null,
+   "what_i_opened": "backend/toms_gym/integrations/lifting_processor.py 173-197 and 339-346; backend/toms_gym/services/video_retention.py 90-224; backend/toms_gym/integrations/analysis_notify.py 394-495; backend/toms_gym/services/recount.py 335-349.",
+   "could_have_failed": "The deletion could have been a flag with no storage call, or could have removed the result: the code deletes the derived files, then the original, checks nothing remains, then marks the attempt, and leaves the report in place.",
+   "note": "Two exceptions the code shows: the clip is kept while automatic lift type has found no lift, until the uploader picks one; and deletion is best-effort, so a failed delete is retried after later analyses (up to 5 at a time, 14 days back) and the e-mail is sent only once the deletion is confirmed. The recount detail holds: an ask on a clip that is gone or set to be deleted closes as unverifiable."
+  },
+  {
+   "id": "PATH-11",
+   "verdict": "confirmed",
+   "statement_final": "A person who thinks they did more reps can ask for a recount, and an older build of the same analysis service re-reads the clip, but only for squats, sit-ups and push-ups.",
+   "number_final": null,
+   "what_i_opened": "backend/toms_gym/services/recount.py 19-37, 111-121, 307-388; backend/toms_gym/integrations/recount_reader.py 76-124 and 186-216; backend/toms_gym/routes/recount_routes.py 207-215 (grep); deploy.py 697-701; the live state given for today (which build re-reads, which lifts).",
+   "could_have_failed": "The lift list could have included plank (the code can measure it): today's live setting names only sit-up, push-up and squat, matching deploy.py. The decision rule could have let a second reading lower a score: it is held between the first count and the claim, and a claim below the first count is not decided by it.",
+   "note": "Detail holds: the tolerance is one rep, so a second reading within one rep of the first changes nothing. A recount ask on any other lift closes at once as unverifiable. 'Older build' rests on today's live state, not on code. Asks are taken for 7 days after upload."
+  },
+  {
+   "id": "PATH-12",
+   "verdict": "corrected",
+   "statement_final": "Each analysis writes one timing line on the server and one on the analysis service, and each finished upload sends one timing event from the app, so upload and analysis time can be read from the logs, while the wait figure is right only for a job's first run.",
+   "number_final": null,
+   "what_i_opened": "backend/toms_gym/services/analysis_timing.py 30-60; backend/toms_gym/integrations/lifting_processor.py 229-245 and 381-388; backend/toms_gym/routes/lifting_routes.py 52-65; engine service/app.py 44-54 at 96827a9; frontend/src/lib/telemetry.ts 150-165; frontend/src/lib/resumableUpload.ts 321-343; docs/perf/2026-09-05-upload-analysis-performance-findings.md 108-110.",
+   "could_have_failed": "The September finding about the wait figure could have been fixed since: the wait is still measured from when the job row was first created, and the restart statement still does not reset that time.",
+   "note": "Changed 'wait, upload and analysis time can be read' because the wait figure overstates for any restarted job (change of lift, re-analysis, restart of a stuck job); the September review measured two such lines at over an hour for jobs that started within seconds. 'From the phone' became 'from the app'. The detail holds: the upload event travels the error-reporting route and must be filtered out when counting errors."
+  },
+  {
+   "id": "PATH-13",
+   "verdict": "corrected",
+   "statement_final": "On a mid-November build, measured once on one clip per lift, the analysis service alone took about 19 to 52 seconds depending on the lift, and 28 real phone uploads in early November took a median of under 7 seconds as seen by the server.",
+   "number_final": "push-up 18.6 s, squat 24.7 s, plank 35.5 s, sit-up 52.4 s (one clip and one run each, 2026-11-14, the mid-November performance build, not the live one); uploads median 6.65 s, n=28 (14 from the Android app, 14 from iPhones or iPads), slowest 88.9 s, 2026-11-02 to 2026-11-13",
+   "what_i_opened": "docs/perf/2026-11-14-engine-perf-deploy.md 1-45; recomputed with python from the four result JSONs in docs/sessions/2026-11-13-perf-loop/deploy-proof/ (processing_time_s 18.6, 24.73, 35.48, 52.38) and from docs/sessions/2026-11-13-perf-loop/upload/baseline-uploads.json (28 rows, days 2026-11-02 to 2026-11-13, median of the total column 6.65 s, min 1.42, max 88.88, 14 rows per device kind); docs/sessions/2026-11-13-perf-loop/candidate.md 3 and 59, verify-engine.md 5 and 30, exp-upload.md 7-20.",
+   "could_have_failed": "The recomputation could have disagreed with the doc: it gives the same four timings and the same 6.65 s median over 28 rows. The 953 s to 311 s pair could have been a single run: the source says sum of per-clip means, 953.0 s and 310.7 s (3.07 times), two runs per build, 8 clips.",
+   "note": "Added what the statement was missing: n (one clip and one run per lift; 28 uploads), the dates, and what the upload figure covers. It runs from the first upload request to the analysis start being accepted, as seen in server logs, so any time the app spent shrinking the clip first is not in it; all 28 were one-piece uploads (largest 27 MB), so the parallel path has no real measurement. Nothing here was measured on the live build; the doc itself says the measured build was replaced the same day. The detail's 953 s to 311 s holds as a sum over 8 clips on a cloned test service."
+  },
+  {
+   "id": "PATH-14",
+   "verdict": "corrected",
+   "statement_final": "Each analysis holds one analysis machine and one request on the app's server for its whole length, each analysis machine runs one analysis at a time, and at most three run at once.",
+   "number_final": "1 analysis per machine, 3 machines at most",
+   "what_i_opened": "engine Dockerfile 37-41 at 96827a9; backend/toms_gym/integrations/lifting_processor.py 263-278; backend/Dockerfile 79-85; live state given for today (1 request per analysis machine, 3 machines at most). Own still-open check: git merge-base --is-ancestor feat/analysis-pipeline-hardening fe85812; git log fe85812..feat/analysis-pipeline-hardening; git branch -a --contains for that branch; git grep at fe85812 for jobs-mode code in backend/toms_gym and deploy.py.",
+   "could_have_failed": "The ancestor test said 'not an ancestor' for the jobs branch and 'ancestor' for two commits I know are in the live tree (ca8af61, efc3026), so it can answer both ways. The log lists 8bd4b4a, the cut-over to background jobs, as missing from the live tree, and the branch is contained in no other branch. The dispatch module at fe85812 knows only the queue mode and the old poller mode.",
+   "note": "'One server connection' reworded: what is held is one request slot on the app's server (2 workers with 8 threads each per server instance); the database lock is released before the long call. The limit of three rests on today's live state for the analysis service; dated notes from 2026-12-13 also record the queue as sending at most 3 jobs at a time (see missing). The unmerged-branch detail holds."
+  },
+  {
+   "id": "PATH-15",
+   "verdict": "confirmed",
+   "statement_final": "When an analysis fails, the person sees the raw error text and an Upload Again button, and the waiting page stops checking, even though the queue may retry the same job in the background.",
+   "number_final": null,
+   "what_i_opened": "backend/toms_gym/routes/jobs_routes.py 1-6, 64-90, 121-135; backend/toms_gym/integrations/lifting_processor.py 280-281 and 357-378; backend/toms_gym/routes/lifting_routes.py 238-258; frontend/src/pages/AnalysisStatus.tsx 110-123 and 435-449; backend/toms_gym/integrations/recount_reader.py 17, 186-216. Own still-open check: git grep at fe85812 over backend, deploy.py and shell/yaml files for max attempts, retry count, back-off and queue create/update commands.",
+   "could_have_failed": "The grep hit the comment in jobs_routes.py line 5 and the recount handler's retry-count header at line 129 (canary: it matches), plus unrelated wait loops, and found no retry setting for the queue and no command that creates or updates it; deploy.py only names the queue. The failed branch of the page could have offered a re-analyse button; it offers only Upload Again.",
+   "note": "Holds as written; confirmed rather than corrected because the detail is true but incomplete. One caveat the slide must carry: 'the code sets no retry limit' must not be shown as 'no limit'. The limit lives in the queue's own settings, which were not read today; dated notes from 2026-12-13 record 3 tries per job with a 0.1 s minimum wait between tries. The raw text can include the analysis service's internal address and up to 500 characters of its reply."
+  },
+  {
+   "id": "PATH-16",
+   "verdict": "confirmed",
+   "statement_final": "The turn hint for sideways videos comes only from in-app recorder takes, and the way the recorder works it out has been tried only with simulated gravity on an emulator, not on a real phone.",
+   "number_final": null,
+   "what_i_opened": "frontend/src/lib/inAppRecorder.ts 30-45; docs/reference/recorder-video-rotation.md 14-27 in the live worktree and the same file in the main tree (grep for real phone, proven, emulator); grep of docs/sessions/2026-12-06-tom-jess-uploads/*.md in both trees for any phone proof; backend/toms_gym/routes/lifting_routes.py 83-127.",
+   "could_have_failed": "A phone proof recorded since would show in the reference doc or the session notes: the grep returned the emulator line (canary: it matches) and lines that say 'Not proven: anything on a real phone' and 'Nothing here ran on a phone', identical in both trees.",
+   "note": "Still open in every doc I could read. I cannot rule out a phone check after 2026-12-13 that nobody wrote down. The detail holds: a wrong turn gives an upside-down video with no error, and the repair for a stored clip is an admin re-analysis with the turn set by hand."
+  }
+ ],
+ "missing": [
+  {
+   "statement": "The queue hands the server at most three jobs at a time and tries each job up to three times, and recounts go through the same queue as first counts (settings as read on 2026-12-13, not re-read today).",
+   "number": "3 jobs at a time; 3 tries per job; 0.1 s minimum wait between tries (2026-12-13)",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/docs/sessions/2026-12-13-gcp-cost-review/implement/notes-zeroprep.md", "lines": "94", "quote": "Queue analysis-jobs (read-only describe): maxAttempts 3, minBackoff 0.100s, maxBackoff 3600s, maxConcurrentDispatches 3."},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/services/analysis_dispatch.py", "lines": "34-39", "quote": "if kind not in ('lifting', 'bowling', 'recount'):"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/docs/sessions/2026-12-13-second-opinion/notes-backend.md", "lines": "140", "quote": "recount jobs share the 3 dispatch slots with lifting analyses"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/docs/superpowers/plans/2026-07-02-analysis-engine-rearchitecture.md", "lines": "1193", "quote": "deliberately matches the engine's `--max-instances=3 --concurrency=1` so tasks queue instead of piling onto cold starts"}
+   ],
+   "why": "The pack lists the queue's settings as unknown, yet they decide two things a limits slide will state: what happens to a fourth analysis (it waits in the queue) and how often a failing job is run again (three times in all, almost back to back). That all three job kinds use one queue is in code (one queue setting, line 39); the 3-and-3 figures are dated notes of a read of the queue, not today's ground truth, so the slide must carry the date."
+  },
+  {
+   "statement": "If the server cannot hand a job to the queue, the job still shows as queued, nothing will run it, and a restart is refused until 30 minutes have passed.",
+   "number": "30 minutes",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/services/analysis_dispatch.py", "lines": "29-30", "quote": "Never raises: an enqueue failure must not fail the user-facing request"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/routes/lifting_routes.py", "lines": "49-51", "quote": "if existing.processing_status not in ('completed', 'failed') and not existing.stale:"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/integrations/lifting_processor.py", "lines": "58-60", "quote": "Lifting processor disabled: Cloud Tasks dispatch mode is active"}
+   ],
+   "why": "It is the server-side twin of PATH-4 and the code shows it directly: the hand-off failure is swallowed, the old background poller that used to pick up queued rows is off in queue mode, and the restart route answers 'already in progress' for a queued row younger than 30 minutes. A route that marks such rows failed exists for a scheduler (admin_routes.py 196-222); whether anything calls it was not read."
+  },
+  {
+   "statement": "Starting an analysis needs no sign-in, and starting it again on a finished clip clears the stored count until the new run ends.",
+   "number": null,
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/routes/lifting_routes.py", "lines": "83-99", "quote": "Admin only: body {\"video_rotation\": 0|90|180|270} stores that turn on the attempt before the requeue."},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/routes/lifting_routes.py", "lines": "49-68", "quote": "report = NULL,"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/docs/reference/recorder-video-rotation.md", "lines": "14", "quote": "Without the key the route behaves as before and needs no token."},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/pages/ChallengeDetail.tsx", "lines": "872-875", "quote": "This video finished analysing, so it was not started again."}
+   ],
+   "why": "Boards read the count from that stored report (PATH-8), so a restart blanks a board entry for the length of a run and the new count can differ from the old one. Only the admin turn override on this route is protected; the 'already analysed' guard lives in the page, not on the server. A restart is refused only when the clip has been deleted or a recount holds the result."
+  },
+  {
+   "statement": "A file under 32 MiB is sent in one piece with no automatic retry, and all 28 real uploads measured in early November went that way.",
+   "number": "28 of 28 uploads in one piece; largest 27 MB (2026-11-02 to 2026-11-13)",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/lib/upload.ts", "lines": "74-89", "quote": "return failAtStage(err, \"gcs-put\");"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/lib/resumableUpload.ts", "lines": "26-28", "quote": "single PUT (simpler, and a blip just means re-sending one small request)"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/docs/sessions/2026-11-13-perf-loop/exp-upload.md", "lines": "16", "quote": "28 single PUT, 0 composite, 0 resumable."}
+   ],
+   "why": "PATH-3's detail gives the retry counts of the two large-file paths, which reads as if every upload retries. The path real uploads actually took has none: a dropped connection fails the upload and the person starts over. The 28-upload sample is from before the live build and covers one challenge."
+  },
+  {
+   "statement": "Automatic lift type is offered only on challenges where every allowed lift is a bodyweight lift.",
+   "number": null,
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/services/lift_type_auto.py", "lines": "26-31", "quote": "Two or more declared types, every one bodyweight; club squats are air squats."},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/routes/upload_routes.py", "lines": "71-72", "quote": "Automatic lift type only works for bodyweight challenges. Pick a lift type."}
+   ],
+   "why": "PATH-9 reads as if the feature covers every challenge; on a weighted or single-lift challenge the upload is refused when no lift is picked, and the change-lift route is refused too."
+  }
+ ],
+ "not_covered": [
+  "The queue's settings were not re-read today (no cloud commands allowed); the 3-at-a-time and 3-tries figures come from two dated session notes of 2026-12-13 and the July plan that created the queue.",
+  "Whether the three-machine cap applies to each build of the analysis service separately, so whether recount reads on the older build can run on top of three first counts, was not checked.",
+  "Whether a scheduler calls the route that marks long-stuck jobs as failed was not read.",
+  "The body of the weight-board ranking was not read; the weight-board statement rests on the ranking function's dispatch and description, the metric choice and the comment above the board query.",
+  "Engine internals (its lift guess, rep-count guard) were not read; on orientation I read only the rotation module, the shared video opener and the first lines of the request handler at 96827a9, not each analyzer's own way of opening a file.",
+  "Nothing was measured on the live build: no log lines, timings or upload events were read, and every number in PATH-13 predates the live analysis build.",
+  "The bowling path, the e-mail-attachment upload path and the result page itself were not traced.",
+  "Leads not opened: easy-upload-flows.md, delete-video-after-analysis.md, auto-lift-type.md, second-opinion.md and the five memory notes; their open items were not checked.",
+  "Seen, no claim of its own: the live app code (fe85812) is not merged into the app's main line (git merge-base says main is an ancestor of fe85812 and fe85812 is not an ancestor of main), so a deploy from the main line would not contain it.",
+  "Where docs or comments disagree with today's live state, the live state wins: the November perf doc names an older build as live, and comments in three files quote older time limits (620 s, 600 s, 540 s) than the code and the live service use.",
+  "The three 'already fixed' items in the pack carry no claim id and got no verdict; two rest on today's live settings and one on upload.ts, all consistent with what I read."
+ ]
+}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, Bug, Lightbulb, Inbox } from "lucide-react";
@@ -8,9 +8,11 @@ import {
   updateTicketStatus,
   getAdminToken,
   setAdminToken,
+  fetchRecounts,
   Ticket,
   TicketStatus,
 } from "../lib/api";
+import RecountsPanel from "../components/recount/RecountsPanel";
 
 type StatusFilter = TicketStatus | "all";
 
@@ -45,6 +47,29 @@ const TicketList: React.FC = () => {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [adminToken, setAdminTokenState] = useState<string | null>(getAdminToken());
   const [tokenInput, setTokenInput] = useState("");
+  const [view, setView] = useState<"tickets" | "recounts">("tickets");
+  const [openRecounts, setOpenRecounts] = useState<number | null>(null);
+
+  const dropToken = useCallback(() => {
+    setAdminToken(null);
+    setAdminTokenState(null);
+    setError("That admin token was rejected.");
+  }, []);
+
+  useEffect(() => {
+    if (!adminToken) return;
+    let cancelled = false;
+    fetchRecounts({ status: "open" })
+      .then((rows) => {
+        if (!cancelled) setOpenRecounts(rows.length);
+      })
+      .catch(() => {
+        if (!cancelled) setOpenRecounts(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [adminToken, view]);
 
   useEffect(() => {
     if (!adminToken) {
@@ -95,7 +120,7 @@ const TicketList: React.FC = () => {
           >
             <h1 className="text-xl font-bold">Ticket triage</h1>
             <p className="text-sm text-muted-foreground">
-              This page is for Tom's Gym staff. Enter the admin token to continue.
+              This page is for Tom’s Gym staff. Enter the admin token to continue.
             </p>
             {error && <p className="text-sm text-destructive">{error}</p>}
             <input
@@ -176,6 +201,30 @@ const TicketList: React.FC = () => {
             </Link>
           </div>
 
+          <div className="flex gap-2 mb-4 flex-wrap" role="tablist">
+            {([
+              ["tickets", "Tickets"],
+              ["recounts", openRecounts != null ? `Recounts (${openRecounts})` : "Recounts"],
+            ] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={view === value}
+                onClick={() => setView(value)}
+                className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
+                  view === value ? "bg-card text-foreground shadow" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {view === "recounts" ? (
+            <RecountsPanel onUnauthorized={dropToken} />
+          ) : (
+          <>
           <div className="flex gap-2 mb-6 flex-wrap">
             {FILTERS.map((f) => (
               <button
@@ -281,6 +330,8 @@ const TicketList: React.FC = () => {
                 );
               })}
             </div>
+          )}
+          </>
           )}
 
           <div className="mt-8">

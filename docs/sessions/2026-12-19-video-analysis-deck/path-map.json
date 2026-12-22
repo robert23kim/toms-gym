@@ -1,0 +1,307 @@
+{
+ "area": "path",
+ "status": "DONE",
+ "claims": [
+  {
+   "id": "PATH-1",
+   "kind": "how",
+   "statement": "A clip comes either from the in-app recorder, which exists only inside the phone app, or from the phone's own file picker, and only a recorder take sends the server a hint about which way the picture must turn to stand upright.",
+   "detail": "The recorder works out the turn from the phone's gravity sensor while recording; the analysis service turns the picture only when it is given that hint.",
+   "number": null,
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/lib/inAppRecorder.ts", "lines": "15-16", "quote": "if (!isNative()) return false;"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/lib/inAppRecorder.ts", "lines": "33-36", "quote": "Which turn makes the take upright, from accelerationIncludingGravity"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/lib/inAppRecorder.ts", "lines": "108-111", "quote": "return rotation === null ? {} : { video_rotation: rotation };"},
+    {"path": "/Users/toka/code/bowling-app/scorer-eval-engine/service/app.py", "lines": "355-378", "quote": "rotate = video_rotation if video_rotation else None"}
+   ],
+   "as_of": "2026-12-19",
+   "build": "frontend at fe85812, the live frontend's worktree; analysis service at 96827a9, the live build",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "PATH-2",
+   "kind": "how",
+   "statement": "The phone shrinks a clip to 720p before sending only when the file is 24 MiB to 200 MiB, the phone is not an iPhone or iPad, and a hardware encoder is present; otherwise, and for every recorder take, the original is sent.",
+   "detail": "iPhones are skipped because reading the whole file into memory used to crash the page; a failed shrink silently falls back to the original.",
+   "number": "24 MiB lower bound, 200 MiB upper bound, 720p target",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/lib/compressionPolicy.ts", "lines": "23-45", "quote": "export const COMPRESS_MAX_BYTES = 200 * 1024 * 1024; // 200 MiB"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/lib/resumableUpload.ts", "lines": "36", "quote": "const COMPRESS_THRESHOLD = 24 * 1024 * 1024; // 24 MiB"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/lib/resumableUpload.ts", "lines": "256-262", "quote": "{ maxHeight: 720, fastPathOnly: true },"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/pages/ChallengeDetail.tsx", "lines": "313", "quote": "compression: isRecorderTake(file) ? 'off'"}
+   ],
+   "as_of": "2026-12-19",
+   "build": "frontend at fe85812, the live frontend's worktree",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "PATH-3",
+   "kind": "how",
+   "statement": "From the app's lifting pages, the video bytes go straight from the phone to cloud storage through a short-lived signed link rather than through the app's server, and the server records the attempt only once the bytes are there.",
+   "detail": "Under 32 MiB the file goes in one piece; above that it goes in 16 MiB parts, four at a time, each retrying on its own, with a fallback to 8 MiB resumable chunks that retry up to 5 times each.",
+   "number": "32 MiB switch point; 16 MiB parts, 4 at a time; 5 retries per 8 MiB chunk",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/lib/upload.ts", "lines": "43-52", "quote": "Upload a video directly to GCS via a signed URL, bypassing Cloud Run"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/lib/resumableUpload.ts", "lines": "24-33", "quote": "const MAX_CHUNK_RETRIES = 5;"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/lib/resumableUpload.ts", "lines": "291-310", "quote": "if (toUpload.size >= PARALLEL_THRESHOLD) {"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/lib/parallelUpload.ts", "lines": "8-11", "quote": "const CONCURRENCY = 4;"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/routes/upload_routes.py", "lines": "109-122", "quote": "def _create_attempt_record(session, user_id, competition_id, database_lift_type, weight, video_url,"}
+   ],
+   "as_of": "2026-12-19",
+   "build": "frontend and backend at fe85812, the live worktree",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "PATH-4",
+   "kind": "weakness",
+   "statement": "Recording the attempt does not start the analysis; the phone has to make a second call afterwards, and if that call fails the error is only written to the browser console and nothing is queued.",
+   "detail": "This holds on all three upload screens; the waiting page then offers a button to start the analysis by hand, and a September review already proposed starting it as part of the upload's last step.",
+   "number": null,
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/pages/UploadVideo.tsx", "lines": "197-201", "quote": "await triggerLiftingAnalysis(data.attempt_id);"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/pages/ChallengeDetail.tsx", "lines": "332-336", "quote": "console.error(\"Auto-analyze failed:\", err);"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/components/home/PromptList.tsx", "lines": "179-182", "quote": "console.error(\"Auto-analyze failed:\", analyzeErr);"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/routes/lifting_routes.py", "lines": "70-79", "quote": "enqueue_analysis_job('lifting', result_id)"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/docs/perf/2026-09-05-upload-analysis-performance-findings.md", "lines": "112", "quote": "Fold the analysis trigger into `/upload/finalize`"}
+   ],
+   "as_of": "2026-12-19",
+   "build": "backend and frontend at fe85812, the live worktree",
+   "still_open_check": "grep enqueue_analysis_job over backend/toms_gym finds callers in lifting_routes.py, bowling_routes.py, attempt_routes.py and recount_routes.py (the canary: the grep does return hits) and none in upload_routes.py, so the upload's last step still queues nothing.",
+   "size": "S",
+   "confidence": "high"
+  },
+  {
+   "id": "PATH-5",
+   "kind": "how",
+   "statement": "The start call puts a job on a cloud queue, the queue calls the app's server back, and the server then makes one long call to the analysis service and simply waits for the answer.",
+   "detail": "The waits are stacked so each outer layer outlasts the inner one: the analysis worker gives up at 870 s, the analysis service at 880 s, the server at 890 s and the queue at 900 s.",
+   "number": "870 s / 880 s / 890 s / 900 s nested time limits",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/services/analysis_dispatch.py", "lines": "42-54", "quote": "dispatch_deadline"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/routes/jobs_routes.py", "lines": "64-90", "quote": "lifting_processor._process_job(get_db_connection, row.id, row.attempt_id,"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/integrations/lifting_processor.py", "lines": "270-278", "quote": "timeout=890,"},
+    {"path": "/Users/toka/code/bowling-app/scorer-eval-engine/Dockerfile", "lines": "41", "quote": "\"--timeout\", \"870\""}
+   ],
+   "as_of": "2026-12-19",
+   "build": "backend at fe85812 (live); analysis service at 96827a9, the build serving all traffic; the 880 s service limit is from the live state read today",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "PATH-6",
+   "kind": "strength",
+   "statement": "Repeat deliveries are handled: a job that already finished is skipped if the queue sends it again, the ready e-mail goes out at most once, and a job silent for 30 minutes can be restarted from the waiting page.",
+   "detail": null,
+   "number": "30 minutes before a job counts as stuck",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/routes/jobs_routes.py", "lines": "43-44", "quote": "if not row or row.processing_status == 'completed':"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/integrations/analysis_notify.py", "lines": "13-15", "quote": "reserves a unique (result_type, attempt_id) row before sending, so the"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/routes/lifting_routes.py", "lines": "15-51", "quote": "if existing.processing_status not in ('completed', 'failed') and not existing.stale:"}
+   ],
+   "as_of": "2026-12-19",
+   "build": "backend at fe85812, the live backend",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "PATH-7",
+   "kind": "how",
+   "statement": "When the analysis service answers, the server stores its report, marks the attempt done, and e-mails the uploader a short link to the result, while the waiting page checks for the result every 4 seconds.",
+   "detail": "The e-mail is skipped for test accounts and never holds up the result; the waiting page lives at its own address, so a person can close it and come back.",
+   "number": "4 s polling interval",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/integrations/lifting_processor.py", "lines": "300-324", "quote": "SET processing_status = 'completed',"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/integrations/lifting_processor.py", "lines": "348-355", "quote": "notify_analysis_complete(get_connection, 'lifting', str(attempt_id))"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/integrations/analysis_notify.py", "lines": "8-12", "quote": "No email to bot/test users"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/pages/AnalysisStatus.tsx", "lines": "88", "quote": "const POLL_INTERVAL_MS = 4000;"}
+   ],
+   "as_of": "2026-12-19",
+   "build": "backend and frontend at fe85812, the live worktree",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "PATH-8",
+   "kind": "how",
+   "statement": "Challenge boards take the count straight out of the stored analysis report, so there is no separate score table to keep in step.",
+   "detail": "Test accounts and failed attempts are left out of the board.",
+   "number": null,
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/routes/competition_routes.py", "lines": "440-457", "quote": "lr.report->>'total_reps'"}
+   ],
+   "as_of": "2026-12-19",
+   "build": "backend at fe85812, the live backend",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "PATH-9",
+   "kind": "how",
+   "statement": "With automatic lift type, the analysis service is told which lifts the challenge allows and its guess is kept only if it names one of them; otherwise the uploader is asked which lift it was, and picking a different lift re-runs the analysis.",
+   "detail": "Only the uploader can make the change, and not while an analysis is still running; confirming the same lift just records the choice without a re-run.",
+   "number": null,
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/integrations/lifting_processor.py", "lines": "255-260", "quote": "payload[\"candidates\"] = lift_type_auto.engine_candidates(declared)"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/services/lift_type_auto.py", "lines": "69-82", "quote": "return (match_declared(pick("},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/routes/attempt_routes.py", "lines": "236-242", "quote": "Analysis is still running; try again when it finishes"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/routes/attempt_routes.py", "lines": "246-256", "quote": "if row.lift_type == lift_type and row.processing_status == \"completed\":"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/routes/attempt_routes.py", "lines": "260-270", "quote": "queue_lifting_analysis(session, attempt_id)"}
+   ],
+   "as_of": "2026-12-19",
+   "build": "backend at fe85812, the live backend; the switch is on in the live state read today",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "PATH-10",
+   "kind": "how",
+   "statement": "If the uploader ticked delete-my-video, the original clip and the marked-up copies are deleted right after a successful analysis, the count is kept, and the uploader gets an e-mail saying so.",
+   "detail": "A later recount request on such a clip cannot be checked and is closed as unverifiable.",
+   "number": null,
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/integrations/lifting_processor.py", "lines": "178-183", "quote": "analysis_notify.notify_video_deleted(get_connection, str(attempt_id))"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/integrations/lifting_processor.py", "lines": "345-346", "quote": "_apply_video_retention(get_connection, attempt_id)"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/services/recount.py", "lines": "341-342", "quote": "return \"unverifiable\", \"not_offered\", \"video_unavailable\""}
+   ],
+   "as_of": "2026-12-19",
+   "build": "backend at fe85812, the live backend",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "PATH-11",
+   "kind": "how",
+   "statement": "A person who thinks they did more reps can ask for a recount, and an older build of the same analysis service re-reads the clip, but only for squats, sit-ups and push-ups.",
+   "detail": "The second reading never lowers a score: it is capped at what the person claimed and is applied only when it differs from the first count by more than a small tolerance.",
+   "number": null,
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/services/recount.py", "lines": "373-388", "quote": "the engine never lowers a score"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/services/recount.py", "lines": "343-344", "quote": "if lift_type not in reader_lifts(env):"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/deploy.py", "lines": "698-701", "quote": "SECOND_READER_LIFTS=situp;pushup;squat"}
+   ],
+   "as_of": "2026-12-19",
+   "build": "backend at fe85812 (live); the re-reader is an older revision than the one producing first counts, per the live state read today (revision names in sources only: SECOND_READER_REVISION in deploy.py:699)",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "PATH-12",
+   "kind": "how",
+   "statement": "Each analysis writes one timing line on the server and one on the analysis service, and each finished upload sends one timing event from the phone, so wait, upload and analysis time can be read from the logs.",
+   "detail": "The phone's timing event is sent through the error-reporting route, so it has to be filtered out when counting real errors.",
+   "number": null,
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/services/analysis_timing.py", "lines": "46-60", "quote": "ANALYSIS_TIMING"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/integrations/lifting_processor.py", "lines": "383-388", "quote": "lift_type=lift_type, queue_wait_s=queue_wait,"},
+    {"path": "/Users/toka/code/bowling-app/scorer-eval-engine/service/app.py", "lines": "49-53", "quote": "ANALYSIS_STAGES kind=%s attempt=%s"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/lib/telemetry.ts", "lines": "164", "quote": "reportError(\"upload\", \"upload-timing\", \"-\", details);"}
+   ],
+   "as_of": "2026-12-19",
+   "build": "backend and frontend at fe85812 (live); analysis service at 96827a9 (live)",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "PATH-13",
+   "kind": "number",
+   "statement": "On a mid-November build, the analysis service alone took about 19 to 52 seconds for one clip depending on the lift, and phone uploads took a median of under 7 seconds.",
+   "detail": "These are direct calls to the analysis service on one clip per lift, not the full wait a person sees; the November speed-up cut eight real clips from 953 s to 311 s in total, on an earlier build than today's, and was not re-measured on the live one.",
+   "number": "push-up 18.6 s, squat 24.7 s, plank 35.5 s, sit-up 52.4 s (one clip each); uploads median 6.7 s over 28",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/docs/perf/2026-11-14-engine-perf-deploy.md", "lines": "24-27", "quote": "squat 24.7 s, pushup 18.6 s, situp 52.4 s"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/docs/perf/2026-11-14-engine-perf-deploy.md", "lines": "24", "quote": "953 s -> 311 s summed (3.07x)"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/docs/perf/2026-11-14-engine-perf-deploy.md", "lines": "45", "quote": "28 uploads in 14 days, median 6.7 s"}
+   ],
+   "as_of": "2026-11-14",
+   "build": "the mid-November performance build of the analysis service, not the live build (the live build is built on top of it)",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "medium"
+  },
+  {
+   "id": "PATH-14",
+   "kind": "weakness",
+   "statement": "Each analysis ties up one analysis machine and one server connection for its whole length, each analysis machine runs one analysis at a time, and at most three run at once.",
+   "detail": "A branch that moves analysis to separate background jobs exists but is not merged.",
+   "number": "1 analysis per machine, 3 machines at most",
+   "sources": [
+    {"path": "/Users/toka/code/bowling-app/scorer-eval-engine/Dockerfile", "lines": "41", "quote": "\"--workers\", \"1\", \"--threads\", \"1\""},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/integrations/lifting_processor.py", "lines": "267-278", "quote": "Release the read locks before the engine call (up to 890 s)"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/Dockerfile", "lines": "85", "quote": "\"--workers\", \"2\", \"--threads\", \"8\""}
+   ],
+   "as_of": "2026-12-19",
+   "build": "analysis service at 96827a9 and backend at fe85812, both live",
+   "still_open_check": "Live state read today shows one request per analysis instance and three instances at most. git merge-base --is-ancestor feat/analysis-pipeline-hardening fe85812 says not an ancestor (canary ca8af61 is an ancestor), and git log fe85812..feat/analysis-pipeline-hardening lists 8bd4b4a, which cuts analysis dispatch over to Cloud Run Jobs, so that change is not in the live backend.",
+   "size": "L",
+   "confidence": "high"
+  },
+  {
+   "id": "PATH-15",
+   "kind": "weakness",
+   "statement": "When an analysis fails, the person sees the raw error text and an Upload Again button, and the waiting page stops checking, even though the queue may retry the same job in the background.",
+   "detail": "Any failure, even one that will repeat every time, is handed back to the queue to retry, and the code itself sets no retry limit, unlike the recount path, which stops after two retries.",
+   "number": null,
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/routes/jobs_routes.py", "lines": "87-90", "quote": "# Cloud Tasks retries"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/integrations/lifting_processor.py", "lines": "280-281", "quote": "returned {response.status_code}: {response.text[:500]}"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/routes/lifting_routes.py", "lines": "246", "quote": "row.error_message"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/pages/AnalysisStatus.tsx", "lines": "110", "quote": "const isDone = (s?: ProcessingStatus) => s === \"completed\" || s === \"failed\";"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/pages/AnalysisStatus.tsx", "lines": "440-447", "quote": "Upload Again"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/integrations/recount_reader.py", "lines": "17", "quote": "MAX_TRANSIENT_RETRIES = 2"}
+   ],
+   "as_of": "2026-12-19",
+   "build": "backend and frontend at fe85812, the live worktree",
+   "still_open_check": "grep for max-attempts across the repo hit only the comment in jobs_routes.py line 5 (so the grep can match) and no queue setting; the queue's real retry count was not read, so whether a retry actually happens is unconfirmed.",
+   "size": "S",
+   "confidence": "medium"
+  },
+  {
+   "id": "PATH-16",
+   "kind": "weakness",
+   "statement": "The turn hint for sideways videos comes only from in-app recorder takes, and the way the recorder works it out has been tried only with simulated gravity on an emulator, not on a real phone.",
+   "detail": "A wrong turn fails silently as an upside-down video; the repair for a stored clip is a manual admin re-analysis.",
+   "number": null,
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/frontend/src/lib/inAppRecorder.ts", "lines": "34", "quote": "Derived, not measured on a phone"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/docs/reference/recorder-video-rotation.md", "lines": "20", "quote": "proven only with injected gravity on an emulator. A wrong sign is silent"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/routes/lifting_routes.py", "lines": "83-99", "quote": "Admin only: body"}
+   ],
+   "as_of": "2026-12-19",
+   "build": "frontend and backend at fe85812, the live worktree",
+   "still_open_check": "Read inAppRecorder.ts and docs/reference/recorder-video-rotation.md at fe85812 today: both still say the turn is not proven on a real phone (doc line 26: Not proven: anything on a real phone).",
+   "size": "S",
+   "confidence": "medium"
+  }
+ ],
+ "already_fixed": [
+  {"item": "The 2026-09-05 review lists push-up marked-up rep clips as rendered but never shown (about a fifth of each push-up job).", "evidence": "Live state 2026-12-19: SKIP_METRIC_CLIPS_FOR=pushup,situp on the analysis service; finding at docs/perf/2026-09-05-upload-analysis-performance-findings.md:55"},
+  {"item": "The 2026-09-05 review lists rep-lift pose running in a single process.", "evidence": "Live state 2026-12-19: LIFT_POSE_WORKERS=4; finding at docs/perf/2026-09-05-upload-analysis-performance-findings.md:62"},
+  {"item": "Large phone videos silently rejected by the 32 MiB request limit (memory note upload_32mb_limit).", "evidence": "/Users/toka/code/toms_gym-second-opinion/frontend/src/lib/upload.ts:43-52 uploads straight to storage"}
+ ],
+ "not_covered": [
+  "The cloud queue's own settings (retry count, back-off, how many jobs it sends at once) are not in the repo and were not read, so the real retry behaviour and what happens to a fourth simultaneous analysis are unknown.",
+  "No file-size cap was found on the direct-to-storage path; the grep that found nothing there did hit the 500 MB cap on the old through-the-server path (backend/toms_gym/app.py:508), so it could match, but a storage-side limit was not checked.",
+  "Whether a failure near the end of an analysis loses all work done so far (analysis-service internals) was not read.",
+  "Whether the recount re-reader shares the three-machine limit with first counts.",
+  "The analysis service's own lift-type guess, rep-count guard and internal time limits were not read.",
+  "The result page itself, the admin side of recount decisions, the bowling path and the e-mail-attachment upload path were not traced.",
+  "The waiting-time figure in the timing line is measured from when the job row was first created, so it overstates waits for restarted jobs (2026-09-05 finding F9); seen in code, no claim of its own.",
+  "The old pre-queue poller code is still present but switched off in queue mode (lifting_processor.py 56-60); its removal was not checked further.",
+  "Of the LEADS, only recorder-video-rotation.md and the two perf docs were read; easy-upload-flows.md, delete-video-after-analysis.md, auto-lift-type.md, second-opinion.md and the five memory notes were not, so their open items were not checked.",
+  "No live log lines, timings or upload events were read; all behaviour is from code at fe85812 and 96827a9."
+ ]
+}

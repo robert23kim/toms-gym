@@ -1,6 +1,7 @@
 import axios from "axios";
 import { API_URL } from "../config";
 import { PhaseTimer, untimed } from "./uploadTiming";
+import type { VideoRotation } from "./inAppRecorder";
 
 export interface UploadFields {
   competition_id: string;
@@ -8,6 +9,8 @@ export interface UploadFields {
   weight: string;
   user_id?: string;
   email?: string;
+  delete_video_after_analysis: boolean;
+  video_rotation?: VideoRotation;
 }
 
 export interface FinalizeResponse {
@@ -16,6 +19,7 @@ export interface FinalizeResponse {
   attempt_id?: string;
   user_competition_id?: string;
   user_id?: string;
+  delete_video_after_analysis?: boolean;
 }
 
 interface SignedUrlResponse {
@@ -90,6 +94,7 @@ export async function uploadVideoViaSignedUrl(
         object_name: signed.object_name,
         public_url: signed.public_url,
         ...fields,
+        delete_video_after_analysis: fields.delete_video_after_analysis === true,
       })
     );
     return res.data;

@@ -8,6 +8,9 @@ import AnalysisStatus from "../AnalysisStatus";
 import * as api from "../../lib/api";
 import { CONSISTENCY_COMPETITION_ID, consistencyLeaderboard } from "../../__fixtures__/consistencyLeaderboard";
 
+// The red apostrophe is its own span, so the accessible name splits; match the h1's text instead.
+const h1Text = (text: string) => (_: string, el: Element | null) => el?.tagName === "H1" && el.textContent === text;
+
 jest.mock("../../config", () => ({ API_URL: "https://test-api.example", PROD_API_URL: "https://test-api.example" }));
 jest.mock("../../components/Layout", () => ({
   __esModule: true,
@@ -117,7 +120,7 @@ describe("result line on the challenge video page", () => {
     );
     openVideo();
     expect(await screen.findByTestId("lift-type-line")).toHaveTextContent("Which lift is this?");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Ben's lift$/);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Ben’s lift$/);
   });
 
   test("a confirmed change drops the page back into analysing", async () => {
@@ -131,7 +134,7 @@ describe("result line on the challenge video page", () => {
     expect(await screen.findByText("Analyzing your form...")).toBeInTheDocument();
     expect(screen.getByText(/This usually takes about 2 minutes/)).toBeInTheDocument();
     expect(api.changeLiftType).toHaveBeenCalledWith("v1", "Situp", OWNER);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Ben's Situp$/);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Ben’s Situp$/);
     expect(screen.queryByTestId("consistency-result")).toBeNull();
     expect(screen.getByText("Pending")).toBeInTheDocument();
   });
@@ -215,7 +218,7 @@ describe("result line on the status page", () => {
     routeGets(result({ lift_type: "Auto", needs_lift_type: true, lift_type_confidence: 0, report: { lift_type: "auto" } }));
     openStatus();
     expect(await screen.findByRole("heading", { name: "Which lift was this?" })).toBeInTheDocument();
-    expect(screen.getByText("We couldn't tell from the video. Pick one and we'll count it.")).toBeInTheDocument();
+    expect(screen.getByText("We couldn’t tell from the video. Pick one and we’ll count it.")).toBeInTheDocument();
     expect(screen.queryByText("Analysis complete!")).toBeNull();
     expect(await screen.findByRole("button", { name: "Pick the lift" })).toHaveClass("bg-primary");
     expect(screen.getByRole("link", { name: "See your result" })).toHaveClass("bg-secondary");
@@ -239,7 +242,7 @@ describe("result line on the status page", () => {
     fireEvent.click(within(await screen.findByTestId("lift-type-line")).getByRole("button", { name: "Change" }));
     fireEvent.click(screen.getByRole("radio", { name: "Squat" }));
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Re-analyze" }));
-    expect(await screen.findByText("Queued for analysis")).toBeInTheDocument();
+    expect(await screen.findByText(h1Text("You’re in line."))).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByTestId("lift-type-line")).toBeNull());
   });
 });

@@ -31,7 +31,7 @@ const chipYes =
 
 const errorText = (err: unknown): string => {
   const e = err as { response?: { data?: { error?: string } } };
-  return e?.response?.data?.error || "Couldn't change the lift type. Try again.";
+  return e?.response?.data?.error || "Couldn’t change the lift type. Try again.";
 };
 
 /** "Counted as Pushups · Automatic" with Change; asks "Is this a pushup?" when the guess is unsure. */
@@ -164,7 +164,7 @@ const LiftTypeLine: React.FC<Props> = ({
             className="w-full max-w-md rounded-t-2xl border border-white/[.07] bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-left sm:rounded-2xl sm:pb-5"
           >
             <h2 className="text-lg font-semibold">{current ? "Change lift type" : "Which lift is this?"}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">We'll re-analyze your video as the lift you pick.</p>
+            <p className="mt-1 text-sm text-muted-foreground">We’ll re-analyze your video as the lift you pick.</p>
             <div role="radiogroup" aria-label="Lift type" className="mt-4 grid grid-cols-2 gap-2">
               {candidates.map((c) => {
                 const selected = pick === c;

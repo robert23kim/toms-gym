@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.tomsgym.app',
-  appName: "Tom's Gym",
+  appName: "Tom’s Gym",
   webDir: 'dist',
   server: {
     androidScheme: 'https',
@@ -13,7 +13,7 @@ const config: CapacitorConfig = {
   plugins: {
     StatusBar: {
       style: 'DARK',
-      backgroundColor: '#09090b',
+      backgroundColor: '#1C1A17',
     },
   },
 };

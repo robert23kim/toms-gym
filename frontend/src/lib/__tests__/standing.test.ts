@@ -1,5 +1,5 @@
 import { consistencyLeaderboard } from "../../__fixtures__/consistencyLeaderboard";
-import { deriveStanding, ctaLabelFor, attemptScore, metricForLift, personalBest, formatWithUnit, standingShareText } from "../standing";
+import { deriveStanding, ctaLabelFor, attemptScore, metricForLift, personalBest, formatWithUnit, standingShareText, revealScore, revealFontSize } from "../standing";
 import type {
   ChallengeLeaderboard,
   ChallengeLeaderboardRow,
@@ -144,8 +144,8 @@ describe("ctaLabelFor", () => {
   });
 
   test("falls back to the default upload label when not entered", () => {
-    expect(ctaLabelFor(null, "time")).toBe("Upload your plank");
-    expect(ctaLabelFor(null, "weight")).toBe("Upload your lift");
+    expect(ctaLabelFor(null, "time")).toBe("Record a set");
+    expect(ctaLabelFor(null, "weight")).toBe("Record a set");
   });
 });
 
@@ -208,10 +208,10 @@ describe("standingShareText", () => {
   test("owner copy dares the reader; the leader offers their spot", () => {
     const me = deriveStanding(midPack(), "me")!;
     expect(standingShareText({ standing: me, metric: "time", challengeName: "Summer plank challenge", athleteName: "Toka", isOwner: true }))
-      .toBe("I'm #3 of 4 in the Summer plank challenge — 18.6s. Beat me:");
+      .toBe("I’m #3 of 4 in the Summer plank challenge — 18.6s. Beat me:");
     const ana = deriveStanding(midPack(), "u1")!;
     expect(standingShareText({ standing: ana, metric: "time", challengeName: null, athleteName: "Ana", isOwner: true }))
-      .toBe("I'm #1 of 4 in this challenge — 30.0s. Take my spot:");
+      .toBe("I’m #1 of 4 in this challenge — 30.0s. Take my spot:");
   });
 
   test("visitor copy speaks about the athlete by first name", () => {
@@ -231,9 +231,9 @@ describe("standingShareText", () => {
   test("a title that already starts with The is not given a second one", () => {
     const me = deriveStanding(midPack(), "me")!;
     expect(standingShareText({ standing: me, metric: "time", challengeName: "The Plank Off", athleteName: "Toka", isOwner: true }))
-      .toBe("I'm #3 of 4 in The Plank Off — 18.6s. Beat me:");
+      .toBe("I’m #3 of 4 in The Plank Off — 18.6s. Beat me:");
     expect(standingShareText({ standing: me, metric: "time", challengeName: "Theory plank", athleteName: "Toka", isOwner: true }))
-      .toBe("I'm #3 of 4 in the Theory plank — 18.6s. Beat me:");
+      .toBe("I’m #3 of 4 in the Theory plank — 18.6s. Beat me:");
   });
 });
 
@@ -242,11 +242,53 @@ describe("100 Club standing copy", () => {
   it("keeps the weekly CTA even when the viewer has points", () => {
     const s = deriveStanding(consistencyLeaderboard, "b1");
     expect(s?.rank).toBe(2);
-    expect(ctaLabelFor(s, "consistency", consistencyLeaderboard.lift_types)).toBe("Log this week's lifts");
+    expect(ctaLabelFor(s, "consistency", consistencyLeaderboard.lift_types)).toBe("Record a set");
   });
 
   it("formats points with a pts unit and has no per-attempt score", () => {
     expect(formatWithUnit(137, "consistency")).toBe("137 pts");
     expect(attemptScore("consistency", { total_reps: 30 }, 0)).toBeNull();
+  });
+});
+
+describe("revealScore", () => {
+  it("counts reps on a club, whatever the lift", () => {
+    expect(revealScore({ total_reps: 24, lift_type: "Squat" }, "consistency")).toEqual({ score: 24, metric: "reps" });
+  });
+  it("counts seconds for a club plank", () => {
+    expect(revealScore({ total_in_plank_s: 41.5, lift_type: "Plank" }, "consistency")).toEqual({ score: 41.5, metric: "time" });
+  });
+  it("uses the board's own metric outside a club", () => {
+    expect(revealScore({ total_reps: 30, lift_type: "Pushup" }, "reps")).toEqual({ score: 30, metric: "reps" });
+    expect(revealScore({ total_reps: 30, lift_type: "Pushup" }, null)).toEqual({ score: 30, metric: "reps" });
+  });
+  it("follows the board, not the lift, when the two differ", () => {
+    expect(revealScore({ total_reps: 12, lift_type: "Squat" }, "reps")).toEqual({ score: 12, metric: "reps" });
+    expect(revealScore({ total_reps: 30, lift_type: "Pushup" }, "weight")).toEqual({ score: null, metric: "weight" });
+  });
+  it("has no number for a weighted lift", () => {
+    expect(revealScore({ total_reps: 5, lift_type: "Squat" }, null)).toEqual({ score: null, metric: "weight" });
+  });
+  it("returns null while the lift type is Automatic, or with no report", () => {
+    expect(revealScore({ total_reps: 5, lift_type: "Auto" }, "consistency")).toBeNull();
+    expect(revealScore(null, "reps")).toBeNull();
+  });
+  it("passes a zero through, so the page can keep today's line", () => {
+    expect(revealScore({ total_reps: 0, lift_type: "Pushup" }, "consistency")).toEqual({ score: 0, metric: "reps" });
+  });
+});
+
+describe("revealFontSize", () => {
+  const cqi = (text: string) => Number(/min\(84px, ([0-9.]+)cqi\)/.exec(revealFontSize(text))![1]);
+  it("is a min() of 84 px and a container share", () => {
+    expect(revealFontSize("24 reps.")).toMatch(/^min\(84px, [0-9.]+cqi\)$/);
+    expect(cqi("24 reps.")).toBeCloseTo(94 / (2 * 0.66 + 0.18 + 0.46 + 0.48 + 0.56 + 0.44 + 0.29), 2);
+  });
+  it("gives a longer string a smaller share", () => {
+    expect(cqi("124 reps.")).toBeLessThan(cqi("24 reps."));
+    expect(cqi("120.5s.")).toBeLessThan(cqi("1.5s."));
+  });
+  it("leaves 1 rep. capped at 84 px in a phone's 278 px card", () => {
+    expect((cqi("1 rep.") * 278) / 100).toBeGreaterThan(84);
   });
 });

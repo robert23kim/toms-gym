@@ -132,7 +132,7 @@ describe("AttemptHistory", () => {
     (axios.get as jest.Mock).mockRejectedValue(new Error("boom"));
     renderPanel("time", "comp1");
     await waitFor(() =>
-      expect(screen.getByText(/couldn't load attempts/i)).toBeInTheDocument()
+      expect(screen.getByText(/couldn’t load attempts/i)).toBeInTheDocument()
     );
   });
 

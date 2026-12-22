@@ -1,0 +1,5 @@
+[
+ {"guard": "rewritten test: per-take listener removed when the take ends", "file": "src/components/InAppRecorder.tsx", "old": "      releaseWake();\n      stopMotion();\n      stopTracks(streamRef.current);", "new": "      releaseWake();\n      stopTracks(streamRef.current);", "test": "src/components/__tests__/InAppRecorder.test.tsx", "name": "stops listening when the take ends"},
+ {"guard": "rewritten test: per-take listener removed on unmount before onstop", "file": "src/components/InAppRecorder.tsx", "old": "      releaseWake();\n      stopMotion();\n    };\n  }, [stopRecording]);", "new": "      releaseWake();\n    };\n  }, [stopRecording]);", "test": "src/components/__tests__/InAppRecorder.test.tsx", "name": "stops listening on unmount even before"},
+ {"guard": "turn table bottom row needs the live listener", "file": "src/components/InAppRecorder.tsx", "old": "    window.addEventListener(\"devicemotion\", onLiveMotion);\n", "new": "", "test": "src/components/__tests__/InAppRecorder.test.tsx", "name": "bottom edge down turns the readout"}
+]

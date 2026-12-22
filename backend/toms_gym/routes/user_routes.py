@@ -2,6 +2,8 @@ from flask import Blueprint, request, jsonify
 import sqlalchemy
 from toms_gym.db import get_db_connection, Session
 from toms_gym.services.lift_history import shape_lift_row
+from toms_gym.services.public_user import public_user
+from toms_gym.services.video_retention import mask_deleted_video
 from google.cloud import storage
 import random
 import datetime
@@ -48,17 +50,15 @@ def get_user(user_id):
     try:
         session = get_db_connection()
         result = session.execute(
-            sqlalchemy.text("SELECT * FROM \"User\" WHERE id = :id"),
-            {"id": user_id}
+            sqlalchemy.text('SELECT id, name, avatar, created_at, email FROM "User" WHERE id = :user_id'),
+            {"user_id": user_id}
         ).fetchone()
 
         if result is None:
             return {"error": "User not found"}, 404
 
-        # Convert result to dict properly
-        user_data = {}
-        for key in result._mapping.keys():
-            user_data[key] = result._mapping[key]
+        user_data = public_user(result._mapping)
+        user_data.pop("email", None)
 
         return {"user": user_data}
     except Exception as e:
@@ -123,13 +123,15 @@ def get_user_lifts(user_id):
             sqlalchemy.text(f"""
                 SELECT a.id AS attempt_id, a.lift_type, a.weight_kg AS weight,
                        a.video_url, a.created_at, a.status,
+                       a.video_deleted_at, a.delete_video_after_analysis,
                        uc.competition_id, c.name AS competition_name,
                        lr.processing_status AS analysis_status,
                        lr.report->>'overall_grade'    AS grade,
                        lr.report->>'lift_type'        AS report_lift_type,
                        lr.report->>'total_reps'       AS total_reps,
                        lr.report->>'total_in_plank_s' AS hold_s,
-                       lr.report->>'body_line_stdev_deg' AS steadiness
+                       lr.report->>'body_line_stdev_deg' AS steadiness,
+                       lr.report->'recount'           AS recount
                 FROM "Attempt" a
                 JOIN "UserCompetition" uc ON a.user_competition_id = uc.id
                 JOIN "Competition" c ON uc.competition_id = c.id
@@ -223,28 +225,21 @@ def get_user_profile(user_id):
         try:
             session = get_db_connection()
             user_row = session.execute(
-                sqlalchemy.text("SELECT * FROM \"User\" WHERE id = :user_id"),
+                sqlalchemy.text('SELECT id, name, avatar, created_at, email FROM "User" WHERE id = :user_id'),
                 {"user_id": user_id}
             ).fetchone()
             
             if user_row is None:
                 return jsonify({"error": "User not found"}), 404
             
-            # Convert to dict properly with explicit handling of non-serializable types
             try:
-                for key in user_row._mapping.keys():
-                    value = user_row._mapping[key]
-                    # Handle datetime objects
-                    if isinstance(value, (datetime.datetime, datetime.date)):
-                        user_data[key] = value.isoformat()
-                    else:
-                        user_data[key] = value
+                user_data = public_user(user_row._mapping)
             except Exception as e:
                 logger.error(f"Error converting user data: {str(e)}")
                 user_data = {
                     "id": user_id,
                     "name": "Unknown",
-                    "email": "unknown@example.com"
+                    "is_owner": False
                 }
             session.close()
         except Exception as e:
@@ -252,7 +247,7 @@ def get_user_profile(user_id):
             user_data = {
                 "id": user_id,
                 "name": "Unknown",
-                "email": "unknown@example.com"
+                "is_owner": False
             }
 
         # Get user's competition history
@@ -383,6 +378,7 @@ def get_user_profile(user_id):
                            a.lift_type, 
                            a.weight_kg as weight,
                            a.video_url,
+                           a.video_deleted_at,
                            a.created_at,
                            a.status,
                            c.id as competition_id,
@@ -409,7 +405,7 @@ def get_user_profile(user_id):
                             video_dict[key] = value.isoformat()
                         else:
                             video_dict[key] = value
-                    uploaded_videos.append(video_dict)
+                    uploaded_videos.append(mask_deleted_video(video_dict))
             except Exception as e:
                 logger.error(f"Error processing videos: {str(e)}")
             

@@ -1,0 +1,16 @@
+<section id="engine" class="has-foot" data-transition="fade">
+<div class="head">
+<p class="eyebrow">How it works · the engine</p>
+<h2>Inside the analysis service</h2>
+</div>
+<div class="grid3">
+<div class="card"><div class="top"><p class="num">1</p><h3>Fetch and turn</h3></div><p class="body">Downloads the clip and applies the turn that sideways takes need.</p></div>
+<div class="card"><div class="top"><p class="num">2</p><h3>Find the body</h3></div><p class="body">The only learned step: Google’s MediaPipe pose model, on CPU, marks 33 body points on every frame.</p></div>
+<div class="card"><div class="top"><p class="num">3</p><h3>Follow one person</h3></div><p class="body">Keeps one body per video and smooths its joints from frame to frame.</p></div>
+<div class="card"><div class="top"><p class="num">4</p><h3>Read one angle</h3></div><p class="body">Knee for squats, elbow for push-ups. A rep is the span between two clear high points, at least half a second apart.</p></div>
+<div class="card"><div class="top"><p class="num">5</p><h3>Grade the form</h3></div><p class="body">Each rep gets 0 to 100, mostly from range of motion, and a letter from A to F.</p></div>
+<div class="card"><div class="top"><p class="num">6</p><h3>Draw the video</h3></div><p class="body">Returns the count, the grades and a video with the skeleton and joint angles drawn on.</p></div>
+</div>
+<p class="foot">Steps 3 to 6 are hand-written rules, with numbers set by hand per lift. Planks use a larger pose model on about 15 frames a second.</p>
+<aside>One request, six steps. Step 2 is the only neural model; rep lifts use MediaPipe’s mid-size model on every frame with the pose work split across 4 workers, planks use the heavy model with 8. No graphics card. Step 4: the angle is gap-filled and smoothed, each clear high point marks the straight position, and each span between two high points is one rep. Step 5: range of motion is half the form score for every lift except the deadlift.</aside>
+</section>

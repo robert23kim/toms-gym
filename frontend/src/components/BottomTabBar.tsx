@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Home, Dumbbell, CircleDot, Flag, Trophy, User } from "lucide-react";
+import { Home, Dumbbell, CircleDot, Flag, Trophy, User, type LucideIcon } from "lucide-react";
 import { activeTab, meTarget, TabKey } from "../lib/tabs";
 import { useIsOwner } from "../hooks/useIsOwner";
 import { getUserId } from "../lib/identity";
@@ -17,17 +17,17 @@ const BottomTabBar: React.FC = () => {
   const { pathname } = useLocation();
   const current = activeTab(pathname);
   const isOwner = useIsOwner();
-  const tabs: { key: TabKey; to: string; label: string; icon: React.ReactNode }[] = [
-    { key: "home", to: "/", label: "Home", icon: <Home className="w-5 h-5" /> },
-    { key: "lift", to: "/lift", label: "Lift", icon: <Dumbbell className="w-5 h-5" /> },
+  const tabs: { key: TabKey; to: string; label: string; icon: LucideIcon }[] = [
+    { key: "home", to: "/", label: "Home", icon: Home },
+    { key: "lift", to: "/lift", label: "Lift", icon: Dumbbell },
     ...(isOwner
       ? [
-          { key: "bowl" as const, to: "/bowl", label: "Bowl", icon: <CircleDot className="w-5 h-5" /> },
-          { key: "golf" as const, to: "/golf", label: "Golf", icon: <Flag className="w-5 h-5" /> },
+          { key: "bowl" as const, to: "/bowl", label: "Bowl", icon: CircleDot },
+          { key: "golf" as const, to: "/golf", label: "Golf", icon: Flag },
         ]
       : []),
-    { key: "champions", to: "/champions", label: "Champions", icon: <Trophy className="w-5 h-5" /> },
-    { key: "me", to: meTarget(readUserId()), label: "Me", icon: <User className="w-5 h-5" /> },
+    { key: "champions", to: "/champions", label: "Champions", icon: Trophy },
+    { key: "me", to: meTarget(readUserId()), label: "Me", icon: User },
   ];
 
   return (
@@ -39,16 +39,19 @@ const BottomTabBar: React.FC = () => {
       <div className={`grid h-16 ${tabs.length === 6 ? "grid-cols-6" : "grid-cols-4"}`}>
         {tabs.map((tab) => {
           const active = tab.key === current;
+          const Icon = tab.icon;
           return (
             <Link
               key={tab.key}
               to={tab.to}
               aria-current={active ? "page" : undefined}
-              className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-                active ? "text-accent" : "text-muted-foreground hover:text-foreground"
+              className={`relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
+                active
+                  ? "text-accent before:absolute before:top-0 before:left-1/2 before:-translate-x-1/2 before:h-[3px] before:w-7 before:rounded-b-sm before:bg-highlighter"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              {tab.icon}
+              <Icon className="w-5 h-5" strokeWidth={active ? 2.5 : 2} />
               {tab.label}
             </Link>
           );

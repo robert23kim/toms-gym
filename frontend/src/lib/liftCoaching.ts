@@ -71,48 +71,48 @@ type LiftCoachingMap = Record<CoachingLiftType, Record<string, MetricCoaching>>;
 const TEMPO_COACHING: MetricCoaching = {
   fail: "Your tempo is off — aim to lower about twice as slowly as you lift, on a smooth count.",
   failFast:
-    "You're lowering too quickly — control the descent and take about twice as long to lower as you do to lift.",
+    "You’re lowering too quickly — control the descent and take about twice as long to lower as you do to lift.",
   failSlow:
-    "You're lowering too slowly or pausing — keep the descent smooth and continuous, roughly twice your lifting speed.",
+    "You’re lowering too slowly or pausing — keep the descent smooth and continuous, roughly twice your lifting speed.",
 };
 
 const COACHING: LiftCoachingMap = {
   bicep_curl: {
     rom: {
-      fail: "You're not using your full range — extend all the way at the bottom and squeeze at the top of each curl.",
+      fail: "You’re not using your full range — extend all the way at the bottom and squeeze at the top of each curl.",
     },
     control: {
-      fail: "You're dropping the weight on the way down — lower it slowly and stay in control of every rep.",
+      fail: "You’re dropping the weight on the way down — lower it slowly and stay in control of every rep.",
     },
     elbow_stability: {
       fail: "Your elbow is drifting — pin your upper arm to your side and keep the elbow fixed as you curl.",
     },
     shoulder_swing: {
-      fail: "You're swinging your shoulders to lift — keep them still and let your biceps do the work.",
+      fail: "You’re swinging your shoulders to lift — keep them still and let your biceps do the work.",
     },
     tempo: TEMPO_COACHING,
   },
   squat: {
     rom: {
-      fail: "You're cutting the squat short — sink to at least parallel and drive all the way back up to standing.",
+      fail: "You’re cutting the squat short — sink to at least parallel and drive all the way back up to standing.",
     },
     control: {
-      fail: "You're descending too fast — control the way down instead of dropping into the bottom.",
+      fail: "You’re descending too fast — control the way down instead of dropping into the bottom.",
     },
     elbow_stability: {
       fail: "Your upper body is shifting — keep your torso braced and the bar stacked over your midfoot.",
     },
     shoulder_swing: {
-      fail: "You're using body swing for momentum — keep your torso steady and drive the weight with your legs.",
+      fail: "You’re using body swing for momentum — keep your torso steady and drive the weight with your legs.",
     },
     tempo: TEMPO_COACHING,
   },
   bench_press: {
     rom: {
-      fail: "You're not using full range — bring the bar to your chest and press to full lockout every rep.",
+      fail: "You’re not using full range — bring the bar to your chest and press to full lockout every rep.",
     },
     control: {
-      fail: "You're letting the bar fall — lower it under control to your chest instead of bouncing it.",
+      fail: "You’re letting the bar fall — lower it under control to your chest instead of bouncing it.",
     },
     elbow_stability: {
       fail: "Your elbows are wandering — keep them tucked and moving in a straight, stable path.",
@@ -124,16 +124,16 @@ const COACHING: LiftCoachingMap = {
   },
   deadlift: {
     rom: {
-      fail: "You're not covering the full hinge — start with the bar low and stand all the way tall at the top.",
+      fail: "You’re not covering the full hinge — start with the bar low and stand all the way tall at the top.",
     },
     lockout: {
-      fail: "You didn't finish fully upright — stand tall and squeeze your glutes to lock out at the top.",
+      fail: "You didn’t finish fully upright — stand tall and squeeze your glutes to lock out at the top.",
     },
     back_position: {
       fail: "Your back is rounding — brace your core and keep a flat, neutral spine throughout the pull.",
     },
     control: {
-      fail: "You're dropping the bar on the way down — lower it under control rather than letting it fall.",
+      fail: "You’re dropping the bar on the way down — lower it under control rather than letting it fall.",
     },
     tempo: TEMPO_COACHING,
   },
@@ -143,10 +143,10 @@ const COACHING: LiftCoachingMap = {
   // "shoulder_swing" is hip sag/pike.
   pushup: {
     rom: {
-      fail: "You're cutting the range short — lower until your chest is near the floor and press all the way to straight arms.",
+      fail: "You’re cutting the range short — lower until your chest is near the floor and press all the way to straight arms.",
     },
     control: {
-      fail: "You're dropping into the bottom — lower yourself under control instead of collapsing to the floor.",
+      fail: "You’re dropping into the bottom — lower yourself under control instead of collapsing to the floor.",
     },
     elbow_stability: {
       fail: "Your elbows are flaring wide — keep them tracking back at roughly 45° from your body.",
@@ -160,10 +160,10 @@ const COACHING: LiftCoachingMap = {
   // situp get copy; the arm metrics are hidden for this lift.
   situp: {
     rom: {
-      fail: "You're cutting the range short — lower your shoulders back to the floor and lift your head and shoulders clearly off it each rep.",
+      fail: "You’re cutting the range short — lower your shoulders back to the floor and lift your head and shoulders clearly off it each rep.",
     },
     control: {
-      fail: "You're dropping back down — lower your torso under control instead of falling to the floor.",
+      fail: "You’re dropping back down — lower your torso under control instead of falling to the floor.",
     },
     hips_planted: {
       fail: "Your hips are lifting or rocking — keep your lower back and hips on the floor and let your abs do the lifting.",
@@ -203,7 +203,7 @@ const OVERALL_SUMMARY_OVERRIDES: Partial<
   situp: {
     A: "Excellent form — every rep was full range and controlled, and every one counted.",
     B: "Solid set with just a little room to tighten up — nearly every rep counted.",
-    C: "Decent set — sloppy reps don't count, so clean up the flagged metrics to bank more of them.",
+    C: "Decent set — sloppy reps don’t count, so clean up the flagged metrics to bank more of them.",
     D: "Your form slipped over the set and it cost you reps — focus on the failed metrics below.",
     F: "Your form broke down — slow each rep down and rebuild the movement before adding more.",
   },

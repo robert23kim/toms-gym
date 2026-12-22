@@ -51,6 +51,38 @@ describe("BottomTabBar", () => {
     expect(current[0]).toHaveTextContent("Champions");
   });
 
+  describe("the active tab differs by more than lightness", () => {
+    const BAR = ["relative", "before:absolute", "before:top-0", "before:h-[3px]", "before:w-7", "before:bg-highlighter"];
+    const stroke = (link: HTMLElement) => link.querySelector("svg")?.getAttribute("stroke-width");
+
+    it.each([
+      ["four tabs", false, "/lift", "Lift"],
+      ["six tabs", true, "/champions", "Champions"],
+    ])("marks the active tab with a heavier icon and a Highlighter bar (%s)", (_, owner, path, label) => {
+      (useIsOwner as jest.Mock).mockReturnValue(owner);
+      renderAt(path);
+      const links = screen.getAllByRole("link");
+      const active = screen.getByRole("link", { current: "page" });
+      expect(active).toHaveTextContent(label);
+      expect(stroke(active)).toBe("2.5");
+      expect(active).toHaveClass(...BAR);
+      expect(active).toHaveClass("font-medium");
+      for (const link of links.filter((l) => l !== active)) {
+        expect(stroke(link)).toBe("2");
+        expect(link).not.toHaveClass("before:bg-highlighter");
+        expect(link).toHaveClass("font-medium");
+      }
+    });
+
+    it("draws no bar and no heavy icon when no tab is current", () => {
+      renderAt("/terms");
+      for (const link of screen.getAllByRole("link")) {
+        expect(stroke(link)).toBe("2");
+        expect(link).not.toHaveClass("before:bg-highlighter");
+      }
+    });
+  });
+
   it("points Me at the saved profile", () => {
     (localStorage.getItem as jest.Mock).mockReturnValue("u1");
     renderAt("/");

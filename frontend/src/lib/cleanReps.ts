@@ -31,7 +31,8 @@ export function boardReps(report: RepReport | null | undefined): number | null {
   const total = report.total_reps ?? null;
   if (total == null) return null;
   if (!isQualityScoredLift(report.lift_type)) return total;
-  const clean = cleanRepCount(report.rep_metrics);
-  if (clean == null) return total;
+  const measuredClean = cleanRepCount(report.rep_metrics);
+  if (measuredClean == null) return total;
+  const clean = Math.min(measuredClean, total);
   return clean + SLOPPY_REP_CREDIT * Math.max(0, total - clean);
 }

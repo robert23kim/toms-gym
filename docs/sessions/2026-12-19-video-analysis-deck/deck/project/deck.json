@@ -1,0 +1,60 @@
+{
+  "v": 5,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-19T03:23:23Z"
+  },
+  "lists": "css",
+  "format": {
+    "v": 1,
+    "shared": [
+      "project/deck.css"
+    ]
+  },
+  "title": "How the video analysis works",
+  "cover": "cover",
+  "order": [
+    "cover",
+    "gist",
+    "path",
+    "engine",
+    "lifts",
+    "guards",
+    "bowling",
+    "proof",
+    "scorecard",
+    "strengths",
+    "weaknesses",
+    "improve",
+    "decisions"
+  ],
+  "sections": {
+    "how": {
+      "description": "What happens between a phone clip and a counted set.",
+      "start": "cover"
+    },
+    "good": {
+      "description": "How the count is checked, what it does well and where it misses.",
+      "start": "proof"
+    },
+    "next": {
+      "description": "What to improve, in order, and the calls that are open.",
+      "start": "improve"
+    }
+  },
+  "faces": {
+    "fraunces": {
+      "family": "Fraunces",
+      "href": "https://fonts.googleapis.com/css2?family=Fraunces:wght@400..900&display=swap"
+    },
+    "inter": {
+      "family": "Inter",
+      "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
+    },
+    "caveat": {
+      "family": "Caveat",
+      "href": "https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap"
+    }
+  },
+  "designSystems": []
+}

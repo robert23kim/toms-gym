@@ -184,6 +184,7 @@ export async function uploadVideoParallel(
         object_name: signed.final_object,
         public_url: signed.public_url,
         ...fields,
+        delete_video_after_analysis: fields.delete_video_after_analysis === true,
       })
     );
     return res.data;

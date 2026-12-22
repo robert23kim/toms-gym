@@ -1,0 +1,1522 @@
+{
+ "viewport": "390x844",
+ "startedAt": "2026-12-13T18:08:33.696Z",
+ "phases": {
+  "load": {
+   "settledMs": 3624,
+   "liveIndex": 6,
+   "resultRequests": 94,
+   "uniqueResultIds": 94,
+   "owners": {
+    "b7bb417c-9407-42c5-9cee-be7816d03f13": 94
+   },
+   "viewerAttemptsInLifts": 94,
+   "viewerAttemptsNotRequested": [],
+   "ids": [
+    "b4bcb94b-2968-46b4-bf9c-09ad791d8ce9",
+    "2cf57954-f9ba-4b77-8033-c19d75a4b8d0",
+    "d4e3897f-00c2-4295-a7e5-ba347067cf80",
+    "4ec0bbd0-67d0-40ad-8ca6-b914c49048c6",
+    "4f458492-389d-4cae-b620-2f59c4fea157",
+    "5c0dcbb0-a12c-499e-a804-228fc2c3c488",
+    "fbc8bb5a-5bf9-4fde-9552-b07014f4793b",
+    "98c84bd4-8570-4523-8125-ec20e236e91f",
+    "e5ae0686-a232-4abd-8910-76e151fe3592",
+    "7dc0079e-00f8-4e41-bacd-c5602de30757",
+    "0fa843dd-bbd5-4603-8f65-f21fbfdac13c",
+    "91a64f2d-0096-4d05-9abd-50113e6dba58",
+    "4279cff1-cdaa-4764-9465-f3649e21a69b",
+    "91f39bd2-1646-45ff-9026-c530d3e59ff1",
+    "504737b2-a50c-490e-825d-69e8b8d6e5f9",
+    "65b8ae16-0b35-4985-9ab3-6734d47f3891",
+    "84266f2c-8a22-4d1f-b73a-c43fd787b374",
+    "70ab2f84-2dfa-48e7-8c75-971bb6547bdc",
+    "75e9a456-d784-4a76-b6ad-e0ce60f01f1f",
+    "71421d96-354b-4d4d-b672-f7315fb07954",
+    "37385716-f52d-4580-a9d0-a2bc41588caa",
+    "890d3c15-4963-4fd6-8824-2807e6fdb02a",
+    "d3b2f3c9-7bd3-4cb1-b1d4-87ec416c4de2",
+    "45038108-3bb6-4c5a-afda-2705387ae4d6",
+    "9321b83c-b554-4f8f-83bd-3d75d694b80e",
+    "c5e92cf0-498b-4b86-9089-641493cfd6c5",
+    "6df106cf-35ac-4791-880a-5b40546fe24c",
+    "175b51a9-df96-4893-b4a1-ff20a6b0d14b",
+    "60fff005-6b56-43b7-ab53-97e52fd0e655",
+    "f196dccc-4807-4f56-9341-9e9b6c8ec493",
+    "138fcb3f-ad75-4a56-a0c9-3f45ad8b49d5",
+    "6d623ca7-9f68-4b44-87bf-6909a6788088",
+    "9c7a99ef-8dda-4ba7-bc7a-6a870c5c6aca",
+    "14057ca1-98c2-4360-8d1e-898b8f05419e",
+    "598e711a-14f1-4949-8715-61442f7c8dae",
+    "32b583ed-8a25-4a35-b581-85eea2fa3c7f",
+    "9745aa8b-5976-4f54-966e-12e7b63f62d5",
+    "96e241e1-09ad-458f-95df-f0454f56a888",
+    "90677319-bf00-4b12-89b9-3921af76c77e",
+    "73a3c70f-5f6d-4454-a4a4-c85bdeef3f1e",
+    "430b530b-ec03-4913-aa63-799182bba121",
+    "6fd47687-2622-45e7-b752-26cd65511f8b",
+    "6e4feda9-9d6e-445f-9601-12a752e61576",
+    "bdc23434-d13a-4ce7-bb2c-e9c5c1c193c2",
+    "e1da32a0-b7b4-44cb-8799-7a69bcc2cec3",
+    "d4646deb-5f67-4948-9a5f-215c3fdc8054",
+    "ea123209-c71f-49ae-a4aa-23ca301c2702",
+    "f7efa1c2-adeb-40fe-a135-f2baa491fd1e",
+    "a45345b4-0ea9-46e1-ba39-dce1150108e0",
+    "272851cf-f001-478e-b203-35b4e0866917",
+    "e9aae0fd-b21c-4d51-bc99-99642bf012dc",
+    "813baa52-7ae7-4c87-97f7-feceb45d7999",
+    "541cd69a-fed2-45e4-947f-e7b879dbcb1f",
+    "44bc4b09-a36f-400c-8e1b-44edaa506e27",
+    "dc6eb202-908a-45df-ad17-e8fbc50b404e",
+    "dc162e95-1da5-4940-b935-b481a75009cc",
+    "84d829a3-9ba3-441c-b76d-2dfb51d5ca2c",
+    "b0c3c111-637f-49e6-98e2-edfa84f9bbab",
+    "817c65eb-4cca-4aa9-8377-4444b81763de",
+    "c6515991-ed96-46fa-91a3-b035de56c86f",
+    "37063d03-4c85-48e3-9c18-06cc40ef7f6e",
+    "316a0cf2-5d48-468b-b497-62f404be2a70",
+    "0e295c86-1a99-471a-bc12-baf012d44f96",
+    "85f296b8-ac5e-4825-8cae-c6d6536ccfd3",
+    "4a17d648-ff8c-4652-af06-07fddbfd6c1f",
+    "45e6115d-e853-492f-ad11-32154994f3cd",
+    "719e793a-3741-47cf-bd29-f9656b8cd3aa",
+    "10d10a62-65b0-4072-bda5-b00198d6dfde",
+    "c2d80586-9b31-413f-98b9-f33a540e9ef9",
+    "9eff1da8-eb4b-47be-89fd-7e6ad4cfe828",
+    "cab7e782-8b87-4a85-b7b1-a18434e7b04a",
+    "2db8bee6-466e-4f94-9da8-a0228e016ab5",
+    "e66703d1-523a-4947-9287-aabcedcf055b",
+    "f646a1b7-b79e-4a5d-8f9e-52ce8831d44f",
+    "53137922-511c-46de-a91c-73225db5867e",
+    "f24c659f-b2f7-4b7e-a9a9-d4efa29b5b1f",
+    "84d5ff5a-9fd2-4c40-9b10-be0db67b3762",
+    "e658a2a4-0a5a-445f-b10f-d4498b8348c9",
+    "d33bff4d-1237-4ad1-9046-4f7b27384db5",
+    "fe6809a8-185f-4fab-b5f5-2142cc215077",
+    "3ac564e5-ca93-4b62-b500-5f388ca56813",
+    "16b6ca35-d200-4ab3-857e-d031c32ab98d",
+    "3c66c85e-6043-4df8-9b3c-98cc14aa867f",
+    "f47a8848-dba0-42ce-9f31-7ef9ac585fbd",
+    "c9241c6b-1eff-4a1f-8e24-b5fc7ec4f939",
+    "b4269cd6-1609-49d8-a0e0-7730cf70996c",
+    "8554c3d8-e1d4-46e8-abd5-b12671c572ad",
+    "c7b0c3a0-d68d-4864-b260-be96e42b4180",
+    "5fce96b5-8657-4bf0-b5ad-f944afbd4539",
+    "9ff98cee-1aa2-45af-b595-956dc1bbc3dd",
+    "bc26c56c-a595-4c87-a714-ce1612f81e42",
+    "114b13e6-ec93-4783-8d9a-cdd9ea0dded4",
+    "e6b195fd-6498-477a-adfe-64c7c4f172aa",
+    "a553ce92-a2e5-4fcf-8d98-a8b237d71aae"
+   ],
+   "screenshot": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/browser-390x844-01-load.png",
+   "pageText": "Back to Challenges\nOngoing · ends Sun 27 Dec\nThe 100 Club\n\n100 lifts a week. Situps, pushups, squats or planks. Hit it and the bar rises.\n\nEvery rep is a lift (sloppy situps count half) and every 10 s of plank is one. Hit the weekly quota for +50 and next week's goes up 25; miss it and it resets to 100. +25 extra for each lift type you log that week where nobody logs more, up to +100; any mix counts toward the quota.\n\n6 uploaded today · 5 joined\nWEEKLY QUOTA\nWeek 6 of 8 · 1 day left\n497 / 225\nLIFTS\nQuota met — the bar rises next week.\n🔥 6-week streak\nSitup\n224\nLEAD\nPushup\n131\nLEAD\nSquat\n107\nLEAD\nPlank\n35\n· 366.1 s\nPOINTS THIS WEEK\nLifts banked\n225 of 225\n+225\nQuota met\n+50\nSitup lead\n· locks Sun\n+25\nPushup lead\n· locks Sun\n+25\nSquat lead\n· locks Sun\n+25\n275 pts this week\n350 if the leads hold · 1650 overall\nThis week's uploads · 21\n▾\nSitup\ncaleb.li.larson & Toka 224\nLEADING\nPushup\ncaleb.li.larson 131\nLEADING\nSquat\ncaleb.li.larson 107\nLEADING\nPlank\nToka 414.5 s\nLEADING\n+25 extra for each lift type you log that week where nobody logs more, locked in when the week ends on Sunday.\nToka\n1375pts\n🔥6\n360/225 this week\n2\ncaleb.li.larson\n1650pts\n🔥6\n497/225 this week\n1\namanda\n150pts\n🔥1\n104/100 this week\n3\ncaleb.li.larson\n· weeks ▾\nToka\n· weeks ▾\namanda\n· weeks ▾\nEveryone else\nPOINTS\n4\nanimalpryncess\n9/100 this week\nWeeks ▾\n67.5pts\n5\ncodyfab\n39/100 this week\nWeeks ▾\n39pts\nLog this week's lifts"
+  },
+  "otherWeek": {
+   "otherName": "Toka",
+   "control": "podium chip",
+   "weekTables": 1,
+   "autoOpen": true,
+   "tapsToList": 1,
+   "layout": {
+    "innerWidth": 390,
+    "table": {
+     "x": 33,
+     "y": 491,
+     "w": 347,
+     "h": 1879,
+     "right": 380
+    },
+    "wrap": {
+     "x": 33,
+     "y": 491,
+     "w": 324,
+     "h": 1879,
+     "right": 357
+    },
+    "tableScrollWidth": 352,
+    "wrapClientWidth": 324,
+    "wrapScrollWidth": 352,
+    "toggles": [
+     {
+      "id": "week-toggle-1",
+      "x": 341,
+      "y": 523,
+      "w": 44,
+      "h": 44,
+      "right": 385
+     },
+     {
+      "id": "week-toggle-2",
+      "x": 341,
+      "y": 595,
+      "w": 44,
+      "h": 44,
+      "right": 385
+     },
+     {
+      "id": "week-toggle-3",
+      "x": 341,
+      "y": 666,
+      "w": 44,
+      "h": 44,
+      "right": 385
+     },
+     {
+      "id": "week-toggle-4",
+      "x": 341,
+      "y": 749,
+      "w": 44,
+      "h": 44,
+      "right": 385
+     },
+     {
+      "id": "week-toggle-5",
+      "x": 341,
+      "y": 832,
+      "w": 44,
+      "h": 44,
+      "right": 385
+     },
+     {
+      "id": "week-toggle-6",
+      "x": 341,
+      "y": 924,
+      "w": 44,
+      "h": 44,
+      "right": 385
+     }
+    ],
+    "liveRow": {
+     "x": 33,
+     "y": 902,
+     "w": 347,
+     "h": 89,
+     "right": 380
+    }
+   },
+   "tableShot": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/browser-390x844-02b-week-table.png",
+   "panel": {
+    "visible": true,
+    "state": "same",
+    "checkText": "Uploads add up to 360, same as the board",
+    "rows": [
+     {
+      "testid": "week-upload-b37e7533-cae1-4719-b635-97604ad1b7ae",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/b37e7533-cae1-4719-b635-97604ad1b7ae",
+      "text": "Plank 54.0 s 11:36 am +5"
+     },
+     {
+      "testid": "week-upload-2a094b00-f153-4062-92ae-40e4664f58cc",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/2a094b00-f153-4062-92ae-40e4664f58cc",
+      "text": "Situp 11:35 am +38"
+     },
+     {
+      "testid": "week-upload-b1d8fc5f-0632-4050-9a04-807f056df991",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/b1d8fc5f-0632-4050-9a04-807f056df991",
+      "text": "Pushup 11:06 am +21"
+     },
+     {
+      "testid": "week-upload-0f5d4a21-f986-474e-9ff6-85a4e8174f70",
+      "status": "pick-lift",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/0f5d4a21-f986-474e-9ff6-85a4e8174f70",
+      "text": "Auto 11:05 am pick lift type"
+     },
+     {
+      "testid": "week-upload-51b96fb3-4f8d-469c-8a47-2e1294f264fa",
+      "status": "pick-lift",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/51b96fb3-4f8d-469c-8a47-2e1294f264fa",
+      "text": "Auto 11:05 am pick lift type"
+     },
+     {
+      "testid": "week-upload-c74eb4fa-203c-45c6-87dd-85636285b174",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/c74eb4fa-203c-45c6-87dd-85636285b174",
+      "text": "Situp 11:03 am +34.5"
+     },
+     {
+      "testid": "week-upload-76fbdc88-13a6-4d7f-bff3-5f35c455b137",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/76fbdc88-13a6-4d7f-bff3-5f35c455b137",
+      "text": "Pushup 8:44 am +24"
+     },
+     {
+      "testid": "week-upload-8d57855d-7727-4d44-bd30-0a0a06e8163e",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/8d57855d-7727-4d44-bd30-0a0a06e8163e",
+      "text": "Plank 88.1 s 8:43 am +8"
+     },
+     {
+      "testid": "week-upload-44e68089-f6a2-4957-82e8-3fdbc5ff9b2e",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/44e68089-f6a2-4957-82e8-3fdbc5ff9b2e",
+      "text": "Situp 8:41 am +34"
+     },
+     {
+      "testid": "week-upload-68e67542-2853-4f7a-ae0a-c087e886df9d",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/68e67542-2853-4f7a-ae0a-c087e886df9d",
+      "text": "Pushup 4:38 pm +15"
+     },
+     {
+      "testid": "week-upload-5876ddb2-9aa3-478d-a316-ca95c8fc7d19",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/5876ddb2-9aa3-478d-a316-ca95c8fc7d19",
+      "text": "Plank 53.7 s 4:37 pm +5"
+     },
+     {
+      "testid": "week-upload-222b1383-5d38-43cf-b388-c7a4d4f40783",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/222b1383-5d38-43cf-b388-c7a4d4f40783",
+      "text": "Situp 4:36 pm +24"
+     },
+     {
+      "testid": "week-upload-10727c6e-e09c-403b-850f-864cf89ad054",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/10727c6e-e09c-403b-850f-864cf89ad054",
+      "text": "Pushup 8:36 am +5"
+     },
+     {
+      "testid": "week-upload-96160b4c-2db5-4fd2-b980-292d007a10d4",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/96160b4c-2db5-4fd2-b980-292d007a10d4",
+      "text": "Plank 79.1 s 8:36 am +7"
+     },
+     {
+      "testid": "week-upload-917d18e4-fba8-4d47-acb5-065753f420c5",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/917d18e4-fba8-4d47-acb5-065753f420c5",
+      "text": "Situp 8:34 am +29.5"
+     },
+     {
+      "testid": "week-upload-52d2016a-eaa9-4e42-8d7d-82a9082beaa3",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/52d2016a-eaa9-4e42-8d7d-82a9082beaa3",
+      "text": "Pushup 1:26 pm +24"
+     },
+     {
+      "testid": "week-upload-350a0a18-dcee-44a9-93b1-d5998a9034a0",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/350a0a18-dcee-44a9-93b1-d5998a9034a0",
+      "text": "Plank 68.2 s 1:25 pm +6"
+     },
+     {
+      "testid": "week-upload-11ab154f-dd6e-4a14-a407-d5ae549adbbf",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/11ab154f-dd6e-4a14-a407-d5ae549adbbf",
+      "text": "Situp 1:24 pm +33.5"
+     },
+     {
+      "testid": "week-upload-e30fd801-57a2-442d-8854-9ca2d35431a6",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/e30fd801-57a2-442d-8854-9ca2d35431a6",
+      "text": "Pushup 10:30 am +9"
+     },
+     {
+      "testid": "week-upload-a3ee7ec4-f732-4577-9a6e-6f4e9529758d",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/a3ee7ec4-f732-4577-9a6e-6f4e9529758d",
+      "text": "Plank 71.4 s 10:29 am +7"
+     },
+     {
+      "testid": "week-upload-1b6f0a91-b16c-4dcc-98dd-ed4496d3660a",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/1b6f0a91-b16c-4dcc-98dd-ed4496d3660a",
+      "text": "Situp 10:27 am +30.5"
+     }
+    ],
+    "text": "Uploads add up to 360, same as the board SUN 13 DEC Plank 54.0 s 11:36 am +5 Situp 11:35 am +38 Pushup 11:06 am +21 Auto 11:05 am pick lift type Auto 11:05 am pick lift type Situp 11:03 am +34.5 SAT 12 DEC Pushup 8:44 am +24 Plank 88.1 s 8:43 am +8 Situp 8:41 am +34 FRI 11 DEC Pushup 4:38 pm +15 Plank 53.7 s 4:37 pm +5 Situp 4:36 pm +24 THU 10 DEC Pushup 8:36 am +5 Plank 79.1 s 8:36 am +7 Situp 8:34 am +29.5 TUE 8 DEC Pushup 1:26 pm +24 Plank 68.2 s 1:25 pm +6 Situp 1:24 pm +33.5 MON 7 DEC Pushup 10:30 am +9 Plank 71.4 s 10:29 am +7 Situp 10:27 am +30.5",
+    "waitedMs": 811
+   },
+   "resultRequests": [
+    "1b6f0a91-b16c-4dcc-98dd-ed4496d3660a",
+    "a3ee7ec4-f732-4577-9a6e-6f4e9529758d",
+    "e30fd801-57a2-442d-8854-9ca2d35431a6",
+    "11ab154f-dd6e-4a14-a407-d5ae549adbbf",
+    "350a0a18-dcee-44a9-93b1-d5998a9034a0",
+    "52d2016a-eaa9-4e42-8d7d-82a9082beaa3",
+    "917d18e4-fba8-4d47-acb5-065753f420c5",
+    "96160b4c-2db5-4fd2-b980-292d007a10d4",
+    "222b1383-5d38-43cf-b388-c7a4d4f40783",
+    "10727c6e-e09c-403b-850f-864cf89ad054",
+    "5876ddb2-9aa3-478d-a316-ca95c8fc7d19",
+    "68e67542-2853-4f7a-ae0a-c087e886df9d",
+    "44e68089-f6a2-4957-82e8-3fdbc5ff9b2e",
+    "8d57855d-7727-4d44-bd30-0a0a06e8163e",
+    "76fbdc88-13a6-4d7f-bff3-5f35c455b137",
+    "c74eb4fa-203c-45c6-87dd-85636285b174",
+    "0f5d4a21-f986-474e-9ff6-85a4e8174f70",
+    "51b96fb3-4f8d-469c-8a47-2e1294f264fa",
+    "b1d8fc5f-0632-4050-9a04-807f056df991",
+    "2a094b00-f153-4062-92ae-40e4664f58cc",
+    "b37e7533-cae1-4719-b635-97604ad1b7ae"
+   ],
+   "resultOwners": [
+    "7844e26d-e65c-4e9e-a4f6-9678041e61b4"
+   ],
+   "requestedOutsideWeek": [],
+   "weekNotRequested": [],
+   "leaderboardRefetches": 0,
+   "truth": {
+    "index": 6,
+    "allAttempts": 21,
+    "shownAttempts": 21,
+    "shownIds": [
+     "1b6f0a91-b16c-4dcc-98dd-ed4496d3660a",
+     "a3ee7ec4-f732-4577-9a6e-6f4e9529758d",
+     "e30fd801-57a2-442d-8854-9ca2d35431a6",
+     "11ab154f-dd6e-4a14-a407-d5ae549adbbf",
+     "350a0a18-dcee-44a9-93b1-d5998a9034a0",
+     "52d2016a-eaa9-4e42-8d7d-82a9082beaa3",
+     "917d18e4-fba8-4d47-acb5-065753f420c5",
+     "96160b4c-2db5-4fd2-b980-292d007a10d4",
+     "222b1383-5d38-43cf-b388-c7a4d4f40783",
+     "10727c6e-e09c-403b-850f-864cf89ad054",
+     "5876ddb2-9aa3-478d-a316-ca95c8fc7d19",
+     "68e67542-2853-4f7a-ae0a-c087e886df9d",
+     "44e68089-f6a2-4957-82e8-3fdbc5ff9b2e",
+     "8d57855d-7727-4d44-bd30-0a0a06e8163e",
+     "76fbdc88-13a6-4d7f-bff3-5f35c455b137",
+     "c74eb4fa-203c-45c6-87dd-85636285b174",
+     "0f5d4a21-f986-474e-9ff6-85a4e8174f70",
+     "51b96fb3-4f8d-469c-8a47-2e1294f264fa",
+     "b1d8fc5f-0632-4050-9a04-807f056df991",
+     "2a094b00-f153-4062-92ae-40e4664f58cc",
+     "b37e7533-cae1-4719-b635-97604ad1b7ae"
+    ],
+    "sum": 360,
+    "board": 360,
+    "per": [
+     {
+      "id": "1b6f0a91-b16c-4dcc-98dd-ed4496d3660a",
+      "created_at": "2026-12-07T15:27:31.912123+00:00",
+      "lift_type": "Situp",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "situp",
+      "total_reps": 31,
+      "plank_s": null,
+      "lifts": 30.5,
+      "err": null
+     },
+     {
+      "id": "a3ee7ec4-f732-4577-9a6e-6f4e9529758d",
+      "created_at": "2026-12-07T15:29:24.903796+00:00",
+      "lift_type": "Plank",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "plank",
+      "total_reps": null,
+      "plank_s": 71.40677300393843,
+      "lifts": 7,
+      "err": null
+     },
+     {
+      "id": "e30fd801-57a2-442d-8854-9ca2d35431a6",
+      "created_at": "2026-12-07T15:30:21.065326+00:00",
+      "lift_type": "Pushup",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "pushup",
+      "total_reps": 9,
+      "plank_s": null,
+      "lifts": 9,
+      "err": null
+     },
+     {
+      "id": "11ab154f-dd6e-4a14-a407-d5ae549adbbf",
+      "created_at": "2026-12-08T18:24:02.516725+00:00",
+      "lift_type": "Situp",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "situp",
+      "total_reps": 34,
+      "plank_s": null,
+      "lifts": 33.5,
+      "err": null
+     },
+     {
+      "id": "350a0a18-dcee-44a9-93b1-d5998a9034a0",
+      "created_at": "2026-12-08T18:25:29.534873+00:00",
+      "lift_type": "Plank",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "plank",
+      "total_reps": null,
+      "plank_s": 68.23752870420995,
+      "lifts": 6,
+      "err": null
+     },
+     {
+      "id": "52d2016a-eaa9-4e42-8d7d-82a9082beaa3",
+      "created_at": "2026-12-08T18:26:17.423971+00:00",
+      "lift_type": "Pushup",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "pushup",
+      "total_reps": 24,
+      "plank_s": null,
+      "lifts": 24,
+      "err": null
+     },
+     {
+      "id": "917d18e4-fba8-4d47-acb5-065753f420c5",
+      "created_at": "2026-12-10T13:34:15.059402+00:00",
+      "lift_type": "Situp",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "situp",
+      "total_reps": 30,
+      "plank_s": null,
+      "lifts": 29.5,
+      "err": null
+     },
+     {
+      "id": "96160b4c-2db5-4fd2-b980-292d007a10d4",
+      "created_at": "2026-12-10T13:36:02.273218+00:00",
+      "lift_type": "Plank",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "plank",
+      "total_reps": null,
+      "plank_s": 79.09825822035219,
+      "lifts": 7,
+      "err": null
+     },
+     {
+      "id": "222b1383-5d38-43cf-b388-c7a4d4f40783",
+      "created_at": "2026-12-11T21:36:28.187268+00:00",
+      "lift_type": "Situp",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "situp",
+      "total_reps": 26,
+      "plank_s": null,
+      "lifts": 24,
+      "err": null
+     },
+     {
+      "id": "10727c6e-e09c-403b-850f-864cf89ad054",
+      "created_at": "2026-12-10T13:36:34.546179+00:00",
+      "lift_type": "Pushup",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "pushup",
+      "total_reps": 5,
+      "plank_s": null,
+      "lifts": 5,
+      "err": null
+     },
+     {
+      "id": "5876ddb2-9aa3-478d-a316-ca95c8fc7d19",
+      "created_at": "2026-12-11T21:37:45.859278+00:00",
+      "lift_type": "Plank",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "plank",
+      "total_reps": null,
+      "plank_s": 53.66224964461454,
+      "lifts": 5,
+      "err": null
+     },
+     {
+      "id": "68e67542-2853-4f7a-ae0a-c087e886df9d",
+      "created_at": "2026-12-11T21:38:45.219550+00:00",
+      "lift_type": "Pushup",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "pushup",
+      "total_reps": 15,
+      "plank_s": null,
+      "lifts": 15,
+      "err": null
+     },
+     {
+      "id": "44e68089-f6a2-4957-82e8-3fdbc5ff9b2e",
+      "created_at": "2026-12-12T13:41:57.818917+00:00",
+      "lift_type": "Situp",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "situp",
+      "total_reps": 34,
+      "plank_s": null,
+      "lifts": 34,
+      "err": null
+     },
+     {
+      "id": "8d57855d-7727-4d44-bd30-0a0a06e8163e",
+      "created_at": "2026-12-12T13:43:49.462677+00:00",
+      "lift_type": "Plank",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "plank",
+      "total_reps": null,
+      "plank_s": 88.11142993907745,
+      "lifts": 8,
+      "err": null
+     },
+     {
+      "id": "76fbdc88-13a6-4d7f-bff3-5f35c455b137",
+      "created_at": "2026-12-12T13:44:29.640741+00:00",
+      "lift_type": "Pushup",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "pushup",
+      "total_reps": 24,
+      "plank_s": null,
+      "lifts": 24,
+      "err": null
+     },
+     {
+      "id": "c74eb4fa-203c-45c6-87dd-85636285b174",
+      "created_at": "2026-12-13T16:03:19.103365+00:00",
+      "lift_type": "Situp",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "situp",
+      "total_reps": 37,
+      "plank_s": null,
+      "lifts": 34.5,
+      "err": null
+     },
+     {
+      "id": "0f5d4a21-f986-474e-9ff6-85a4e8174f70",
+      "created_at": "2026-12-13T16:05:25.507505+00:00",
+      "lift_type": "Auto",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "auto",
+      "total_reps": null,
+      "plank_s": null,
+      "lifts": null,
+      "err": null
+     },
+     {
+      "id": "51b96fb3-4f8d-469c-8a47-2e1294f264fa",
+      "created_at": "2026-12-13T16:05:12.296460+00:00",
+      "lift_type": "Auto",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "auto",
+      "total_reps": null,
+      "plank_s": null,
+      "lifts": null,
+      "err": null
+     },
+     {
+      "id": "b1d8fc5f-0632-4050-9a04-807f056df991",
+      "created_at": "2026-12-13T16:06:00.054954+00:00",
+      "lift_type": "Pushup",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "pushup",
+      "total_reps": 21,
+      "plank_s": null,
+      "lifts": 21,
+      "err": null
+     },
+     {
+      "id": "2a094b00-f153-4062-92ae-40e4664f58cc",
+      "created_at": "2026-12-13T16:35:23.852562+00:00",
+      "lift_type": "Situp",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "situp",
+      "total_reps": 38,
+      "plank_s": null,
+      "lifts": 38,
+      "err": null
+     },
+     {
+      "id": "b37e7533-cae1-4719-b635-97604ad1b7ae",
+      "created_at": "2026-12-13T16:36:35.526282+00:00",
+      "lift_type": "Plank",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "plank",
+      "total_reps": null,
+      "plank_s": 53.984861797752814,
+      "lifts": 5,
+      "err": null
+     }
+    ]
+   },
+   "screenshot": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/browser-390x844-02-other-week.png",
+   "screenshotPanel": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/browser-390x844-03-other-week-panel.png"
+  },
+  "video": {
+   "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/b37e7533-cae1-4719-b635-97604ad1b7ae",
+   "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/b37e7533-cae1-4719-b635-97604ad1b7ae",
+   "tapsToVideo": 2,
+   "text": "Tom's Gym Back to Challenge Original Annotated Toka's Plank Share Counted as Plank · Automatic +5 lifts banked Toka: Quota met · 360 / 225 this week · 1 day left See the board → 72 Steady 🔥 Phoenix Wobbled, recovered, finished strong. STEADINESS OVER TIME — TAP TO JUMP THE VIDEO form held 27s 0:30 Holding Settling Lost you HOLDS — 2 RUNS Longest hold: 53s 54.0s Total time held Form 81% LONGEST UNBROKEN 53.7s PLANK STYLE Forearm POSE DETECTION 98% BODY LINE (MEDIAN) 178.7° Report a bug · Request a feature · Terms · Privacy v2026-12-13 17:56 UTC Home Lift Champions Me",
+   "videoElements": 1,
+   "screenshot": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/browser-390x844-04-video.png"
+  },
+  "ownPastWeek": {
+   "viewerName": "caleb.li.larson",
+   "control": "podium chip",
+   "pastIdx": 5,
+   "liveOpenBefore": true,
+   "liveOpenAfter": false,
+   "tapsToList": 2,
+   "panel": {
+    "visible": true,
+    "state": "same",
+    "checkText": "Uploads add up to 468, same as the board",
+    "rows": [
+     {
+      "testid": "week-upload-890d3c15-4963-4fd6-8824-2807e6fdb02a",
+      "status": "counted",
+      "link": "false",
+      "tag": "DIV",
+      "href": null,
+      "text": "Plank 95.2 s 11:38 pm · video deleted +9"
+     },
+     {
+      "testid": "week-upload-d3b2f3c9-7bd3-4cb1-b1d4-87ec416c4de2",
+      "status": "counted",
+      "link": "false",
+      "tag": "DIV",
+      "href": null,
+      "text": "Situp 11:33 pm · video deleted +30"
+     },
+     {
+      "testid": "week-upload-45038108-3bb6-4c5a-afda-2705387ae4d6",
+      "status": "counted",
+      "link": "false",
+      "tag": "DIV",
+      "href": null,
+      "text": "Plank 42.3 s 10:24 pm · video deleted +4"
+     },
+     {
+      "testid": "week-upload-9321b83c-b554-4f8f-83bd-3d75d694b80e",
+      "status": "counted",
+      "link": "false",
+      "tag": "DIV",
+      "href": null,
+      "text": "Pushup 10:19 pm · video deleted +22"
+     },
+     {
+      "testid": "week-upload-c5e92cf0-498b-4b86-9089-641493cfd6c5",
+      "status": "counted",
+      "link": "false",
+      "tag": "DIV",
+      "href": null,
+      "text": "Situp 10:17 pm · video deleted +34"
+     },
+     {
+      "testid": "week-upload-6df106cf-35ac-4791-880a-5b40546fe24c",
+      "status": "counted",
+      "link": "false",
+      "tag": "DIV",
+      "href": null,
+      "text": "Plank 45.5 s 11:56 pm · video deleted +4"
+     },
+     {
+      "testid": "week-upload-175b51a9-df96-4893-b4a1-ff20a6b0d14b",
+      "status": "counted",
+      "link": "false",
+      "tag": "DIV",
+      "href": null,
+      "text": "Plank 77.7 s 11:50 pm · video deleted +7"
+     },
+     {
+      "testid": "week-upload-60fff005-6b56-43b7-ab53-97e52fd0e655",
+      "status": "counted",
+      "link": "false",
+      "tag": "DIV",
+      "href": null,
+      "text": "Situp 11:46 pm · video deleted +31"
+     },
+     {
+      "testid": "week-upload-f196dccc-4807-4f56-9341-9e9b6c8ec493",
+      "status": "counted",
+      "link": "false",
+      "tag": "DIV",
+      "href": null,
+      "text": "Pushup 11:42 pm · video deleted +27"
+     },
+     {
+      "testid": "week-upload-138fcb3f-ad75-4a56-a0c9-3f45ad8b49d5",
+      "status": "counted",
+      "link": "false",
+      "tag": "DIV",
+      "href": null,
+      "text": "Plank 72.5 s 11:29 pm · video deleted +7"
+     },
+     {
+      "testid": "week-upload-6d623ca7-9f68-4b44-87bf-6909a6788088",
+      "status": "counted",
+      "link": "false",
+      "tag": "DIV",
+      "href": null,
+      "text": "Situp 11:26 pm · video deleted +35"
+     },
+     {
+      "testid": "week-upload-9c7a99ef-8dda-4ba7-bc7a-6a870c5c6aca",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/b7bb417c-9407-42c5-9cee-be7816d03f13/video/9c7a99ef-8dda-4ba7-bc7a-6a870c5c6aca",
+      "text": "Pushup 11:18 pm +25"
+     },
+     {
+      "testid": "week-upload-14057ca1-98c2-4360-8d1e-898b8f05419e",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/b7bb417c-9407-42c5-9cee-be7816d03f13/video/14057ca1-98c2-4360-8d1e-898b8f05419e",
+      "text": "Pushup 9:14 am +8"
+     },
+     {
+      "testid": "week-upload-598e711a-14f1-4949-8715-61442f7c8dae",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/b7bb417c-9407-42c5-9cee-be7816d03f13/video/598e711a-14f1-4949-8715-61442f7c8dae",
+      "text": "Plank 69.8 s 9:13 am +6"
+     },
+     {
+      "testid": "week-upload-32b583ed-8a25-4a35-b581-85eea2fa3c7f",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/b7bb417c-9407-42c5-9cee-be7816d03f13/video/32b583ed-8a25-4a35-b581-85eea2fa3c7f",
+      "text": "Situp 9:10 am +26"
+     },
+     {
+      "testid": "week-upload-9745aa8b-5976-4f54-966e-12e7b63f62d5",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/b7bb417c-9407-42c5-9cee-be7816d03f13/video/9745aa8b-5976-4f54-966e-12e7b63f62d5",
+      "text": "Squat 9:08 am +60"
+     },
+     {
+      "testid": "week-upload-96e241e1-09ad-458f-95df-f0454f56a888",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/b7bb417c-9407-42c5-9cee-be7816d03f13/video/96e241e1-09ad-458f-95df-f0454f56a888",
+      "text": "Pushup 9:06 am +28"
+     },
+     {
+      "testid": "week-upload-90677319-bf00-4b12-89b9-3921af76c77e",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/b7bb417c-9407-42c5-9cee-be7816d03f13/video/90677319-bf00-4b12-89b9-3921af76c77e",
+      "text": "Plank 76.0 s 9:03 am +7"
+     },
+     {
+      "testid": "week-upload-73a3c70f-5f6d-4454-a4a4-c85bdeef3f1e",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/b7bb417c-9407-42c5-9cee-be7816d03f13/video/73a3c70f-5f6d-4454-a4a4-c85bdeef3f1e",
+      "text": "Situp 9:01 am +32"
+     },
+     {
+      "testid": "week-upload-430b530b-ec03-4913-aa63-799182bba121",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/b7bb417c-9407-42c5-9cee-be7816d03f13/video/430b530b-ec03-4913-aa63-799182bba121",
+      "text": "Squat 8:58 am +50"
+     },
+     {
+      "testid": "week-upload-6fd47687-2622-45e7-b752-26cd65511f8b",
+      "status": "counted",
+      "link": "true",
+      "tag": "A",
+      "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/b7bb417c-9407-42c5-9cee-be7816d03f13/video/6fd47687-2622-45e7-b752-26cd65511f8b",
+      "text": "Pushup 8:56 am +16"
+     }
+    ],
+    "text": "Uploads add up to 468, same as the board SUN 6 DEC Plank 95.2 s 11:38 pm · video deleted +9 Situp 11:33 pm · video deleted +30 SAT 5 DEC Plank 42.3 s 10:24 pm · video deleted +4 Pushup 10:19 pm · video deleted +22 Situp 10:17 pm · video deleted +34 FRI 4 DEC Plank 45.5 s 11:56 pm · video deleted +4 Plank 77.7 s 11:50 pm · video deleted +7 Situp 11:46 pm · video deleted +31 Pushup 11:42 pm · video deleted +27 Plank 72.5 s 11:29 pm · video deleted +7 Situp 11:26 pm · video deleted +35 Pushup 11:18 pm +25 MON 30 NOV Pushup 9:14 am +8 Plank 69.8 s 9:13 am +6 Situp 9:10 am +26 Squat 9:08 am +60 Pushup 9:06 am +28 Plank 76.0 s 9:03 am +7 Situp 9:01 am +32 Squat 8:58 am +50 Pushup 8:56 am +16",
+    "waitedMs": 808
+   },
+   "resultRequests": [],
+   "truth": {
+    "index": 5,
+    "allAttempts": 21,
+    "shownAttempts": 21,
+    "shownIds": [
+     "6fd47687-2622-45e7-b752-26cd65511f8b",
+     "430b530b-ec03-4913-aa63-799182bba121",
+     "73a3c70f-5f6d-4454-a4a4-c85bdeef3f1e",
+     "90677319-bf00-4b12-89b9-3921af76c77e",
+     "96e241e1-09ad-458f-95df-f0454f56a888",
+     "9745aa8b-5976-4f54-966e-12e7b63f62d5",
+     "32b583ed-8a25-4a35-b581-85eea2fa3c7f",
+     "598e711a-14f1-4949-8715-61442f7c8dae",
+     "14057ca1-98c2-4360-8d1e-898b8f05419e",
+     "c5e92cf0-498b-4b86-9089-641493cfd6c5",
+     "9321b83c-b554-4f8f-83bd-3d75d694b80e",
+     "9c7a99ef-8dda-4ba7-bc7a-6a870c5c6aca",
+     "138fcb3f-ad75-4a56-a0c9-3f45ad8b49d5",
+     "175b51a9-df96-4893-b4a1-ff20a6b0d14b",
+     "6d623ca7-9f68-4b44-87bf-6909a6788088",
+     "60fff005-6b56-43b7-ab53-97e52fd0e655",
+     "f196dccc-4807-4f56-9341-9e9b6c8ec493",
+     "6df106cf-35ac-4791-880a-5b40546fe24c",
+     "45038108-3bb6-4c5a-afda-2705387ae4d6",
+     "d3b2f3c9-7bd3-4cb1-b1d4-87ec416c4de2",
+     "890d3c15-4963-4fd6-8824-2807e6fdb02a"
+    ],
+    "sum": 468,
+    "board": 468,
+    "per": [
+     {
+      "id": "6fd47687-2622-45e7-b752-26cd65511f8b",
+      "created_at": "2026-11-30T13:56:25.932353+00:00",
+      "lift_type": "Pushup",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "pushup",
+      "total_reps": 16,
+      "plank_s": null,
+      "lifts": 16,
+      "err": null
+     },
+     {
+      "id": "430b530b-ec03-4913-aa63-799182bba121",
+      "created_at": "2026-11-30T13:58:48.729453+00:00",
+      "lift_type": "Squat",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "squat",
+      "total_reps": 50,
+      "plank_s": null,
+      "lifts": 50,
+      "err": null
+     },
+     {
+      "id": "73a3c70f-5f6d-4454-a4a4-c85bdeef3f1e",
+      "created_at": "2026-11-30T14:01:07.266084+00:00",
+      "lift_type": "Situp",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "situp",
+      "total_reps": 32,
+      "plank_s": null,
+      "lifts": 32,
+      "err": null
+     },
+     {
+      "id": "90677319-bf00-4b12-89b9-3921af76c77e",
+      "created_at": "2026-11-30T14:03:03.446909+00:00",
+      "lift_type": "Plank",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "plank",
+      "total_reps": null,
+      "plank_s": 76.04115698267074,
+      "lifts": 7,
+      "err": null
+     },
+     {
+      "id": "96e241e1-09ad-458f-95df-f0454f56a888",
+      "created_at": "2026-11-30T14:06:05.638289+00:00",
+      "lift_type": "Pushup",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "pushup",
+      "total_reps": 28,
+      "plank_s": null,
+      "lifts": 28,
+      "err": null
+     },
+     {
+      "id": "9745aa8b-5976-4f54-966e-12e7b63f62d5",
+      "created_at": "2026-11-30T14:08:07.838721+00:00",
+      "lift_type": "Squat",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "squat",
+      "total_reps": 60,
+      "plank_s": null,
+      "lifts": 60,
+      "err": null
+     },
+     {
+      "id": "32b583ed-8a25-4a35-b581-85eea2fa3c7f",
+      "created_at": "2026-11-30T14:10:16.764505+00:00",
+      "lift_type": "Situp",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "situp",
+      "total_reps": 26,
+      "plank_s": null,
+      "lifts": 26,
+      "err": null
+     },
+     {
+      "id": "598e711a-14f1-4949-8715-61442f7c8dae",
+      "created_at": "2026-11-30T14:13:04.899466+00:00",
+      "lift_type": "Plank",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "plank",
+      "total_reps": null,
+      "plank_s": 69.77676040494939,
+      "lifts": 6,
+      "err": null
+     },
+     {
+      "id": "14057ca1-98c2-4360-8d1e-898b8f05419e",
+      "created_at": "2026-11-30T14:14:07.317007+00:00",
+      "lift_type": "Pushup",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "pushup",
+      "total_reps": 8,
+      "plank_s": null,
+      "lifts": 8,
+      "err": null
+     },
+     {
+      "id": "c5e92cf0-498b-4b86-9089-641493cfd6c5",
+      "created_at": "2026-12-06T03:17:50.276234+00:00",
+      "lift_type": "Situp",
+      "status": "completed",
+      "video_deleted": true,
+      "has_video": false,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "situp",
+      "total_reps": 34,
+      "plank_s": null,
+      "lifts": 34,
+      "err": null
+     },
+     {
+      "id": "9321b83c-b554-4f8f-83bd-3d75d694b80e",
+      "created_at": "2026-12-06T03:19:32.900494+00:00",
+      "lift_type": "Pushup",
+      "status": "completed",
+      "video_deleted": true,
+      "has_video": false,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "pushup",
+      "total_reps": 22,
+      "plank_s": null,
+      "lifts": 22,
+      "err": null
+     },
+     {
+      "id": "9c7a99ef-8dda-4ba7-bc7a-6a870c5c6aca",
+      "created_at": "2026-12-05T04:18:58.296896+00:00",
+      "lift_type": "Pushup",
+      "status": "completed",
+      "video_deleted": false,
+      "has_video": true,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "pushup",
+      "total_reps": 25,
+      "plank_s": null,
+      "lifts": 25,
+      "err": null
+     },
+     {
+      "id": "138fcb3f-ad75-4a56-a0c9-3f45ad8b49d5",
+      "created_at": "2026-12-05T04:29:40.835669+00:00",
+      "lift_type": "Plank",
+      "status": "completed",
+      "video_deleted": true,
+      "has_video": false,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "plank",
+      "total_reps": null,
+      "plank_s": 72.50145728643216,
+      "lifts": 7,
+      "err": null
+     },
+     {
+      "id": "175b51a9-df96-4893-b4a1-ff20a6b0d14b",
+      "created_at": "2026-12-05T04:50:37.727736+00:00",
+      "lift_type": "Plank",
+      "status": "completed",
+      "video_deleted": true,
+      "has_video": false,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "plank",
+      "total_reps": null,
+      "plank_s": 77.66818507657217,
+      "lifts": 7,
+      "err": null
+     },
+     {
+      "id": "6d623ca7-9f68-4b44-87bf-6909a6788088",
+      "created_at": "2026-12-05T04:26:43.689022+00:00",
+      "lift_type": "Situp",
+      "status": "completed",
+      "video_deleted": true,
+      "has_video": false,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "situp",
+      "total_reps": 35,
+      "plank_s": null,
+      "lifts": 35,
+      "err": null
+     },
+     {
+      "id": "60fff005-6b56-43b7-ab53-97e52fd0e655",
+      "created_at": "2026-12-05T04:46:26.670422+00:00",
+      "lift_type": "Situp",
+      "status": "completed",
+      "video_deleted": true,
+      "has_video": false,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "situp",
+      "total_reps": 31,
+      "plank_s": null,
+      "lifts": 31,
+      "err": null
+     },
+     {
+      "id": "f196dccc-4807-4f56-9341-9e9b6c8ec493",
+      "created_at": "2026-12-05T04:42:58.867141+00:00",
+      "lift_type": "Pushup",
+      "status": "completed",
+      "video_deleted": true,
+      "has_video": false,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "pushup",
+      "total_reps": 27,
+      "plank_s": null,
+      "lifts": 27,
+      "err": null
+     },
+     {
+      "id": "6df106cf-35ac-4791-880a-5b40546fe24c",
+      "created_at": "2026-12-05T04:56:53.184547+00:00",
+      "lift_type": "Plank",
+      "status": "completed",
+      "video_deleted": true,
+      "has_video": false,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "plank",
+      "total_reps": null,
+      "plank_s": 45.501454836131096,
+      "lifts": 4,
+      "err": null
+     },
+     {
+      "id": "45038108-3bb6-4c5a-afda-2705387ae4d6",
+      "created_at": "2026-12-06T03:24:32.831111+00:00",
+      "lift_type": "Plank",
+      "status": "completed",
+      "video_deleted": true,
+      "has_video": false,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "plank",
+      "total_reps": null,
+      "plank_s": 42.25136400322841,
+      "lifts": 4,
+      "err": null
+     },
+     {
+      "id": "d3b2f3c9-7bd3-4cb1-b1d4-87ec416c4de2",
+      "created_at": "2026-12-07T04:33:03.198025+00:00",
+      "lift_type": "Situp",
+      "status": "completed",
+      "video_deleted": true,
+      "has_video": false,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "situp",
+      "total_reps": 30,
+      "plank_s": null,
+      "lifts": 30,
+      "err": null
+     },
+     {
+      "id": "890d3c15-4963-4fd6-8824-2807e6fdb02a",
+      "created_at": "2026-12-07T04:38:05.034334+00:00",
+      "lift_type": "Plank",
+      "status": "completed",
+      "video_deleted": true,
+      "has_video": false,
+      "shown": true,
+      "processing_status": "completed",
+      "report_type": "plank",
+      "total_reps": null,
+      "plank_s": 95.16968663228877,
+      "lifts": 9,
+      "err": null
+     }
+    ]
+   },
+   "screenshot": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/browser-390x844-05-own-past-week.png"
+  },
+  "cta": {
+   "ctaKind": "sticky",
+   "ctaText": "Log this week's lifts",
+   "taps": 1,
+   "before": {
+    "inAppRecorder": 0,
+    "moreOptions": 0,
+    "newCtaIds": 0,
+    "stickyCanary": 1,
+    "weekCanary": 1
+   },
+   "after": {
+    "inAppRecorder": 0,
+    "moreOptions": 0,
+    "newCtaIds": 0,
+    "stickyCanary": 1,
+    "weekCanary": 1
+   },
+   "formInfo": {
+    "form": true,
+    "inputCapture": "user",
+    "inputAccept": "video/*",
+    "labelText": "Record now",
+    "recordInAppButton": 0
+   },
+   "screenshot": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/browser-390x844-06-cta-form.png"
+  },
+  "record1": {
+   "url": "https://my-frontend-quyiiugyoq-ue.a.run.app/challenges/32ca7bad-a970-4a09-acec-02b768793063",
+   "form": 1,
+   "inAppRecorder": 0,
+   "moreOptions": 0,
+   "newCtaIds": 0,
+   "stickyCanary": 1,
+   "weekCanary": 1,
+   "screenshot": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/browser-390x844-07-record1.png"
+  },
+  "home": {
+   "todo": 1,
+   "rows": [
+    {
+     "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063",
+     "testid": null,
+     "text": "The 100 Club 497 / 225 · 1 day left"
+    },
+    {
+     "href": "/lift/upload",
+     "testid": null,
+     "text": "Log a lift"
+    }
+   ],
+   "clubRecord": 0,
+   "recordLinks": 0,
+   "screenshot": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/browser-390x844-08-home.png"
+  },
+  "lift": {
+   "clubLinks": [
+    {
+     "href": "/challenges/32ca7bad-a970-4a09-acec-02b768793063",
+     "testid": null,
+     "text": "The 100 Club · Log this week's lifts Open"
+    }
+   ],
+   "liftClubRecord": 0,
+   "screenshot": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-one-tap-record/proof/browser-390x844-09-lift.png"
+  }
+ },
+ "claims": {},
+ "canary": {
+  "status": 204,
+  "recorded": 1
+ },
+ "innerWidth": [
+  390,
+  844
+ ],
+ "tapLog": [
+  {
+   "phase": "other-open",
+   "n": 1,
+   "label": "podium chip Toka"
+  },
+  {
+   "phase": "video",
+   "n": 2,
+   "label": "video /challenges/32ca7bad-a970-4a09-acec-02b768793063/participants/7844e26d-e65c-4e9e-a4f6-9678041e61b4/video/b37e7533-cae1-4719-b635-97604ad1b7ae"
+  },
+  {
+   "phase": "own",
+   "n": 1,
+   "label": "podium chip caleb.li.larson"
+  },
+  {
+   "phase": "own",
+   "n": 2,
+   "label": "week-toggle-5"
+  },
+  {
+   "phase": "cta",
+   "n": 1,
+   "label": "upload CTA (sticky)"
+  }
+ ],
+ "nonGet": [
+  {
+   "phase": "load",
+   "method": "POST",
+   "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error"
+  }
+ ],
+ "consoleErrors": [],
+ "pageErrors": [],
+ "badResponses": [
+  {
+   "phase": "load",
+   "url": "https://my-python-backend-quyiiugyoq-ue.a.run.app/__prove_canary_never_sent",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "load",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/lifting/5f577e90-34b8-4284-a657-cf3e129c80ba/annotated.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "video",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "own",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/20261213_163629_recording-20261213-113629.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "own",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/lifting/5f577e90-34b8-4284-a657-cf3e129c80ba/annotated.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "cta",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/lifting/5f577e90-34b8-4284-a657-cf3e129c80ba/annotated.mp4",
+   "failure": "net::ERR_ABORTED"
+  },
+  {
+   "phase": "record1",
+   "url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/lifting/5f577e90-34b8-4284-a657-cf3e129c80ba/annotated.mp4",
+   "failure": "net::ERR_ABORTED"
+  }
+ ],
+ "requestCount": 616,
+ "liftsCount": 182
+}

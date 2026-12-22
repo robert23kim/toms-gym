@@ -1,13 +1,13 @@
 import React, { Fragment, useEffect, useMemo, useState, useRef } from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, Dumbbell, Upload } from "lucide-react";
-import VideoCaptureInput from "../components/challenge/VideoCaptureInput";
+import { AlertTriangle, ArrowLeft, Dumbbell, RefreshCw, Upload } from "lucide-react";
+import VideoCaptureInput, { type VideoSource } from "../components/challenge/VideoCaptureInput";
 import axios from "axios";
 import { Challenge, ChallengeLeaderboard, ChallengeLeaderboardRow, LiftingResult } from "../lib/types";
 import Layout from "../components/Layout";
 import { API_URL } from "../config";
-import { getChallengeLeaderboard, getLiftingResult, triggerLiftingAnalysis, fetchChampions, getModeFromMetadata } from "../lib/api";
+import { ANALYSIS_IN_PROGRESS, getChallengeLeaderboard, getLiftingResult, triggerLiftingAnalysis, fetchChampions, getModeFromMetadata } from "../lib/api";
 // VideoGallery replaced by inline unified lift feed
 import { useToast } from "../components/ui/use-toast";
 import { ToastAction } from "../components/ui/toast";
@@ -22,19 +22,29 @@ import { athleteNickname } from "../lib/plankStats";
 import YouRow from "../components/challenge/YouRow";
 import AttemptHistory from "../components/challenge/AttemptHistory";
 import ConsistencyHero, { finalDayLabel } from "../components/challenge/ConsistencyHero";
-import { attemptLifts, attemptWeek, type ConsistencyReport } from "../components/challenge/ConsistencyResult";
-import type { ClubUpload } from "../components/challenge/clubBreakdown";
+import { attemptWeek } from "../components/challenge/ConsistencyResult";
+import { type ClubUpload } from "../components/challenge/clubBreakdown";
+import { attemptsByWeek, clubUpload, COUNTED_LIFT_TYPES } from "../components/challenge/weekUploads";
+import { createResultLoader, httpStatusOf, instantMs, isSettled, mergeOutcomes, type ResultOutcome } from "../lib/resultFetch";
 import ConsistencyWeekTable from "../components/challenge/ConsistencyWeekTable";
 import { hasWeeks, tieLine } from "../components/challenge/ConsistencyMeta";
 import MomentumLine from "../components/challenge/MomentumLine";
-import { viewerProcessingAttempts } from "../components/challenge/processing";
+import { viewerProcessingAttempts, viewerStuckAttempts } from "../components/challenge/processing";
 import StandingCard from "../components/challenge/StandingCard";
 import RankChangeBanner from "../components/challenge/RankChangeBanner";
-import { scoreColumnLabel, scoringNote } from "../components/challenge/metric";
+import { scoreColumnLabel, scoringNote, uploadCtaLabel } from "../components/challenge/metric";
 import { deriveStanding, ctaLabelFor } from "../lib/standing";
+import { UPLOAD_LOST } from "../lib/uploadError";
 import { rankChange, readRank, writeRank, RankShift } from "../lib/rankMemory";
 import { forget, getEmail, getUserId, remember } from "../lib/identity";
 import { AUTO_HELPER, AUTO_LIFT_TYPE, autoLiftTypeEnabled, isAutoLiftType, offersAutomatic } from "../lib/autoLiftType";
+import { getDeleteAfterAnalysis, setDeleteAfterAnalysis } from "../lib/videoRetention";
+import { canRecordInApp, isRecorderTake, recorderUploadFields } from "../lib/inAppRecorder";
+import InAppRecorder from "../components/InAppRecorder";
+import { canQuickRecord, ctaMode as pickCtaMode, emailReady, isBodyweightLift, quickFailReason, uploadsOpen, type QuickTake } from "../lib/quickRecord";
+import { DeleteAfterAnalysisCheckbox } from "../components/VideoRetention";
+import WeekSheet from "../components/challenge/WeekSheet";
+import { buildWeekSheet, decideAutoSheet, parseSheetParam, readSheetSeen, sheetCountsAsWeekly, sheetTurn, writeSheetSeen } from "../lib/weekSheet";
 
 // Use the local API URL for competitions
 const COMPETITIONS_API_URL = API_URL;
@@ -46,6 +56,7 @@ interface Attempt {
   weight: number;
   status: string;
   video_url: string | null;
+  video_deleted?: boolean;
   timestamp?: string;
   created_at?: string;
 }
@@ -56,7 +67,8 @@ interface VideoData {
   lift_type: string;
   weight: number;
   status: string;
-  video_url: string;
+  video_url: string | null;
+  video_deleted?: boolean;
   created_at: string;
   competition_id: string;
   competition_name?: string;
@@ -69,14 +81,21 @@ function genderToCategories(gender: string | null | undefined): string[] {
   return ['Men', 'Women'];
 }
 
-// Lifts scored by the body, not the bar — the upload form hides the weight
-// field for these. Module-level so it can never be shadowed by a block-scoped
-// binding inside the render tree.
-function isBodyweightLift(liftType: string): boolean {
-  return liftType === 'Plank' || liftType === 'Pushup' || liftType === 'Situp' || liftType === AUTO_LIFT_TYPE;
-}
+const LIFT_FORM_IDS: Record<string, string> = {
+  'Squat': 'Squat',
+  'Bench Press': 'Bench',
+  'Deadlift': 'Deadlift',
+  'Bicep Curl': 'BicepCurl',
+  'Plank': 'Plank',
+  'Pushup': 'Pushup',
+  'Situp': 'Situp',
+};
+
+type UploadEnd = { kind: "ok" } | { kind: "invalid" } | { kind: "busy" } | { kind: "failed"; reason: string };
 
 const readStoredUserId = getUserId;
+const VISIBLE_REFRESH_GAP_MS = 5000;
+const CLOCK_TICK_MS = 60_000;
 
 const ChallengeDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -95,7 +114,21 @@ const ChallengeDetail: React.FC = () => {
   const [showUpload, setShowUpload] = useState(false);
   const [autoOffered, setAutoOffered] = useState(false);
   const uploadRef = useRef<HTMLDivElement>(null);
-  const [liftingResults, setLiftingResults] = useState<Record<string, LiftingResult>>({});
+  const [resultOutcomes, setResultOutcomes] = useState<Record<string, ResultOutcome>>({});
+  const outcomesRef = useRef(resultOutcomes);
+  const [loadResults] = useState(() => createResultLoader((attemptId) => getLiftingResult(attemptId)));
+  outcomesRef.current = resultOutcomes;
+  const liftingResults = useMemo(() => {
+    const ok: Record<string, LiftingResult> = {};
+    for (const [attemptId, o] of Object.entries(resultOutcomes)) if (o.state === "ok") ok[attemptId] = o.result;
+    return ok;
+  }, [resultOutcomes]);
+  const [deletedIds, setDeletedIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setClock(Date.now()), CLOCK_TICK_MS);
+    return () => clearInterval(t);
+  }, []);
   const [leaderboard, setLeaderboard] = useState<ChallengeLeaderboard | null>(null);
   const [leaderboardError, setLeaderboardError] = useState<string | null>(null);
   const [viewerId, setViewerId] = useState<string | null>(readStoredUserId);
@@ -119,9 +152,22 @@ const ChallengeDetail: React.FC = () => {
   const [liftType, setLiftType] = useState<string>("Squat");
   const [weight, setWeight] = useState<string>("60");
   const [email, setEmail] = useState<string>(() => getEmail() ?? "");
+  const [deleteAfter, setDeleteAfter] = useState<boolean>(getDeleteAfterAnalysis);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const uploadInFlight = useRef(false);
+  const uploadFormRef = useRef<HTMLFormElement>(null);
+  const [inApp] = useState(canRecordInApp);
+  const [quickTake, setQuickTake] = useState<QuickTake>("idle");
+  const [quickError, setQuickError] = useState<string | null>(null);
+  const [quickRecorderOpen, setQuickRecorderOpen] = useState(false);
+  const quickCameraRef = useRef<HTMLInputElement>(null);
+  const [seeded, setSeeded] = useState(false);
+  const clearQuickFailure = () => {
+    setQuickTake((t) => (t === "failed" ? "idle" : t));
+    setQuickError(null);
+  };
 
   // Keep the device awake + warn before navigating away during an upload.
   useUploadGuard(isUploading);
@@ -129,8 +175,13 @@ const ChallengeDetail: React.FC = () => {
   // Analysis poll timer — a ref so unmount can cancel it (a dead analysis must
   // not keep the tab polling forever).
   const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => {
-    if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
+  const unmountedRef = useRef(false);
+  useEffect(() => {
+    unmountedRef.current = false;
+    return () => {
+      unmountedRef.current = true;
+      if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
+    };
   }, []);
 
   // Poll a triggered analysis with backoff (3s → 10s, capped at 10 min).
@@ -140,6 +191,7 @@ const ChallengeDetail: React.FC = () => {
     const startedAt = Date.now();
     let delay = 3000;
     const tick = async () => {
+      if (unmountedRef.current) return;
       if (Date.now() - startedAt > 10 * 60 * 1000) {
         toast({
           title: "Analysis still running",
@@ -151,7 +203,7 @@ const ChallengeDetail: React.FC = () => {
       try {
         const result = await getLiftingResult(attemptId);
         if (result.processing_status === 'completed' || result.processing_status === 'failed') {
-          setLiftingResults(prev => ({ ...prev, [attemptId]: result }));
+          setResultOutcomes(prev => ({ ...prev, [attemptId]: { state: "ok", result } }));
           fetchLeaderboard();
           const isPlank = result.report?.lift_type === 'plank';
           if (isAutoLiftType(result.report?.lift_type)) {
@@ -187,13 +239,12 @@ const ChallengeDetail: React.FC = () => {
     "BicepCurl": "15"
   };
 
-  // Handle file selection
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setSelectedFile(file);
-      setUploadError(null);
-    }
+  // A camera capture uploads straight away; a library pick waits for Submit.
+  const handleFileSelect = (file: File, source: VideoSource) => {
+    setSelectedFile(file);
+    setUploadError(null);
+    clearQuickFailure();
+    if (source === "camera") void startUpload(file, { fromCapture: true });
   };
 
   // Handle lift type change
@@ -208,20 +259,37 @@ const ChallengeDetail: React.FC = () => {
     );
   };
 
-  // Handle video upload
-  const handleUploadSubmit = async (e: React.FormEvent) => {
+  const handleUploadSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
     if (!selectedFile) {
       setUploadError("Please select a video file");
       return;
     }
+    clearQuickFailure();
+    void startUpload(selectedFile, { fromCapture: false });
+  };
 
-    if (!email) {
-      setUploadError("Please enter your email address");
-      return;
+  // Takes the File as an argument: a capture handler runs before setSelectedFile lands.
+  const startUpload = async (file: File, { fromCapture }: { fromCapture: boolean }): Promise<UploadEnd> => {
+    if (uploadInFlight.current) return { kind: "busy" };
+
+    const missing = !email.trim()
+      ? "your email address"
+      : !isBodyweightLift(liftType) && weight.trim() === ""
+        ? "the weight"
+        : null;
+    if (missing) {
+      setUploadError(`Enter ${missing}, then tap Upload Video. Your video is kept.`);
+      return { kind: "invalid" };
+    }
+    // The auto path skips the browser's own checks (type="email", min) that Submit runs.
+    if (fromCapture && uploadFormRef.current && !uploadFormRef.current.checkValidity()) {
+      uploadFormRef.current.reportValidity();
+      setUploadError("Fix the highlighted field, then tap Upload Video. Your video is kept.");
+      return { kind: "invalid" };
     }
 
+    uploadInFlight.current = true;
     setIsUploading(true);
     setUploadProgress(0);
     setUploadError(null);
@@ -230,19 +298,21 @@ const ChallengeDetail: React.FC = () => {
       // Direct-to-GCS via signed URL — bypasses Cloud Run's 32 MiB request cap
       // that was silently 413-ing large phone videos.
       const data = await uploadVideo(
-        selectedFile,
+        file,
         {
           competition_id: id || '1',
           lift_type: liftType,
           weight: liftType === AUTO_LIFT_TYPE ? "0" : weight,
           email,
+          delete_video_after_analysis: deleteAfter,
+          ...recorderUploadFields(file),
         },
         (pct) => setUploadProgress(pct),
         // Planks: hardware WebCodecs compression is a big transfer win (phone
         // 1080p → 720p ≈ 3-5× fewer bytes) and near-free, but the realtime
         // MediaRecorder fallback costs more than it saves — the analyzer only
         // samples 15fps pose, so ship the original when hardware is missing.
-        { compression: liftType === 'Plank' || liftType === AUTO_LIFT_TYPE ? 'fast-only' : 'auto' }
+        { compression: isRecorderTake(file) ? 'off' : liftType === 'Plank' || liftType === AUTO_LIFT_TYPE ? 'fast-only' : 'auto' }
       );
 
       if (data.url) {
@@ -275,7 +345,7 @@ const ChallengeDetail: React.FC = () => {
         toast({
           title: "Upload Successful!",
           description: otherProfile
-            ? `Logged to ${email}'s profile. This device stays on its current profile.`
+            ? `Logged to ${email}’s profile. This device stays on its current profile.`
             : adoptedId
               ? `Analyzing your form automatically. This device now logs as ${email}.`
               : "Analyzing your form automatically...",
@@ -296,48 +366,50 @@ const ChallengeDetail: React.FC = () => {
         setShowUpload(false);
 
         // Refresh videos + leaderboard to show the new upload
-        await fetchVideos();
+        await fetchVideos({ viewer: otherProfile ? storedId : adoptedId ?? storedId });
         fetchLeaderboard();
 
         // Update hasJoined status
         setHasJoined(true);
+        return { kind: "ok" };
       }
+      return { kind: "failed", reason: "server error" };
     } catch (err: any) {
       console.error("Upload error:", err);
-      reportUploadError("ChallengeDetail", selectedFile, err, {
+      reportUploadError("ChallengeDetail", file, err, {
         liftType,
         competitionId: id || "1",
       });
-      let errorMsg = "Upload failed. Please try again.";
+      let errorMsg = UPLOAD_LOST;
       if (err.response?.data?.error) {
         errorMsg = err.response.data.error;
       }
       setUploadError(errorMsg);
+      return { kind: "failed", reason: quickFailReason(err) };
     } finally {
+      uploadInFlight.current = false;
       setIsUploading(false);
     }
   };
 
-  // Fetch lifting analysis results for all videos. Every status is kept —
-  // in-flight (queued/processing) results drive the "still processing" banner
-  // so a fresh upload doesn't look like it vanished from the leaderboard.
-  const fetchLiftingResults = async (videos: VideoData[]) => {
-    const results: Record<string, LiftingResult> = {};
-    await Promise.all(
-      videos.map(async (v) => {
-        try {
-          const result = await getLiftingResult(v.attempt_id);
-          if (result) {
-            results[v.attempt_id] = result;
-          }
-        } catch { /* no result yet */ }
-      })
-    );
-    setLiftingResults(results);
+  // Only the viewer's own results are read on this page; fetch those, a few at a time.
+  const syncResults = async (videos: VideoData[], viewer: string | null, force: string[] = []) => {
+    if (!viewer) return {};
+    const ids = videos
+      .filter((v) => String(v.user_id) === String(viewer))
+      .sort((a, b) => (instantMs(b.created_at) ?? 0) - (instantMs(a.created_at) ?? 0))
+      .map((v) => v.attempt_id)
+      .filter((attemptId) => force.includes(attemptId) || !isSettled(outcomesRef.current[attemptId]));
+    if (ids.length === 0) return {};
+    const got = await loadResults(ids);
+    setResultOutcomes((prev) => mergeOutcomes(prev, got));
+    return got;
   };
 
   // Function to fetch videos - can be called to refresh after deletion
-  const fetchVideos = async () => {
+  const fetchVideos = async (
+    { viewer = readStoredUserId(), force = [] }: { viewer?: string | null; force?: string[] } = {},
+  ): Promise<Record<string, ResultOutcome> | null> => {
     try {
       const liftsResponse = await axios.get(`${COMPETITIONS_API_URL}/competitions/${id}/lifts`);
       const liftsDataBackend = liftsResponse.data.lifts || [];
@@ -345,7 +417,7 @@ const ChallengeDetail: React.FC = () => {
       setAttempts(liftsDataBackend);
 
       const processedVideoData: VideoData[] = liftsDataBackend
-        .filter((lift: any) => lift.video_url)
+        .filter((lift: any) => lift.video_url || lift.video_deleted)
         .map((lift: any) => ({
           attempt_id: lift.id.toString(),
           user_id: lift.participant_id,
@@ -353,16 +425,17 @@ const ChallengeDetail: React.FC = () => {
           weight: lift.weight,
           status: lift.status,
           video_url: lift.video_url,
+          video_deleted: !!lift.video_deleted,
           created_at: lift.created_at || new Date().toISOString(),
           competition_id: id || '',
           competition_name: challengeName
         }));
 
       setVideoData(processedVideoData);
-      fetchLiftingResults(processedVideoData);
-      console.log("Refreshed video data:", processedVideoData);
+      return await syncResults(processedVideoData, viewer, force);
     } catch (err) {
       console.error("Error fetching videos:", err);
+      return null;
     }
   };
 
@@ -373,11 +446,13 @@ const ChallengeDetail: React.FC = () => {
       const data = await getChallengeLeaderboard(id || "");
       setLeaderboard(data);
       setLeaderboardError(null);
+      return true;
     } catch (err: any) {
       console.error("Error fetching leaderboard:", err);
       setLeaderboardError(
         err.response?.data?.error || err.message || "Failed to load the leaderboard"
       );
+      return false;
     }
   };
 
@@ -427,7 +502,7 @@ const ChallengeDetail: React.FC = () => {
 
         // Process video data for the gallery
         const processedVideoData: VideoData[] = liftsDataBackend
-          .filter((lift: any) => lift.video_url) // Only include lifts with videos
+          .filter((lift: any) => lift.video_url || lift.video_deleted) // Lifts with videos, plus ones whose video was deleted after analysis
           .map((lift: any) => ({
             attempt_id: lift.id.toString(),
             user_id: lift.participant_id,
@@ -435,13 +510,14 @@ const ChallengeDetail: React.FC = () => {
             weight: lift.weight,
             status: lift.status,
             video_url: lift.video_url,
+            video_deleted: !!lift.video_deleted,
             created_at: lift.created_at || new Date().toISOString(),
             competition_id: id || '',
             competition_name: backendData.name
           }));
 
         setVideoData(processedVideoData);
-        fetchLiftingResults(processedVideoData);
+        void syncResults(processedVideoData, userId);
 
         // Debug logging
         console.log("Processed video data:", processedVideoData);
@@ -528,26 +604,23 @@ const ChallengeDetail: React.FC = () => {
     fetchData();
   }, [id]);
 
+  const allowedFormIds = useMemo(
+    () =>
+      (challenge?.categories ?? [])
+        .filter((c) => !c.includes('kg') && c !== 'Men' && c !== 'Women')
+        .map((d) => LIFT_FORM_IDS[d])
+        .filter(Boolean),
+    [challenge],
+  );
+
   useEffect(() => {
-    if (challenge?.categories) {
+    if (!challenge) return;
+    if (challenge.categories) {
       const weightClasses = challenge.categories.filter(cat => cat.includes('kg'));
       if (weightClasses.length > 0) {
         setSelectedWeightClass(weightClasses[0]);
       }
       // Auto-select the challenge's lift type if the form's current selection isn't allowed.
-      const allowedDbValues = challenge.categories.filter(
-        c => !c.includes('kg') && c !== 'Men' && c !== 'Women'
-      );
-      const dbToFormId: Record<string, string> = {
-        'Squat': 'Squat',
-        'Bench Press': 'Bench',
-        'Deadlift': 'Deadlift',
-        'Bicep Curl': 'BicepCurl',
-        'Plank': 'Plank',
-        'Pushup': 'Pushup',
-        'Situp': 'Situp',
-      };
-      const allowedFormIds = allowedDbValues.map(d => dbToFormId[d]).filter(Boolean);
       if (autoOffered) {
         setLiftType(AUTO_LIFT_TYPE);
         setWeight("0");
@@ -556,6 +629,7 @@ const ChallengeDetail: React.FC = () => {
         setWeight(defaultWeights[allowedFormIds[0]] || "60");
       }
     }
+    setSeeded(true);
   }, [challenge]);
 
   // 100 Club: squats default to air squats and bodyweight lifts post 0.
@@ -644,7 +718,7 @@ const ChallengeDetail: React.FC = () => {
     setTimeout(() => uploadRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
   };
 
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const uploadFromLink = useRef(searchParams.get("upload") === "1");
   useEffect(() => {
     if (!challenge || !uploadFromLink.current) return;
@@ -652,34 +726,231 @@ const ChallengeDetail: React.FC = () => {
     openUpload();
   }, [challenge]);
 
+  const quickReady =
+    !!challenge &&
+    canQuickRecord({
+      inApp,
+      status: challenge.status,
+      email,
+      rememberedEmail: getEmail(),
+      liftType,
+      allowedLiftTypes: allowedFormIds,
+    });
+  const ctaMode = pickCtaMode({ inApp, quickTake, hasTake: !!selectedFile, ready: quickReady });
+
+  const runQuickTake = async (file: File) => {
+    setSelectedFile(file);
+    setUploadError(null);
+    setQuickError(null);
+    setQuickTake("uploading");
+    const end = await startUpload(file, { fromCapture: true });
+    if (unmountedRef.current) return;
+    if (end.kind === "failed") {
+      setQuickTake("failed");
+      setQuickError(end.reason);
+      return;
+    }
+    setQuickTake("idle");
+    if (end.kind === "invalid") openUpload();
+  };
+
+  const openMoreOptions = () => {
+    setQuickTake("idle");
+    setQuickError(null);
+    openUpload();
+  };
+
+  const pressCta = () => {
+    if (ctaMode === "record") setQuickRecorderOpen(true);
+    else if (ctaMode === "retry" && selectedFile) void runQuickTake(selectedFile);
+    else if (ctaMode === "form") handleUploadClick();
+  };
+
+  const recordFromLink = useRef(searchParams.get("record") === "1");
+  useEffect(() => {
+    if (!challenge || !seeded || !recordFromLink.current) return;
+    recordFromLink.current = false;
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete("record");
+        return next;
+      },
+      { replace: true },
+    );
+    if (!uploadsOpen(challenge.status)) return;
+    if (quickReady) setQuickRecorderOpen(true);
+    else openUpload();
+  }, [challenge, seeded, liftType, autoOffered, email]);
+
+  const sheetHeldByLink = useRef(searchParams.get("upload") === "1" || searchParams.get("record") === "1");
+  const sheetAsked = useRef(searchParams.get("sheet"));
+  const sheetEvaluated = useRef(false);
+  const [openSheet, setOpenSheet] = useState<{ week: number; weekly: boolean } | null>(null);
+  useEffect(() => {
+    const block = leaderboard?.metric === "consistency" ? leaderboard.consistency : null;
+    if (sheetEvaluated.current || !challenge || !id || !leaderboard || !block) return;
+    sheetEvaluated.current = true;
+    const asked = parseSheetParam(sheetAsked.current, sheetTurn(block));
+    if (asked !== null) {
+      setOpenSheet({ week: asked, weekly: sheetCountsAsWeekly(leaderboard, viewerId, asked) });
+      return;
+    }
+    if (sheetHeldByLink.current || showUpload || quickRecorderOpen || isUploading || ctaMode === "uploading") return;
+    const d = decideAutoSheet({
+      board: leaderboard,
+      userId: viewerId,
+      seen: viewerId ? readSheetSeen(localStorage, id, viewerId) : null,
+      now: Date.now(),
+    });
+    if (d.kind === "show") setOpenSheet({ week: d.week, weekly: true });
+    else if (d.kind === "silent" && viewerId) writeSheetSeen(localStorage, id, viewerId, d.turn);
+  }, [leaderboard, challenge]);
+
   // The viewer's uploads in the week in progress, with lifts from the
   // analysis results the page already fetches for every video.
   const clubUploads = useMemo<ClubUpload[]>(() => {
     const block = leaderboard?.metric === "consistency" ? leaderboard.consistency : null;
     if (!block || block.status !== "live" || !viewerId) return [];
+    const now = Math.max(clock, Date.now());
     return attempts
-      .filter((a) => String(a.participant_id) === String(viewerId) && a.created_at)
+      .filter((a) => String(a.participant_id) === String(viewerId) && a.created_at && (a.video_url || a.video_deleted))
       .filter((a) => attemptWeek(a.created_at, block.rules) === block.week_index)
-      .map((a) => {
-        const result = liftingResults[String(a.id)];
-        const report = result?.report as ConsistencyReport | undefined;
-        return {
-          id: String(a.id),
-          liftType: a.lift_type,
-          at: a.created_at!,
-          lifts: report ? attemptLifts(report, block.rules) : null,
-          seconds: report?.total_in_plank_s ?? null,
-          failed: result?.processing_status === "failed",
+      .map((a) =>
+        clubUpload(a, resultOutcomes[String(a.id)], {
+          rules: block.rules,
+          now,
+          deleted: deletedIds.has(String(a.id)),
           href: `/challenges/${id}/participants/${viewerId}/video/${a.id}`,
-        };
+        }),
+      );
+  }, [attempts, resultOutcomes, deletedIds, leaderboard, viewerId, id, clock]);
+
+  const weekUploadsFor = (r: ChallengeLeaderboardRow): Record<number, ClubUpload[]> => {
+    const block = leaderboard?.metric === "consistency" ? leaderboard.consistency : null;
+    if (!block) return {};
+    const now = Math.max(clock, Date.now());
+    const boardTypes = leaderboard?.lift_types?.length ? leaderboard.lift_types : COUNTED_LIFT_TYPES;
+    const scoring = boardTypes.filter((t) => COUNTED_LIFT_TYPES.includes(t));
+    const byWeek = attemptsByWeek(attempts, String(r.user_id), block.rules);
+    const out: Record<number, ClubUpload[]> = {};
+    for (const w of r.weeks ?? []) {
+      out[w.index] = (byWeek.get(w.index) ?? []).map((a) =>
+        clubUpload(a, resultOutcomes[String(a.id)], {
+          rules: block.rules,
+          now,
+          scoring,
+          deleted: deletedIds.has(String(a.id)),
+          href: `/challenges/${id}/participants/${r.user_id}/video/${a.id}`,
+        }),
+      );
+    }
+    return out;
+  };
+
+  const loadWeekResults = (ids: string[]) => {
+    const want = ids.filter((attemptId) => !isSettled(outcomesRef.current[attemptId]));
+    for (const attemptId of want) {
+      void loadResults([attemptId]).then((got) => setResultOutcomes((prev) => mergeOutcomes(prev, got)));
+    }
+  };
+
+  const retryWeekResults = (ids: string[]) => {
+    if (ids.length === 0) return;
+    setResultOutcomes((prev) => {
+      const next = { ...prev };
+      for (const attemptId of ids) delete next[attemptId];
+      return next;
+    });
+    loadWeekResults(ids);
+  };
+
+  const refetchBoardForCheck = async () => {
+    const [boardOk, got] = await Promise.all([fetchLeaderboard(), fetchVideos({ viewer: viewerId })]);
+    return boardOk && got !== null;
+  };
+
+  const bannerNow = Math.max(clock, Date.now());
+  const viewerAnalysing = viewerProcessingAttempts(videoData, liftingResults, viewerId, bannerNow).length > 0;
+  const viewerStuck = viewerStuckAttempts(
+    [...videoData].sort((a, b) => (instantMs(b.created_at) ?? 0) - (instantMs(a.created_at) ?? 0)),
+    liftingResults,
+    viewerId,
+    bannerNow,
+  );
+
+  const refreshUploads = async () => {
+    const [boardOk, got] = await Promise.all([
+      fetchLeaderboard(),
+      fetchVideos({ viewer: viewerId, force: clubUploads.map((u) => u.id) }),
+    ]);
+    if (!boardOk || !got || Object.values(got).some((o) => o.state === "error")) throw new Error("Refresh incomplete");
+  };
+
+  const handleUploadAction = async (attemptId: string, action: "retry" | "reanalyse") => {
+    if (action === "retry") {
+      const got = await loadResults([attemptId]);
+      setResultOutcomes((prev) => mergeOutcomes(prev, got));
+      return;
+    }
+    const latest = (await loadResults([attemptId]))[attemptId];
+    if (latest) setResultOutcomes((prev) => mergeOutcomes(prev, { [attemptId]: latest }));
+    if (latest?.state === "ok" && latest.result.processing_status === "completed") {
+      toast({ title: "Already analysed", description: "This video finished analysing, so it was not started again.", duration: 4000 });
+      return;
+    }
+    try {
+      const res = await triggerLiftingAnalysis(attemptId);
+      if (res?.status !== "queued" || res.message === ANALYSIS_IN_PROGRESS) {
+        toast({ title: "Still analysing", description: "The server is still working on this video. Check back in a few minutes.", duration: 5000 });
+        return;
+      }
+      const at = new Date().toISOString();
+      setResultOutcomes((prev) => {
+        const o = prev[attemptId];
+        const base: LiftingResult = o?.state === "ok" ? o.result : { id: res.lifting_result_id, attempt_id: attemptId, processing_status: "queued" };
+        return { ...prev, [attemptId]: { state: "ok", result: { ...base, processing_status: "queued", report: undefined, updated_at: at } } };
       });
-  }, [attempts, liftingResults, leaderboard, viewerId, id]);
+      pollAnalysis(attemptId);
+      toast({ title: "Re-analysing", description: "This row updates when the analysis finishes.", duration: 4000 });
+    } catch (err) {
+      const code = httpStatusOf(err);
+      if (code === 409) setDeletedIds((prev) => new Set(prev).add(attemptId));
+      toast({
+        title: code === 409 ? "Video was deleted" : "Couldn’t start the analysis",
+        description:
+          code === 409
+            ? "This video was deleted after analysis, so it can’t be analysed again."
+            : code === 400
+              ? "This upload has no video to analyse."
+              : "Try again in a moment.",
+        duration: 5000,
+      });
+    }
+  };
+
+  const softRefresh = useRef<() => void>(() => undefined);
+  softRefresh.current = () => {
+    if (uploadInFlight.current) return;
+    void fetchLeaderboard();
+    void fetchVideos({ viewer: viewerId });
+  };
+  useEffect(() => {
+    let last = 0;
+    const onVisible = () => {
+      if (document.visibilityState !== "visible" || Date.now() - last < VISIBLE_REFRESH_GAP_MS) return;
+      last = Date.now();
+      softRefresh.current();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
 
   // The video player route is keyed by attempt id, which each leaderboard row
   // now carries. Fall back to matching the row's clip URL against the fetched
   // lifts for responses cached from before attempt_id was added.
   const resolveClipHref = (row: ChallengeLeaderboardRow): string | null => {
-    if (!row.clip_url) return null;
+    if (!row.clip_url && !(row.video_deleted && row.attempt_id)) return null;
     if (row.attempt_id) {
       return `/challenges/${id}/participants/${row.user_id}/video/${row.attempt_id}`;
     }
@@ -752,7 +1023,26 @@ const ChallengeDetail: React.FC = () => {
   const standing = leaderboard ? deriveStanding(leaderboard, viewerId) : null;
   const uploadCta = leaderboard
     ? ctaLabelFor(standing, leaderboard.metric, leaderboard.lift_types)
-    : "Upload Lift";
+    : uploadCtaLabel("weight");
+  const ctaContent =
+    ctaMode === "record" ? (
+      <>
+        <span aria-hidden className="h-3 w-3 rounded-full bg-white shadow-[0_0_0_3px_rgba(255,255,255,.25)]" />
+        Record now
+      </>
+    ) : ctaMode === "retry" ? (
+      <>
+        <RefreshCw className="h-4 w-4" />
+        Try again
+      </>
+    ) : ctaMode === "uploading" ? (
+      uploadProgress < 100 ? `Uploading ${uploadProgress}% · keep this page open` : "Finishing up…"
+    ) : (
+      <>
+        <Upload className="h-4 w-4" />
+        {uploadCta}
+      </>
+    );
   const consistencyBlock =
     leaderboard?.metric === "consistency" ? leaderboard.consistency ?? null : null;
   const viewerBoardRow =
@@ -783,7 +1073,7 @@ const ChallengeDetail: React.FC = () => {
   })();
 
   return (
-    <Layout>
+    <Layout phoneClearance={uploadsOpen(challenge.status) ? "tabs-and-cta" : "tabs"}>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -814,7 +1104,7 @@ const ChallengeDetail: React.FC = () => {
                   </span>
                 )}
               </div>
-              {(challenge.status === "upcoming" || challenge.status === "ongoing") && (
+              {(challenge.status === "upcoming" || challenge.status === "ongoing") && !ctaMode && (
                 <button
                   onClick={handleUploadClick}
                   className="hidden sm:inline-flex flex-none items-center gap-2 rounded-lg bg-[#2f7bf6] px-4 py-2 font-medium text-white transition-colors hover:bg-blue-600 lg:gap-2.5 lg:rounded-xl lg:px-[22px] lg:py-3.5 lg:text-[15px] lg:shadow-[0_10px_26px_-6px_rgba(47,123,246,.7)]"
@@ -823,8 +1113,32 @@ const ChallengeDetail: React.FC = () => {
                   {uploadCta}
                 </button>
               )}
+              {uploadsOpen(challenge.status) && ctaMode && (
+                <div className="hidden sm:flex flex-none items-center gap-3">
+                  {(ctaMode === "record" || ctaMode === "retry") && (
+                    <button
+                      type="button"
+                      data-testid="header-upload-more-options"
+                      onClick={openMoreOptions}
+                      className="min-h-[44px] px-1 text-sm font-medium text-white/70 hover:text-white"
+                    >
+                      More options
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    data-testid="header-upload-cta"
+                    data-mode={ctaMode}
+                    onClick={pressCta}
+                    disabled={ctaMode === "uploading" || (ctaMode === "record" && isUploading)}
+                    className={`inline-flex items-center gap-2 rounded-lg bg-[#2f7bf6] px-4 py-2 font-medium text-white transition-colors hover:bg-blue-600 disabled:opacity-60 lg:gap-2.5 lg:rounded-xl lg:px-[22px] lg:py-3.5 lg:text-[15px] lg:shadow-[0_10px_26px_-6px_rgba(47,123,246,.7)] ${ctaMode === "retry" ? "border border-[rgba(252,211,77,.6)]" : ""}`}
+                  >
+                    {ctaContent}
+                  </button>
+                </div>
+              )}
             </div>
-            <h1 className="mb-2 text-[27px] sm:text-4xl lg:text-[42px] lg:leading-[1.05] font-bold leading-tight tracking-tight">
+            <h1 className="mb-2 font-display font-black text-[27px] sm:text-4xl lg:text-[42px] lg:leading-[1.05] leading-tight tracking-tight">
               {challenge.title}
             </h1>
             {heroDescription && (
@@ -847,17 +1161,31 @@ const ChallengeDetail: React.FC = () => {
 
           {/* A fresh upload has no leaderboard row until analysis completes —
               without this banner it looks like the upload vanished. */}
-          {viewerProcessingAttempts(videoData, liftingResults, viewerId).length > 0 && (
+          {viewerAnalysing && (
             <div
               data-testid="processing-banner"
               className="flex items-center gap-3 rounded-xl border border-[#2f7bf6]/30 bg-[#2f7bf6]/10 p-4 text-sm text-white/85"
             >
               <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-b-2 border-[#2f7bf6]" />
               <p>
-                Your lift is uploaded and being analyzed — it&apos;ll appear on the
+                Your lift is uploaded and being analyzed — it’ll appear on the
                 board when analysis finishes (usually a few minutes).
               </p>
             </div>
+          )}
+          {viewerStuck.length > 0 && (
+            <Link
+              data-testid="stuck-banner"
+              to={`/lift/status/${viewerStuck[0]}?challenge=${encodeURIComponent(id || "")}`}
+              className="flex min-h-[44px] items-center gap-3 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-white/85 hover:bg-amber-400/15"
+            >
+              <p>
+                {viewerStuck.length === 1
+                  ? "One of your uploads looks stuck in analysis."
+                  : `${viewerStuck.length} of your uploads look stuck in analysis.`}{" "}
+                <span className="font-semibold underline">Open it to refresh or re-analyse</span>
+              </p>
+            </Link>
           )}
 
           {leaderboard && consistencyBlock && (
@@ -866,8 +1194,36 @@ const ChallengeDetail: React.FC = () => {
               liftTypes={leaderboard.lift_types}
               viewerRow={viewerBoardRow}
               uploads={clubUploads}
+              onRefreshUploads={refreshUploads}
+              onUploadAction={handleUploadAction}
             />
           )}
+          {leaderboard && consistencyBlock && sheetTurn(consistencyBlock) !== null && (
+            <button
+              type="button"
+              data-testid="week-sheet-link"
+              onClick={() => setOpenSheet({ week: sheetTurn(consistencyBlock)! - 1, weekly: false })}
+              className="mb-5 min-h-[44px] text-sm font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            >
+              Week {sheetTurn(consistencyBlock)! - 1}’s sheet
+            </button>
+          )}
+          {openSheet && leaderboard && id && (() => {
+            const view = buildWeekSheet({ board: leaderboard, week: openSheet.week, userId: viewerId, competitionName: challenge.title });
+            const turn = sheetTurn(consistencyBlock);
+            return view ? (
+              <WeekSheet
+                view={view}
+                competitionId={id}
+                onClose={() => setOpenSheet(null)}
+                onPrimary={() => setOpenSheet(null)}
+                onShown={() => {
+                  if (openSheet.weekly && viewerId && turn !== null) writeSheetSeen(localStorage, id, viewerId, turn);
+                }}
+                onToast={(title) => toast({ title })}
+              />
+            ) : null;
+          })()}
 
           {/* Leaderboard */}
           {(() => {
@@ -904,7 +1260,19 @@ const ChallengeDetail: React.FC = () => {
               isConsistency ? hasWeeks(r) : r.attempt_count > 1;
             const detailPanel = (r: ChallengeLeaderboardRow) =>
               isConsistency ? (
-                <ConsistencyWeekTable weeks={r.weeks ?? []} liveIndex={liveWeekIndex} leading={r.this_week?.leading ?? []} />
+                <ConsistencyWeekTable
+                  weeks={r.weeks ?? []}
+                  liveIndex={liveWeekIndex}
+                  leading={r.this_week?.leading ?? []}
+                  uploads={weekUploadsFor(r)}
+                  tz={consistencyBlock?.rules.tz}
+                  onLoadWeek={loadWeekResults}
+                  onRetry={retryWeekResults}
+                  onRefetchBoard={refetchBoardForCheck}
+                  isViewer={!!viewerId && String(r.user_id) === String(viewerId)}
+                  history={r.history}
+                  warmupLifts={r.warmup_lifts ?? 0}
+                />
               ) : (
                 <AttemptHistory userId={String(r.user_id)} competitionId={id!} metric={metric} />
               );
@@ -958,7 +1326,7 @@ const ChallengeDetail: React.FC = () => {
                     championUserId === String(r.user_id),
                 ) && (
                   <div className="mb-6 -mt-2 space-y-2">
-                    <div className="flex flex-wrap justify-center gap-2">
+                    <div className={`flex flex-wrap justify-center ${isConsistency ? "gap-x-2 gap-y-5" : "gap-2"}`}>
                       {podiumRows
                         .filter(
                           (r) =>
@@ -994,7 +1362,7 @@ const ChallengeDetail: React.FC = () => {
                               onClick={() =>
                                 setExpandedAttemptsUserId(expanded ? null : String(r.user_id))
                               }
-                              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+                              className={`inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-white/60 hover:text-white hover:bg-white/10 aria-expanded:border-[#2f7bf6]/50 aria-expanded:bg-[#2f7bf6]/15 aria-expanded:text-white transition-colors${isConsistency ? " relative before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-['']" : ""}`}
                             >
                               {inner}
                             </button>
@@ -1085,7 +1453,7 @@ const ChallengeDetail: React.FC = () => {
                           <YouRow
                             entered={false}
                             onUpload={openUpload}
-                            analysing={viewerProcessingAttempts(videoData, liftingResults, viewerId).length > 0}
+                            analysing={viewerAnalysing}
                           />
                         ) : (
                           <YouRow findProfileHref={`/find-profile?next=${encodeURIComponent(`/challenges/${id}`)}`} />
@@ -1104,10 +1472,10 @@ const ChallengeDetail: React.FC = () => {
                 <div className="p-2 bg-blue-500/10 rounded-lg">
                   <Upload className="w-5 h-5 text-blue-500" />
                 </div>
-                <h2 className="text-xl font-semibold">Upload Your Lift</h2>
+                <h2 className="text-xl font-semibold">Record a set</h2>
               </div>
 
-              <form onSubmit={handleUploadSubmit} className="space-y-4">
+              <form ref={uploadFormRef} onSubmit={handleUploadSubmit} className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium mb-1">Your Email</label>
                   <input
@@ -1118,6 +1486,11 @@ const ChallengeDetail: React.FC = () => {
                     required
                     className="w-full px-3 py-2 bg-background border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                   />
+                  {inApp && !emailReady(email, getEmail()) && (
+                    <p data-testid="quick-record-email-hint" className="mt-1 text-xs text-[#60a5fa]">
+                      Add your email once. After that, Record now opens the camera in one tap.
+                    </p>
+                  )}
                 </div>
 
                 {(() => {
@@ -1184,11 +1557,22 @@ const ChallengeDetail: React.FC = () => {
                   );
                 })()}
 
+                <DeleteAfterAnalysisCheckbox
+                  id="challenge-delete-after-analysis"
+                  checked={deleteAfter}
+                  disabled={isUploading}
+                  onChange={(checked) => {
+                    setDeleteAfter(checked);
+                    setDeleteAfterAnalysis(checked);
+                  }}
+                />
+
                 <div>
                   <label className="block text-sm font-medium mb-1">Video</label>
                   <VideoCaptureInput
                     selectedFileName={selectedFile ? selectedFile.name : null}
                     onFileSelect={handleFileSelect}
+                    disabled={isUploading}
                   />
                 </div>
 
@@ -1229,7 +1613,7 @@ const ChallengeDetail: React.FC = () => {
         </div>
 
         {/* Mobile sticky CTA — opens the existing upload flow. */}
-        {(challenge.status === "upcoming" || challenge.status === "ongoing") && (
+        {(challenge.status === "upcoming" || challenge.status === "ongoing") && !ctaMode && (
           <div
             data-testid="mobile-upload-cta"
             className="sm:hidden fixed inset-x-0 above-tab-bar z-40 px-4 pb-3 pt-8 bg-gradient-to-t from-background via-background to-transparent"
@@ -1242,6 +1626,106 @@ const ChallengeDetail: React.FC = () => {
               {uploadCta}
             </button>
           </div>
+        )}
+        {uploadsOpen(challenge.status) && ctaMode && (
+          <div
+            data-testid="mobile-upload-cta"
+            className={`${ctaMode === "uploading" || ctaMode === "retry" ? "" : "sm:hidden "}fixed inset-x-0 above-tab-bar z-40 px-4 pb-3 pt-8 ${ctaMode === "retry" ? "" : "bg-gradient-to-t from-background via-background to-transparent"}`}
+            style={ctaMode === "retry" ? { background: "linear-gradient(to top, hsl(var(--background)) 78%, hsl(var(--background) / 0))" } : undefined}
+          >
+            {ctaMode === "retry" && (
+              <p
+                role="alert"
+                data-testid="quick-upload-error"
+                className="mx-0.5 mb-2 flex items-start gap-1.5 text-[13px] font-semibold leading-[18px] text-[#fcd34d]"
+              >
+                <AlertTriangle className="mt-px h-4 w-4 shrink-0" />
+                <span>
+                  Upload failed · {quickError}.{" "}
+                  <span className="font-medium text-white/75">Your take is kept.</span>
+                </span>
+              </p>
+            )}
+            {ctaMode === "uploading" ? (
+              <button
+                type="button"
+                disabled
+                data-testid="mobile-upload-cta-button"
+                data-mode="uploading"
+                className="relative flex h-14 w-full items-center justify-center overflow-hidden rounded-xl border border-[rgba(47,123,246,.45)] bg-[rgba(47,123,246,.22)]"
+              >
+                <span
+                  role="progressbar"
+                  data-testid="quick-upload-progress"
+                  aria-label="Upload progress"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.min(uploadProgress, 100)}
+                  className="absolute inset-y-0 left-0 bg-[#2f7bf6] transition-all duration-200"
+                  style={{ width: `${Math.min(uploadProgress, 100)}%` }}
+                />
+                <span className="relative text-[15px] font-bold text-white">{ctaContent}</span>
+              </button>
+            ) : (
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  data-testid="mobile-upload-cta-button"
+                  data-mode={ctaMode}
+                  onClick={pressCta}
+                  disabled={ctaMode === "record" && isUploading}
+                  className={`flex h-14 flex-1 items-center justify-center gap-2 rounded-xl bg-[#2f7bf6] text-base font-bold text-white shadow-[0_8px_22px_-6px_rgba(47,123,246,.7)] disabled:opacity-60 ${ctaMode === "retry" ? "border border-[rgba(252,211,77,.6)]" : ""}`}
+                >
+                  {ctaMode === "retry" ? <span data-testid="quick-upload-retry" className="contents">{ctaContent}</span> : ctaContent}
+                </button>
+                {(ctaMode === "record" || ctaMode === "retry") && (
+                  <button
+                    type="button"
+                    data-testid="upload-more-options"
+                    onClick={openMoreOptions}
+                    className="flex h-14 w-[124px] flex-none items-center justify-center rounded-xl border border-white/[.16] bg-white/[.06] text-[15px] font-semibold text-white/90"
+                  >
+                    More options
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+        {inApp && uploadsOpen(challenge.status) && (
+          <input
+            ref={quickCameraRef}
+            type="file"
+            accept="video/*"
+            capture="user"
+            className="hidden"
+            id="challenge-quick-camera"
+            data-testid="challenge-quick-camera"
+            disabled={isUploading}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) void runQuickTake(file);
+            }}
+          />
+        )}
+        {quickRecorderOpen && (
+          <InAppRecorder
+            context={{
+              title: challenge.title,
+              lift: liftType === AUTO_LIFT_TYPE ? "Automatic" : liftType,
+              note: deleteAfter ? "Video deleted after analysis" : undefined,
+            }}
+            onCapture={(file) => {
+              setQuickRecorderOpen(false);
+              void runQuickTake(file);
+            }}
+            onClose={() => setQuickRecorderOpen(false)}
+            onUseCameraApp={() => {
+              setQuickRecorderOpen(false);
+              quickCameraRef.current?.click();
+            }}
+          />
         )}
       </motion.div>
     </Layout>

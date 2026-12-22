@@ -209,14 +209,17 @@ def follow_short_link(short_code):
             return redirect(row.target_url, code=302)
 
         # Crawler path: serve OG meta HTML.
-        from toms_gym.integrations.og_card import infer_kind, render_meta_html
+        from toms_gym.integrations.og_card import infer_kind, render_meta_html, sheet_image_url, sheet_target
 
         row = _fetch_link_row(session, short_code)
         if not row:
             return jsonify({"error": "Short link not found"}), 404
 
         kind = infer_kind(row.target_url)
-        image_url = _get_or_build_og_image(session, short_code, row, kind)
+        if kind == "sheet":
+            image_url = sheet_image_url(*sheet_target(row.target_url))
+        else:
+            image_url = _get_or_build_og_image(session, short_code, row, kind)
         html_doc = render_meta_html(
             getattr(row, 'og_title', None) or "Tom's Gym",
             getattr(row, 'og_description', None) or "See the analysis on Tom's Gym.",

@@ -56,7 +56,7 @@ const Store = () => {
           </span>
         </motion.div>
         <p className="text-muted-foreground">
-          A preview of the gear we're planning. Checkout isn't live yet — nothing here can be purchased.
+          A preview of the gear we’re planning. Checkout isn’t live yet — nothing here can be purchased.
         </p>
       </div>
 
@@ -130,7 +130,7 @@ const Store = () => {
                     disabled={!item.inStock}
                     className={`w-full px-4 py-2 rounded-lg transition-colors ${
                       item.inStock
-                        ? 'bg-accent text-white hover:bg-accent/90'
+                        ? 'bg-accent text-accent-foreground hover:bg-accent/90'
                         : 'bg-secondary/50 text-muted-foreground cursor-not-allowed'
                     }`}
                   >

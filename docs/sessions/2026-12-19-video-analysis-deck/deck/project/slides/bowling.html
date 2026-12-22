@@ -1,0 +1,20 @@
+<section id="bowling" class="paper" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Also in the same service</p>
+<h2>The other analyzer: bowling</h2>
+<p class="sub">A separate program in the same service. In production it is classic image processing only: no learned model runs on this path.</p>
+</div>
+<div class="chain mini">
+<div class="step"><p class="num">1</p><h3>Motion</h3><p class="body">Maps where things move between frames.</p></div>
+<x-connector class="link" style="width:40px"></x-connector>
+<div class="step"><p class="num">2</p><h3>Lane edges</h3><p class="body">Finds both edges of the lane.</p></div>
+<x-connector class="link" style="width:40px"></x-connector>
+<div class="step"><p class="num">3</p><h3>Pins</h3><p class="body">Finds the pins at the far end.</p></div>
+<x-connector class="link" style="width:40px"></x-connector>
+<div class="step"><p class="num">4</p><h3>Lane mask</h3><p class="body">Masks off everything outside the lane.</p></div>
+<x-connector class="link" style="width:40px"></x-connector>
+<div class="step"><p class="num">5</p><h3>Ball</h3><p class="body">Follows the ball down to the pins.</p></div>
+</div>
+<div class="strip"><p class="text">It reports the board the ball crosses at the pins, with an annotated video and a picture of the path. Bowling shows only for the owner in the app today, so the rest of this deck is about lifting.</p></div>
+<aside>One slide on bowling because it shares the service. It maps where things move between frames, finds the lane edges and the pins, masks off the lane, then follows the ball. Learned detectors exist in the code behind switches that production never sets. Only the top-level flow was read for this deck, not the detector modules.</aside>
+</section>

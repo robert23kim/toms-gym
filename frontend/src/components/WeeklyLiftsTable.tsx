@@ -97,7 +97,7 @@ const WeeklyLiftsTable: React.FC<WeeklyLiftsTableProps> = ({
               setNewWeekDate(getDefaultWeekDate());
               setShowAddWeek(true);
             }}
-            className="flex items-center gap-1 px-3 py-1.5 bg-accent text-white rounded-lg hover:bg-accent/90 text-sm"
+            className="flex items-center gap-1 px-3 py-1.5 bg-accent text-accent-foreground rounded-lg hover:bg-accent/90 text-sm"
           >
             <Plus size={16} />
             Add Week

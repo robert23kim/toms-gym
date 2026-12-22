@@ -63,6 +63,7 @@ def attempt_rep_score(attempt) -> Optional[float]:
     clean = clean_rep_count(attempt.get("rep_form_scores"))
     if clean is None:
         return reps
+    clean = min(clean, reps)
     sloppy = max(0, reps - clean)
     return clean + SLOPPY_REP_CREDIT * sloppy
 
@@ -94,6 +95,10 @@ def _iso_date(created) -> Optional[str]:
 def _clip_url(attempt) -> Optional[str]:
     """Prefer the annotated clip; fall back to the raw upload."""
     return attempt.get("annotated_video_url") or attempt.get("video_url")
+
+
+def _video_deleted(attempt) -> bool:
+    return bool(attempt and attempt.get("video_deleted"))
 
 
 def _compare_time_attempts(a, b) -> int:
@@ -156,6 +161,7 @@ def _rank_time(participants) -> List[dict]:
                 "steadiness": best.get("steadiness"),
                 "attempt_id": best.get("attempt_id"),
                 "clip_url": _clip_url(best),
+                "video_deleted": _video_deleted(best),
                 "thumbnail_url": None,
                 "date": _iso_date(best["created_at"]),
                 "_best_created": _created_key(best["created_at"]),
@@ -169,6 +175,7 @@ def _rank_time(participants) -> List[dict]:
                 "steadiness": None,
                 "attempt_id": None,
                 "clip_url": None,
+                "video_deleted": False,
                 "thumbnail_url": None,
                 "date": None,
                 "_best_created": _created_key(None),
@@ -228,6 +235,7 @@ def _rank_reps(participants) -> List[dict]:
                 "steadiness": None,
                 "attempt_id": best.get("attempt_id"),
                 "clip_url": _clip_url(best),
+                "video_deleted": _video_deleted(best),
                 "thumbnail_url": None,
                 "date": _iso_date(best["created_at"]),
                 "_best_created": _created_key(best["created_at"]),
@@ -243,6 +251,7 @@ def _rank_reps(participants) -> List[dict]:
                 "steadiness": None,
                 "attempt_id": None,
                 "clip_url": None,
+                "video_deleted": False,
                 "thumbnail_url": None,
                 "date": None,
                 "_best_created": _created_key(None),
@@ -309,6 +318,7 @@ def _rank_weight(participants) -> List[dict]:
                 "best_by_lift": best_by_lift,
                 "attempt_id": best.get("attempt_id"),
                 "clip_url": _clip_url(best),
+                "video_deleted": _video_deleted(best),
                 "date": _iso_date(best["created_at"]),
                 "_best_created": _created_key(best["created_at"]),
             }
@@ -318,6 +328,7 @@ def _rank_weight(participants) -> List[dict]:
                 "best_by_lift": {},
                 "attempt_id": None,
                 "clip_url": None,
+                "video_deleted": False,
                 "date": None,
                 "_best_created": _created_key(None),
             }

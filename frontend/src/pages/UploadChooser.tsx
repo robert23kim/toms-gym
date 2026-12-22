@@ -43,7 +43,7 @@ const UploadChooser: React.FC = () => {
       >
         <h1 className="text-3xl font-semibold mb-2">What are you analyzing?</h1>
         <p className="text-muted-foreground mb-8">
-          Pick a sport to start — each upload gives you analysis you can't get anywhere else.
+          Pick a sport to start — each upload gives you analysis you can’t get anywhere else.
         </p>
 
         <div className={`grid grid-cols-1 gap-3.5 ${options.length > 1 ? "sm:grid-cols-3" : "max-w-sm mx-auto"}`}>

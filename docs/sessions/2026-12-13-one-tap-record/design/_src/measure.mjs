@@ -1,0 +1,20 @@
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+const require = createRequire('/Users/toka/code/toms_gym/frontend/package.json');
+const { chromium } = require('playwright');
+const S = '/private/tmp/claude-502/s/033500178142/scratchpad';
+const b64 = fs.readFileSync(S + '/fonts/roboto-700.woff2').toString('base64');
+const html = `<!doctype html><style>@font-face{font-family:R;font-weight:700;src:url(data:font/woff2;base64,${b64}) format('woff2')}</style><body><span style="font:700 100px R">0</span>`;
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage();
+await page.setContent(html);
+await page.evaluate(() => document.fonts.ready);
+const r = await page.evaluate(async () => {
+  await document.fonts.load('700 1000px R');
+  const c = document.createElement('canvas').getContext('2d');
+  c.font = '700 1000px R';
+  const m = (s) => { const t = c.measureText(s); return { s, w: t.width, asc: t.actualBoundingBoxAscent, desc: t.actualBoundingBoxDescent, l: t.actualBoundingBoxLeft, r: t.actualBoundingBoxRight }; };
+  return { loaded: document.fonts.check('700 1000px R'), ms: ['0','1','8','00','0:00','9:59','10:00',':','4','7'].map(m) };
+});
+console.log(JSON.stringify(r, null, 0));
+await browser.close();

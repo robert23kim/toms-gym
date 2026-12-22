@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import { Play } from "lucide-react";
 import axios from "axios";
 import { API_URL } from "../../config";
-import type { ChallengeMetric } from "../../lib/types";
+import type { ChallengeMetric, RecountProvenance } from "../../lib/types";
 import { steadinessNickname } from "../../lib/plankStats";
 import NicknameBadge from "./NicknameBadge";
+import { VideoDeletedNotice } from "../VideoRetention";
 
 interface AttemptRow {
   attempt_id: string;
@@ -17,6 +18,9 @@ interface AttemptRow {
   hold_s: number | null;
   total_reps: number | null;
   steadiness: number | null;
+  video_deleted?: boolean;
+  /** report.recount of an accepted recount. */
+  recount?: RecountProvenance | null;
 }
 
 interface Props {
@@ -70,7 +74,7 @@ const AttemptHistory: React.FC<Props> = ({ userId, competitionId, metric }) => {
 
   if (failed) {
     return (
-      <div className="px-3.5 py-2 text-xs text-muted-foreground">Couldn't load attempts.</div>
+      <div className="px-3.5 py-2 text-xs text-muted-foreground">Couldn’t load attempts.</div>
     );
   }
   if (rows === null) {
@@ -136,9 +140,23 @@ const AttemptHistory: React.FC<Props> = ({ userId, competitionId, metric }) => {
                   )}
                 </>
               )}
+              {row.recount && (
+                <span data-testid="recount-history-mark" className="text-xs text-muted-foreground">
+                  · recounted
+                  {metric === "reps" && row.recount.metric === "reps"
+                    ? `, was ${row.recount.first_value}`
+                    : metric === "time" && row.recount.metric === "hold_s"
+                      ? `, was ${fmtHold(row.recount.first_value)}`
+                      : ""}
+                </span>
+              )}
               {isBest && <span aria-label="best attempt">🏆</span>}
             </span>
-            <Play className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+            {row.video_deleted ? (
+              <VideoDeletedNotice variant="inline" />
+            ) : (
+              <Play className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+            )}
           </Link>
         );
       })}

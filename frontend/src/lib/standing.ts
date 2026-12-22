@@ -6,6 +6,7 @@ import type {
 } from "./types";
 import { formatScoreValue, scoreUnit, uploadCtaLabel } from "../components/challenge/metric";
 import { boardReps, type RepReport } from "./cleanReps";
+import { isAutoLiftType } from "./autoLiftType";
 
 // Pure, DB-free derivation of the viewer's "Your standing" from the leaderboard
 // `rows` + their `user_id`. No server-side viewer awareness — everything the
@@ -170,6 +171,39 @@ export function personalBest(standing: Standing, score: number | null): Personal
   };
 }
 
+export type RevealReport = RepReport & {
+  total_reps?: number | null;
+  total_in_plank_s?: number | null;
+  lift_type?: string | null;
+};
+
+/** The result page's number as the engine scored it: a club counts reps (plank: seconds), any other board its own metric. */
+export function revealScore(
+  report: RevealReport | null | undefined,
+  boardMetric: ChallengeMetric | null | undefined,
+): { score: number | null; metric: ChallengeMetric } | null {
+  if (!report || isAutoLiftType(report.lift_type)) return null;
+  const liftMetric = metricForLift(report.lift_type);
+  if (boardMetric === "consistency") {
+    const metric: ChallengeMetric = liftMetric === "time" ? "time" : "reps";
+    const score = metric === "time" ? report.total_in_plank_s ?? null : report.total_reps ?? null;
+    return { score, metric };
+  }
+  const metric = boardMetric ?? liftMetric;
+  return { score: attemptScore(metric, report, null), metric };
+}
+
+const DIGIT_EM = 0.66;
+const CHAR_EM: Record<string, number> = { ".": 0.29, " ": 0.18, s: 0.44, r: 0.46, e: 0.48, p: 0.56 };
+
+// Widest-digit advances of Fraunces Black; never narrower than the real line.
+const revealEm = (text: string): number =>
+  [...text].reduce((sum, ch) => sum + (/[0-9]/.test(ch) ? DIGIT_EM : CHAR_EM[ch] ?? 0.7), 0);
+
+export function revealFontSize(text: string): string {
+  return `min(84px, ${(94 / revealEm(text)).toFixed(2)}cqi)`;
+}
+
 export function formatWithUnit(value: number, metric: ChallengeMetric): string {
   if (metric === "reps") {
     const n = Math.round(value);
@@ -177,6 +211,13 @@ export function formatWithUnit(value: number, metric: ChallengeMetric): string {
   }
   if (metric === "consistency") return `${formatScoreValue(value, metric)} pts`;
   return `${formatScoreValue(value, metric)}${scoreUnit(metric)}`;
+}
+
+/** The reveal's "24 reps" / "41.5s", or null when there is no score or it reads as zero once formatted. */
+export function revealText(score: number | null, metric: ChallengeMetric): string | null {
+  if (score == null) return null;
+  const text = formatWithUnit(score, metric);
+  return parseFloat(text) === 0 ? null : text;
 }
 
 /** Sticky-CTA text: goal-reframed when the viewer is entered, else the default. */
@@ -209,7 +250,7 @@ export function standingShareText(args: {
   if (isOwner) {
     if (last) return `I just logged ${score} ${where}. Beat me:`;
     const dare = standing.isLeader ? "Take my spot:" : "Beat me:";
-    return `I'm ${place} ${where} — ${score}. ${dare}`;
+    return `I’m ${place} ${where} — ${score}. ${dare}`;
   }
   if (last) return `${(args.athleteName || "Someone").split(/\s+/)[0]} just logged ${score} ${where}. Can you beat it?`;
   const name = (args.athleteName || "Someone").split(/\s+/)[0];

@@ -256,7 +256,6 @@ def get_bowling_results():
                         br.error_message,
                         br.created_at,
                         u.name AS user_name,
-                        u.email AS user_email,
                         uc.competition_id AS competition_id,
                         c.name AS competition_name
                     FROM "BowlingResult" br
@@ -285,7 +284,6 @@ def get_bowling_results():
                         br.error_message,
                         br.created_at,
                         u.name AS user_name,
-                        u.email AS user_email,
                         uc.competition_id AS competition_id,
                         c.name AS competition_name
                     FROM "BowlingResult" br
@@ -314,9 +312,8 @@ def get_bowling_results():
                 'error_message': row[9],
                 'created_at': str(row[10]) if row[10] else None,
                 'user_name': row[11],
-                'user_email': row[12],
-                'competition_id': str(row[13]) if row[13] else None,
-                'competition_name': row[14],
+                'competition_id': str(row[12]) if row[12] else None,
+                'competition_name': row[13],
             })
 
         return jsonify(results), 200

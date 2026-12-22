@@ -51,7 +51,7 @@ describe("UploadVideo lift type picker", () => {
     expect(select().options[0]).toHaveAttribute("data-testid", "lift-type-automatic");
     expect(options()).toEqual(["Automatic", "Squat", "Bench Press", "Deadlift", "Pushup", "Situp"]);
     expect(screen.queryByText(/Weight/)).toBeNull();
-    expect(screen.getByText("We'll work out the lift from your video. You can change it after.")).toBeInTheDocument();
+    expect(screen.getByText("We’ll work out the lift from your video. You can change it after.")).toBeInTheDocument();
     expect((screen.getByPlaceholderText("Enter your email to link this upload") as HTMLInputElement).value).toBe("sam@example.com");
   });
 

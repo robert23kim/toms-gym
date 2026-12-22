@@ -3,6 +3,7 @@ import sqlalchemy
 from toms_gym.db import get_db_connection, Session
 from toms_gym.routes.upload_routes import auto_lift_type_error, bodyweight_weight_kg
 from toms_gym.services import lift_type_auto
+from toms_gym.services.video_retention import mask_deleted_video
 from google.cloud import storage
 import random
 import datetime
@@ -42,7 +43,7 @@ def get_attempt(attempt_id):
         if result is None:
             return {"error": "Attempt not found"}, 404
             
-        return {"attempt": dict(result)}
+        return {"attempt": mask_deleted_video(dict(result._mapping))}
     except Exception as e:
         logger.error(f"Error getting attempt: {str(e)}")
         if session:
@@ -214,7 +215,7 @@ def change_lift_type(attempt_id):
         session = get_db_connection()
         row = session.execute(
             sqlalchemy.text("""
-                SELECT a.id, a.lift_type, a.weight_kg, a.video_url,
+                SELECT a.id, a.lift_type, a.weight_kg, a.video_url, a.video_deleted_at,
                        uc.user_id, uc.competition_id, c.description,
                        lr.processing_status
                 FROM "Attempt" a
@@ -239,6 +240,8 @@ def change_lift_type(attempt_id):
             return {"error": "lift_type must be one of this challenge's lift types"}, 400
         if row.processing_status in ("queued", "processing"):
             return {"error": "Analysis is still running; try again when it finishes"}, 409
+        if row.video_deleted_at is not None:
+            return {"error": "Video was deleted after analysis", "video_deleted": True}, 409
 
         if row.lift_type == lift_type and row.processing_status == "completed":
             session.execute(
@@ -264,7 +267,13 @@ def change_lift_type(attempt_id):
             {"id": attempt_id, "lift_type": lift_type,
              "weight_kg": bodyweight_weight_kg(lift_type, row.weight_kg), "status": "pending"}
         )
-        _, _, outcome = queue_lifting_analysis(session, attempt_id)
+        _, queued_status, outcome = queue_lifting_analysis(session, attempt_id)
+        if outcome == "video_deleted":
+            session.rollback()
+            return {"error": "Video was deleted after analysis", "video_deleted": True}, 409
+        if outcome == "recount_locked":
+            session.rollback()
+            return {"error": "recount", "recount_status": queued_status}, 409
         if outcome == "in_progress":
             session.rollback()
             return {"error": "Analysis is still running; try again when it finishes"}, 409
@@ -276,6 +285,166 @@ def change_lift_type(attempt_id):
         if session:
             session.rollback()
         return {"error": str(e)}, 500
+    finally:
+        if session:
+            session.close()
+
+
+_RECOUNT_ATTEMPT_SQL = """
+    SELECT a.id, a.lift_type, a.video_url, a.video_deleted_at, a.delete_video_after_analysis,
+           (a.created_at < now() - make_interval(days => :ask_days)) AS too_late,
+           uc.user_id, uc.competition_id, c.description,
+           (c.end_date IS NOT NULL AND c.end_date < now()) AS challenge_ended,
+           u.email, COALESCE(u.is_test, false) AS is_test, u.name,
+           lr.id AS result_id, lr.processing_status, lr.report, lr.updated_at AS stored_at
+    FROM "Attempt" a
+    JOIN "UserCompetition" uc ON uc.id = a.user_competition_id
+    JOIN "Competition" c ON c.id = uc.competition_id
+    LEFT JOIN "User" u ON u.id = uc.user_id
+    LEFT JOIN "LiftingResult" lr ON lr.attempt_id = a.id
+    WHERE a.id = :id
+"""
+
+_LIVE_RECOUNT_SQL = """SELECT * FROM "Recount" WHERE attempt_id = :id AND status <> 'void'"""
+
+_OPEN_COUNTS_SQL = """
+    SELECT count(*) FILTER (WHERE claimant_user_id = :user_id) AS mine, count(*) AS total
+    FROM "Recount" WHERE status = 'open' AND now() <= decide_by
+"""
+
+_INSERT_RECOUNT_SQL = """
+    INSERT INTO "Recount" (attempt_id, claimant_user_id, claimant_is_admin, metric, machine_value,
+                           claimed_value, note, first_report, status, void_reason, decide_by,
+                           reader_status, reader_reason, reader_request)
+    SELECT lr.attempt_id, :claimant, :is_admin, :metric, :machine, :claimed, :note, lr.report, :status,
+           :void_reason, now() + make_interval(mins => :timeout_mins), :reader_status, :reader_reason,
+           CAST(:reader_request AS jsonb)
+    FROM "LiftingResult" lr WHERE lr.attempt_id = :id
+    RETURNING *
+"""
+
+_VOID_AT_ASK_SQL = """
+    UPDATE "Recount" SET status = 'void', void_reason = 'enqueue_failed', reader_status = 'failed',
+                         reader_error = 'enqueue failed', updated_at = now()
+    WHERE id = :id AND status = 'open' RETURNING *
+"""
+
+_CLEAR_DECIDED_LEDGER_SQL = """
+    DELETE FROM "AnalysisNotification" WHERE attempt_id = :id AND result_type = 'recount-decided'
+"""
+
+
+@attempt_bp.route('/attempts/<string:attempt_id>/recount', methods=['POST'])
+def ask_recount(attempt_id):
+    """The athlete asks for a recount of their analysed lift.
+
+    The asking itself changes no score. The second engine may later move the score toward a higher claim
+    (section 12). Every request ends decided (13.3): a claim below the first count is refused with no row; a gone
+    video or an unmeasured lift is unverifiable; a reader that cannot be queued closes the row void at once.
+    """
+    import json
+    from toms_gym.services import recount as rc
+    body = request.get_json(silent=True)
+    body = body if isinstance(body, dict) else {}
+    admin = rc.admin_email()
+    if not admin:
+        return {"error": "not_configured"}, 503
+    if not is_valid_uuid(attempt_id):
+        return {"error": "not_found"}, 404
+    now = datetime.datetime.now(datetime.timezone.utc)
+    session = None
+    try:
+        session = get_db_connection()
+        closed = rc.close_timed_out(session, attempt_id)
+        session.commit()
+        rc.email_closed(get_db_connection, closed)
+        locked = session.execute(
+            sqlalchemy.text('SELECT id FROM "Attempt" WHERE id = :id FOR UPDATE'), {"id": attempt_id}
+        ).fetchone()
+        row = None if locked is None else session.execute(
+            sqlalchemy.text(_RECOUNT_ATTEMPT_SQL), {"id": attempt_id, "ask_days": rc.ASK_WINDOW_DAYS}
+        ).fetchone()
+        found = row is not None and row.result_id is not None
+        metric = rc.metric_for(row.lift_type, row.report) if found else None
+        machine = rc.machine_value(row.report, metric) if metric else None
+        existing = existing_view = counts = None
+        if found:
+            existing = session.execute(sqlalchemy.text(_LIVE_RECOUNT_SQL), {"id": attempt_id}).mappings().fetchone()
+            existing_view = rc.recount_view(dict(existing), now=now) if existing is not None else None
+            if row.user_id is not None:
+                counts = session.execute(sqlalchemy.text(_OPEN_COUNTS_SQL),
+                                         {"user_id": str(row.user_id)}).fetchone()
+        value, value_error = rc.parse_value(metric, body.get("value")) if metric else (None, None)
+        note, note_error = rc.parse_note(body.get("note"))
+        refusal = rc.ask_refusal({
+            "admin_email": admin, "found": found, "user_id": body.get("user_id"),
+            "owner_id": row.user_id if found else None,
+            "processing_status": row.processing_status if found else None,
+            "lift_type": row.lift_type if found else None, "metric": metric, "machine_value": machine,
+            "challenge_ended": bool(found and row.challenge_ended), "too_late": bool(found and row.too_late),
+            "video_missing": bool(found and not row.video_url),
+            "has_live_row": existing is not None,
+            "value": value, "value_error": value_error, "note_error": note_error,
+            "claimant_open": int(counts.mine or 0) if counts is not None else 0,
+            "total_open": int(counts.total or 0) if counts is not None else 0,
+        })
+        if refusal is not None:
+            session.rollback()
+            status_code, payload = refusal
+            if payload.get("error") == "already_asked":
+                payload["recount"] = existing_view
+            return payload, status_code
+
+        from toms_gym.services.analysis_dispatch import dispatch_enabled
+        status, reader_status, reason = rc.ask_outcome(
+            lift_type=row.lift_type, video_url=row.video_url,
+            video_gone=row.video_deleted_at is not None or bool(row.delete_video_after_analysis),
+            reader_on=rc.reader_offer(lift_type=row.lift_type, video_available=True)[0] == "queued",
+            dispatch_on=dispatch_enabled())
+        reader_request = None
+        if reader_status == "queued":
+            from toms_gym.integrations.lifting_processor import _stored_video_rotation
+            from toms_gym.routes.competition_routes import _parse_lifttypes
+            reader_request = rc.reader_request(
+                video_url=row.video_url, attempt_id=attempt_id, first_report=row.report,
+                lift_type=row.lift_type, board_lift_types=_parse_lifttypes(row.description),
+                video_rotation=_stored_video_rotation(session, attempt_id))
+        is_admin = rc.claimant_is_admin(row.email, admin)
+        try:
+            inserted = session.execute(sqlalchemy.text(_INSERT_RECOUNT_SQL), {
+                "id": attempt_id, "claimant": str(row.user_id), "is_admin": is_admin, "metric": metric,
+                "machine": machine, "claimed": value, "note": note, "status": status,
+                "void_reason": reason if status == "void" else None,
+                "timeout_mins": rc.READER_TIMEOUT_MINUTES,
+                "reader_status": reader_status, "reader_reason": reason,
+                "reader_request": json.dumps(reader_request) if reader_request is not None else None,
+            }).mappings().fetchone()
+            session.execute(sqlalchemy.text(_CLEAR_DECIDED_LEDGER_SQL), {"id": attempt_id})
+            session.commit()
+        except sqlalchemy.exc.IntegrityError:
+            session.rollback()
+            racing = session.execute(sqlalchemy.text(_LIVE_RECOUNT_SQL), {"id": attempt_id}).mappings().fetchone()
+            session.rollback()
+            return {"error": "already_asked",
+                    "recount": rc.recount_view(dict(racing), now=now) if racing is not None else None}, 409
+
+        recount = dict(inserted)
+        if reader_status == "queued":
+            from toms_gym.services.analysis_dispatch import enqueue_analysis_job
+            if not enqueue_analysis_job('recount', str(recount['id'])):
+                voided = session.execute(sqlalchemy.text(_VOID_AT_ASK_SQL), {"id": recount["id"]}).mappings().fetchone()
+                session.commit()
+                recount = dict(voided) if voided is not None else recount
+        logger.info(f"RECOUNT_ASKED recount={recount['id']} attempt={attempt_id} status={recount['status']} "
+                    f"reader={recount['reader_status']} reason={recount.get('void_reason') or reason}")
+        return {"recount": rc.recount_view(recount, now=now, view="owner",
+                                           video_deleted=row.video_deleted_at is not None,
+                                           claimant_name=row.name)}, 201
+    except Exception as e:
+        logger.error(f"Error asking for a recount: {str(e)}")
+        if session:
+            session.rollback()
+        return {"error": "server_error"}, 500
     finally:
         if session:
             session.close()

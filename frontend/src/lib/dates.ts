@@ -13,3 +13,11 @@ export const todayLocal = (now: Date = new Date()): string => {
   const day = String(now.getDate()).padStart(2, "0");
   return `${now.getFullYear()}-${month}-${day}`;
 };
+
+/** "20 Dec" from an ISO instant or bare date, in the viewer's zone. */
+export const formatDayMonth = (iso: string | null | undefined): string => {
+  if (!iso) return "";
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(`${iso}T00:00:00`) : new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+};

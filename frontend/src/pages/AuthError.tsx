@@ -37,7 +37,7 @@ const AuthError: React.FC = () => {
           <p className="text-sm text-muted-foreground">You will be redirected to the home page in 5 seconds.</p>
           <button 
             onClick={() => navigate('/')} 
-            className="mt-4 px-4 py-2 bg-accent text-white rounded-md hover:bg-accent/90 transition-colors w-full"
+            className="mt-4 px-4 py-2 bg-accent text-accent-foreground rounded-md hover:bg-accent/90 transition-colors w-full"
           >
             Return to Home
           </button>

@@ -9,22 +9,26 @@ import { APP_VERSION } from "../config";
 
 interface LayoutProps {
   children: React.ReactNode;
+  phoneClearance?: "tabs" | "tabs-and-cta";
 }
 
-const Layout: React.FC<LayoutProps> = ({ children }) => {
+const Layout: React.FC<LayoutProps> = ({ children, phoneClearance = "tabs" }) => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <AmbientBackground />
       <Navbar />
       <motion.main 
-        className="flex-1 px-4 py-6 pb-24 md:pb-6 md:px-6 lg:px-8 max-w-7xl mx-auto w-full"
+        className="phone-fill flex-1 px-4 py-6 md:px-6 lg:px-8 max-w-7xl mx-auto w-full"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
       >
         {children}
       </motion.main>
-      <footer className="py-6 px-4 border-t border-border/40 mt-auto">
+      <footer
+        data-testid="site-footer"
+        className={`pt-6 md:py-6 px-4 border-t border-border/40 mt-auto ${phoneClearance === "tabs-and-cta" ? "footer-clear-cta" : "footer-clear-tabs"}`}
+      >
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
           <Link to="/feedback" className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
             <Bug className="w-3.5 h-3.5" />

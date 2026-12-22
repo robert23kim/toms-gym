@@ -157,6 +157,6 @@ describe("YouRow for a device that knows an email but no profile", () => {
       </MemoryRouter>,
     );
     expect(screen.getByTestId("you-row-unknown")).toHaveTextContent("Is this you? sam@example.com");
-    expect(screen.queryByText("This device doesn't know who you are yet")).toBeNull();
+    expect(screen.queryByText("This device doesn’t know who you are yet")).toBeNull();
   });
 });

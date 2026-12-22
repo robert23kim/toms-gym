@@ -1,0 +1,232 @@
+{
+ "area": "backlog",
+ "status": "DONE",
+ "claims": [
+  {
+   "id": "BACKLOG-1",
+   "kind": "improvement",
+   "statement": "Decide whether to ship the finished squat fix, which stops most double-counted squats, or to run one more round on it first.",
+   "detail": "DECISION: the fix is built and tested on a no-traffic copy of the service: all 7 hand-counted squat sets land within 1 rep (live: 3 of 7) and 4 of 5 unseen sets do too (live: 2 of 5), but one unseen set reads 33 for a true 29 where live reads 27, so the independent check said not ready. Size S to ship (a traffic switch), M for another round; its edge rule and two thresholds were set on a handful of clips and are not in the live code.",
+   "number": "live build counts 60 reps for a true 35 on one member's squat set (7 hand-counted squat sets, 2026-12-13)",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym/docs/plans/2026-12-13-squat-accuracy-handoff.md", "lines": "17-18", "quote": "| `9745aa8b` | Caleb, bedroom, 2026-11-30 | 35 | 60 | 60 | 35 real, 25 extra | wrong: doubled reps |"},
+    {"path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-squat-accuracy/refute.md", "lines": "44-52", "quote": "| c6515991 | 29 | 27 | 33 | 21 / 6 / 8 | 29 / 4 / 0 | **worse on count**, out of tolerance |"},
+    {"path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-squat-accuracy/refute.md", "lines": "62", "quote": "**DBL-1 (pose folds at the bottom): confirmed.**"},
+    {"path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-squat-accuracy/refute.md", "lines": "92-94", "quote": "Changed 3 -> 2 on one peak of one clip."}
+   ],
+   "as_of": "2026-12-13",
+   "build": "live engine 96827a9 (revision 00083-hes) vs unshipped fix 6c35eab (revision 00090-wan, no traffic)",
+   "still_open_check": "Ground truth 2026-12-19: 100% traffic on 00083-hes, 00090-wan has none. git: 6c35eab is on no remote branch (git branch -r --contains = 0; same command lists origin/fix/scorer-last5-2026-12-13 for 96827a9). The fitted constants (max_depth, min_descent_share) have 0 hits in live 96827a9 src and do hit 6c35eab rep_segmenter.py:151-169.",
+   "size": "S",
+   "confidence": "high"
+  },
+  {
+   "id": "BACKLOG-2",
+   "kind": "improvement",
+   "statement": "Turn the hand-counted accuracy check into a repeatable test that every engine change must pass, instead of a one-off laptop session.",
+   "detail": "The pieces already exist (hand counts, saved production answers, recorded poses that replay exactly), but the tools are not committed, the engine repo has no CI at all, and the backend CI runs no accuracy suite, so a change can lower accuracy without anything going red. Size M.",
+   "number": "46 recorded pose files replay exactly; 45 clips have hand counts and saved production answers (2026-12-13)",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-squat-accuracy/refute.md", "lines": "99", "quote": "All 46 dumps replayed at base and at HEAD."},
+    {"path": "/Users/toka/code/toms_gym/docs/plans/2026-12-13-squat-accuracy-handoff.md", "lines": "88-89", "quote": "Predicted by replay on production poses before anything is deployed, then measured on a no-traffic revision, then refuted by a stage that did not write the fix."},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/tools/run_ci_tests.sh", "lines": "26-27", "quote": "tests/test_lifting_processor_mapping.py \\"}
+   ],
+   "as_of": "2026-12-19",
+   "build": "engine 96827a9 (live) and backend fe85812 (live)",
+   "still_open_check": "git ls-files backend/tools/scorer_eval in toms_gym = 0 files (canary: same command lists backend/tools/bowling_sheet_debug.py). Engine 96827a9 tree: 0 of 462 paths match ^(.github|.gitlab|cloudbuild) (canary: same grep on the backend tree = 1, .github/workflows/ci-cd.yml). run_ci_tests.sh lists 44 test entries, none named for accuracy, scorer or truth.",
+   "size": "M",
+   "confidence": "high"
+  },
+  {
+   "id": "BACKLOG-3",
+   "kind": "improvement",
+   "statement": "Collect new lifting videos from more people and rooms, hand-count them before anyone tunes on them, and keep them aside as the honest test set.",
+   "detail": "Every unseen test set used so far comes from one member, and all of that member's squat videos have now been looked at, so the next fix has nothing fresh to be judged on. Size S in engineering, but it needs members to film.",
+   "number": "5 unseen test sets, all from 1 person (2026-12-13)",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-squat-accuracy/refute.md", "lines": "58", "quote": "What it does not show: anything about a second person, a third room, or a head-on or backlit framing. All five are one person."},
+    {"path": "/Users/toka/code/toms_gym/docs/plans/2026-12-13-squat-accuracy-handoff.md", "lines": "3", "quote": "The holdout below is now used: all ten of Caleb's squat videos have been seen."}
+   ],
+   "as_of": "2026-12-13",
+   "build": "independent of build",
+   "still_open_check": "No newer squat session than 2026-12-13 under docs/sessions (folder listing: latest squat folder is 2026-12-13-squat-accuracy). Not proven that no new videos were uploaded since; no SQL was allowed.",
+   "size": "S",
+   "confidence": "medium"
+  },
+  {
+   "id": "BACKLOG-4",
+   "kind": "improvement",
+   "statement": "Point the 'count it again' feature at a counter that actually works differently, because today it asks an older build of the same counter.",
+   "detail": "DECISION: the recount almost always agrees with the first count, so a member who is right mostly hears that the first number stands. Options already written up are to repoint it after a squat or situp fix ships or to build a separate situp counter; size M to L.",
+   "number": "the recount engine counted higher than the live one on 0 of 32 hand-counted clips",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/docs/reference/second-opinion.md", "lines": "77", "quote": "It counted higher on 0 of 32 truthed clips, so rep requests on new uploads mostly end \"stands\""},
+    {"path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/refute.md", "lines": "10", "quote": "The previous round's revision 00075-xuq (5cc80bc) is not touched by this blocker."}
+   ],
+   "as_of": "2026-12-13",
+   "build": "recount reader 00075-xuq (engine 5cc80bc); primary live 00083-hes (96827a9)",
+   "still_open_check": "Ground truth 2026-12-19: SECOND_READER_REVISION = 00075-xuq. git merge-base --is-ancestor 5cc80bc 96827a9 rc=0 (same lineage, 7 commits apart); the same command returned rc=1 for 96827a9 vs main, so it can fail.",
+   "size": "M",
+   "confidence": "high"
+  },
+  {
+   "id": "BACKLOG-5",
+   "kind": "improvement",
+   "statement": "Stamp each rep with the video's real frame times instead of dividing by the average frame rate.",
+   "detail": "Phone videos often vary their frame rate, so the rep times shown to members and used to match reps against hand counts drift by most of a second. Size S.",
+   "number": "up to 0.72 s timing drift on one squat set (2026-12-13, live build)",
+   "sources": [
+    {"path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/analyze.py", "lines": "575-577", "quote": "rm.start_s = round(rep.start_frame / fps, 2)"},
+    {"path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pipeline.py", "lines": "299", "quote": "fps = cap.get(cv2.CAP_PROP_FPS)"},
+    {"path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-squat-accuracy/refute.md", "lines": "31", "quote": "the engine stamps `frame / mean fps` and this clip's frame timestamps drift -0.72 to +0.53 s from that"}
+   ],
+   "as_of": "2026-12-19",
+   "build": "live engine 96827a9 (read with git show 96827a9:<file>)",
+   "still_open_check": "git show 96827a9:src/lifting/analysis/analyze.py lines 575-577 still divide frame index by fps; pipeline.py:299 takes fps from the container's average (CAP_PROP_FPS).",
+   "size": "S",
+   "confidence": "high"
+  },
+  {
+   "id": "BACKLOG-6",
+   "kind": "improvement",
+   "statement": "Merge the code that production actually runs into each repository's main branch.",
+   "detail": "The live engine and the live backend both run from side branches, so anyone who builds from main ships an older engine or quietly removes recent fixes. Size S.",
+   "number": "18 live engine commits not on the engine's shared main, which last moved 2026-11-14",
+   "sources": [
+    {"path": "/Users/toka/code/bowling-app/scorer-eval-engine", "lines": "git", "quote": "git merge-base --is-ancestor 96827a9 origin/main -> rc=1; git rev-list --count origin/main..96827a9 -> 18"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion", "lines": "git", "quote": "git branch -r --contains fe85812 -> 0 branches"}
+   ],
+   "as_of": "2026-12-19",
+   "build": "live engine 96827a9; live backend fe85812",
+   "still_open_check": "merge-base --is-ancestor 96827a9 main and origin/main both rc=1 (canary: main vs main rc=0). The engine branch is pushed (origin/fix/scorer-last5-2026-12-13). The backend branch fe85812 is on no remote branch (canary: main's tip is on origin/main).",
+   "size": "S",
+   "confidence": "high"
+  },
+  {
+   "id": "BACKLOG-7",
+   "kind": "improvement",
+   "statement": "Decide whether to finish or drop the July work that runs each analysis as a separate job and rejects over-long videos up front.",
+   "detail": "DECISION: production still holds one web request open for the whole analysis (up to 880 s) and has no length limit; the finished alternative sits unmerged and has drifted for five months, so it is no longer a quick merge. Size M to L.",
+   "number": "22 unmerged commits, last touched 2026-07-06",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/deploy.py", "lines": "688-689", "quote": "\"ANALYSIS_DISPATCH_MODE=tasks\","},
+    {"path": "/Users/toka/code/toms_gym-second-opinion", "lines": "git", "quote": "git log --oneline HEAD..feat/analysis-pipeline-hardening | wc -l -> 22; tip 9723efd 2026-07-06"}
+   ],
+   "as_of": "2026-12-19",
+   "build": "live backend fe85812; live engine 96827a9",
+   "still_open_check": "merge-base --is-ancestor feat/analysis-pipeline-hardening HEAD rc=1 (canary: main vs HEAD rc=0); the branch has no remote copy (git branch -r lists 8 others). Engine: MAX_ANALYSIS_DURATION appears only on local branch feat/normalize-before-analyze, which is not in 96827a9 (rc=1); the same loop finds LIFT_POSE_WORKERS on 20 refs. Ground truth: dispatch mode tasks, request timeout 880 s.",
+   "size": "L",
+   "confidence": "high"
+  },
+  {
+   "id": "BACKLOG-8",
+   "kind": "improvement",
+   "statement": "Remove the production setting that says videos are resized before analysis, because no live code reads it.",
+   "detail": "It misleads anyone reading the configuration into thinking large videos are scaled down first. Size S.",
+   "number": null,
+   "sources": [
+    {"path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pose/estimator.py", "lines": "144-146", "quote": "n = int(os.environ.get(\"LIFT_POSE_WORKERS\", \"1\"))"}
+   ],
+   "as_of": "2026-12-19",
+   "build": "live engine 96827a9",
+   "still_open_check": "git grep NORMALIZE_BEFORE_ANALYZE 96827a9 -> 0 hits; canary git grep LIFT_POSE_WORKERS 96827a9 -> 3 hits (estimator.py:144,146,233). Ground truth env still has NORMALIZE_BEFORE_ANALYZE=true.",
+   "size": "S",
+   "confidence": "high"
+  },
+  {
+   "id": "BACKLOG-9",
+   "kind": "improvement",
+   "statement": "Delete the old background polling code that the queue replaced in July.",
+   "detail": "It stays switched off only because one setting holds an exact word, and an earlier mode change brought it back to life by accident; the clean-up was due in mid-July. Size S.",
+   "number": "clean-up due since 2026-07-10",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/integrations/lifting_processor.py", "lines": "58-60", "quote": "if os.environ.get('ANALYSIS_DISPATCH_MODE', 'poller') == 'tasks':"},
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/integrations/lifting_processor.py", "lines": "86-87", "quote": "def _poll_and_process(get_connection):"}
+   ],
+   "as_of": "2026-12-19",
+   "build": "live backend fe85812",
+   "still_open_check": "git grep in HEAD fe85812 finds _poll_and_process in lifting_processor.py:86 and bowling_processor.py:73. Ground truth env still sets LIFTING_PROCESSOR_ENABLED, BOWLING_PROCESSOR_ENABLED and BOWLING_POLL_INTERVAL.",
+   "size": "S",
+   "confidence": "high"
+  },
+  {
+   "id": "BACKLOG-10",
+   "kind": "improvement",
+   "statement": "Fix the queue-wait timer so it starts when a job is queued, not when the result row was first created.",
+   "detail": "A re-queued job reports more than an hour of waiting even when it started in seconds, so queue-time numbers cannot be trusted. Size S.",
+   "number": "4059 s and 4722 s reported for jobs that started within seconds (2 production samples, 2026-09-05)",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/integrations/lifting_processor.py", "lines": "241-245", "quote": "sqlalchemy.text('SELECT created_at FROM \"LiftingResult\" WHERE id = :id'),"},
+    {"path": "/Users/toka/code/toms_gym/docs/perf/2026-09-05-upload-analysis-performance-findings.md", "lines": "107-110", "quote": "Both prod samples report\n4059 s / 4722 s for jobs that started within seconds."}
+   ],
+   "as_of": "2026-12-19",
+   "build": "live backend fe85812",
+   "still_open_check": "git grep queued_at in backend/toms_gym at fe85812: 0 hits (canary: queue_wait hits 8 lines); lifting_processor.py:241-245 still reads created_at.",
+   "size": "S",
+   "confidence": "high"
+  },
+  {
+   "id": "BACKLOG-11",
+   "kind": "improvement",
+   "statement": "Stop making arm-movement highlight clips for squats, which draw the elbow and use curl measure names.",
+   "detail": "These clips cost render time on every squat and show measures that mean nothing for a squat. Size S (one setting, or squat-specific clips later).",
+   "number": null,
+   "sources": [
+    {"path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pipeline.py", "lines": "393", "quote": "clip_keys = (\"rom\", \"shoulder_swing\", \"elbow_stability\", \"control\")"},
+    {"path": "/Users/toka/code/toms_gym/docs/plans/2026-12-13-squat-accuracy-handoff.md", "lines": "109", "quote": "Squat metric clips draw the elbow and carry curl metric names (`elbow_stability`, `shoulder_swing`)."}
+   ],
+   "as_of": "2026-12-19",
+   "build": "live engine 96827a9",
+   "still_open_check": "Ground truth SKIP_METRIC_CLIPS_FOR = pushup,situp (no squat); pipeline.py:393 at 96827a9 still renders the four arm clip kinds for any lift not skipped.",
+   "size": "S",
+   "confidence": "medium"
+  },
+  {
+   "id": "BACKLOG-12",
+   "kind": "improvement",
+   "statement": "Find out why two kinds of cloud machine count the same video slightly differently, and make the count repeatable.",
+   "detail": "A member can get a different count for the same set depending on which machine picks it up, which also blurs every before-and-after test. Size L, cause unknown.",
+   "number": "5 of 8 clips scored differently on two machine kinds, for example 25 vs 26 pushups (2026-11-14, an earlier build)",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym/docs/perf/2026-11-14-engine-perf-deploy.md", "lines": "37-39", "quote": "5 of 8 clips differ, e.g. a pushup clip at 25 vs 26 reps"}
+   ],
+   "as_of": "2026-11-14",
+   "build": "measured on engine f198bac, not the live 96827a9",
+   "still_open_check": "Not re-measured on the live build (read-only, no engine runs). The 2026-12-13 squat check still allowed for a 1-rep swing between instances (squat refute.md line 30, 'the worst noise on record is 1 rep').",
+   "size": "L",
+   "confidence": "medium"
+  },
+  {
+   "id": "BACKLOG-13",
+   "kind": "number",
+   "statement": "Speed is not the next problem: since November a set takes about 17 to 63 seconds to analyse on ordinary processors, so a graphics card stays parked.",
+   "detail": "The graphics-card path exists in code but is off, and the pose models that run on one could not read a plank; more speed would mostly come from cheaper settings that change counts and need the accuracy test first.",
+   "number": "953 s -> 311 s over 8 real clips (3.07x), squat 17-23 s, situp 45-63 s (2026-11-14, build f198bac, carried into live)",
+   "sources": [
+    {"path": "/Users/toka/code/toms_gym/docs/perf/2026-11-14-engine-perf-deploy.md", "lines": "24-25", "quote": "953 s -> 311 s summed (3.07x)."},
+    {"path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pose/estimator.py", "lines": "22-26", "quote": "if os.environ.get(\"POSE_DELEGATE\", \"cpu\").lower() == \"gpu\":"}
+   ],
+   "as_of": "2026-11-14",
+   "build": "measured on f198bac; its parallel pose code is in live 96827a9 (LIFT_POSE_WORKERS hits estimator.py:144-146)",
+   "still_open_check": "Ground truth 2026-12-19: gpu none, POSE_DELEGATE not set, so the default cpu path runs.",
+   "size": null,
+   "confidence": "medium"
+  }
+ ],
+ "already_fixed": [
+  {"item": "Pushup and situp highlight clips were rendered but never shown (2026-09-05 finding F1).", "evidence": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pipeline.py:280-286 at 96827a9 skips them via SKIP_METRIC_CLIPS_FOR; ground truth env SKIP_METRIC_CLIPS_FOR=pushup,situp"},
+  {"item": "Rep-lift pose ran single-process on an 8-core machine (F2).", "evidence": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pose/estimator.py:144-149 at 96827a9 (LIFT_POSE_WORKERS); ground truth LIFT_POSE_WORKERS=4"},
+  {"item": "The rep-clip renderer buffered every frame from first to last rep, an out-of-memory risk (F13).", "evidence": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pipeline.py:484 at 96827a9 now seeks per rep: cap.set(cv2.CAP_PROP_POS_FRAMES, rep.start_frame)"},
+  {"item": "Other engine branches had to be rebased onto the perf branch or they would drop the speedup (2026-11-14 open item).", "evidence": "git grep LIFT_POSE_WORKERS 96827a9 hits estimator.py:144-146; the live build carries the parallel pose code"},
+  {"item": "Lifting had no ground-truth accuracy data at all (2026-07 strategic review).", "evidence": "hand-counted sets and saved production answers exist since 2026-12-12/13 (/Users/toka/code/toms_gym/docs/plans/2026-12-13-squat-accuracy-handoff.md:15-23); what is still missing is the automated gate (BACKLOG-2)"},
+  {"item": "Pose-dump debug code would leak into production.", "evidence": "git grep pose_dump 96827a9 -- src service: 0 files (canary in the 2026-12-13 refute: 5 files on 2b1e62c)"}
+ ],
+ "not_covered": [
+  "No engine run, video read or production query: host-to-host count differences were not re-measured on the live build.",
+  "Whether members uploaded new squat or other videos since 2026-12-13 that could serve as a fresh test set (no SQL).",
+  "The pushup ROM thresholds noted as untuned guesses in docs/reference/pushup-challenge.md were not re-checked against the 2026-12-12 pushup counts.",
+  "Bowling analysis backlog (lane research branches) was out of scope for this lifting-focused map.",
+  "Upload-side speed items from the 2026-09-05 findings (F7, F8, F10, F15) were not re-checked today.",
+  "Memory notes on the recorder rotation, delete-after-analysis and in-app recorder were not read beyond their open-follow-up lists; none of those items changes how videos are analysed."
+ ]
+}

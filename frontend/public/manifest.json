@@ -1,41 +1,28 @@
 {
-  "short_name": "Tom's Gym",
-  "name": "Tom's Gym - Online Lifting Competitions",
+  "short_name": "Tom’s Gym",
+  "name": "Tom’s Gym",
   "icons": [
     {
-      "src": "favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "/icon-192-v1.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
     },
     {
-      "src": "logo192.png",
+      "src": "/icon-512-v1.png",
       "type": "image/png",
-      "sizes": "192x192"
+      "sizes": "512x512",
+      "purpose": "any"
     },
     {
-      "src": "logo512.png",
+      "src": "/icon-maskable-512-v1.png",
       "type": "image/png",
-      "sizes": "512x512"
+      "sizes": "512x512",
+      "purpose": "maskable"
     }
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#1a1b1e",
-  "background_color": "#1a1b1e",
-  "shortcuts": [
-    {
-      "name": "Snap scorecard",
-      "short_name": "Snap card",
-      "description": "Open the camera to photograph a golf scorecard",
-      "url": "/golf/snap",
-      "icons": [{ "src": "logo192.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "Snap bowling scores",
-      "short_name": "Snap scores",
-      "description": "Open the camera to photograph a bowling score sheet",
-      "url": "/bowling/snap",
-      "icons": [{ "src": "logo192.png", "sizes": "192x192" }]
-    }
-  ]
+  "theme_color": "#1C1A17",
+  "background_color": "#1C1A17"
 }

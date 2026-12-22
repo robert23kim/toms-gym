@@ -23,8 +23,8 @@ describe("challenge metric helpers", () => {
   });
 
   test("CTA wording is metric-appropriate", () => {
-    expect(uploadCtaLabel("time")).toBe("Upload your plank");
-    expect(uploadCtaLabel("weight")).toBe("Upload your lift");
+    expect(uploadCtaLabel("time")).toBe("Record a set");
+    expect(uploadCtaLabel("weight")).toBe("Record a set");
   });
 });
 
@@ -43,13 +43,13 @@ describe("reps metric (pushup challenges)", () => {
   });
 
   test("uses a pushup CTA", () => {
-    expect(uploadCtaLabel("reps")).toBe("Upload your pushups");
-    expect(uploadCtaLabel("reps", ["Pushup"])).toBe("Upload your pushups");
+    expect(uploadCtaLabel("reps")).toBe("Record a set");
+    expect(uploadCtaLabel("reps", ["Pushup"])).toBe("Record a set");
   });
 
   test("uses a situp CTA on a situp-only board", () => {
-    expect(uploadCtaLabel("reps", ["Situp"])).toBe("Upload your situps");
-    expect(uploadCtaLabel("reps", ["Pushup", "Situp"])).toBe("Upload your pushups");
+    expect(uploadCtaLabel("reps", ["Situp"])).toBe("Record a set");
+    expect(uploadCtaLabel("reps", ["Pushup", "Situp"])).toBe("Record a set");
   });
 
   test("explains clean-rep scoring only where it applies", () => {
@@ -71,7 +71,7 @@ describe("consistency metric (The 100 Club)", () => {
   });
 
   test("asks for this week's lifts", () => {
-    expect(uploadCtaLabel("consistency", ["Situp", "Pushup", "Squat", "Plank"])).toBe("Log this week's lifts");
+    expect(uploadCtaLabel("consistency", ["Situp", "Pushup", "Squat", "Plank"])).toBe("Record a set");
   });
 
   test("explains the rules in one line, from the stored rules", () => {

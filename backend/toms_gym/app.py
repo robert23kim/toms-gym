@@ -30,6 +30,7 @@ from toms_gym.routes.golf_routes import golf_bp
 from toms_gym.routes.short_link_routes import short_link_bp
 from toms_gym.routes.jobs_routes import jobs_bp
 from toms_gym.routes.ticket_routes import ticket_bp
+from toms_gym.routes.recount_routes import recount_bp
 from toms_gym.routes.achievement_routes import achievement_bp
 from toms_gym.routes.bowling_sheet_routes import bowling_sheet_bp
 
@@ -118,6 +119,119 @@ def run_startup_migrations():
         except Exception as e:
             session.rollback()
             logging.info(f"Attempt lift_type_source 020 migration note: {e}")
+
+        # Delete my video after analysis (migration 021)
+        try:
+            present = session.execute(sqlalchemy.text("""
+                SELECT count(*) FROM information_schema.columns
+                WHERE table_schema = current_schema() AND table_name = 'Attempt'
+                  AND column_name IN ('delete_video_after_analysis', 'video_deleted_at')
+            """)).scalar()
+            session.commit()
+            if present != 2:
+                session.execute(sqlalchemy.text("SET LOCAL lock_timeout = '5s'"))
+                session.execute(sqlalchemy.text("""
+                    ALTER TABLE "Attempt"
+                        ADD COLUMN IF NOT EXISTS delete_video_after_analysis BOOLEAN NOT NULL DEFAULT false,
+                        ADD COLUMN IF NOT EXISTS video_deleted_at TIMESTAMPTZ
+                """))
+                session.commit()
+            logging.info("Attempt video retention 021 migration complete")
+        except Exception as e:
+            session.rollback()
+            logging.error(f"Attempt video retention 021 migration FAILED: {e}")
+
+        # Recorder clip orientation, clockwise degrees to upright (migration 022)
+        try:
+            present = session.execute(sqlalchemy.text("""
+                SELECT count(*) FROM information_schema.columns
+                WHERE table_schema = current_schema() AND table_name = 'Attempt'
+                  AND column_name = 'video_rotation'
+            """)).scalar()
+            session.commit()
+            if not present:
+                session.execute(sqlalchemy.text("SET LOCAL lock_timeout = '5s'"))
+                session.execute(sqlalchemy.text("""
+                    ALTER TABLE "Attempt" ADD COLUMN IF NOT EXISTS video_rotation SMALLINT
+                """))
+                session.commit()
+            logging.info("Attempt video_rotation 022 migration complete")
+        except Exception as e:
+            session.rollback()
+            logging.error(f"Attempt video_rotation 022 migration FAILED: {e}")
+
+        # Recount requests, second opinion on a lift analysis (migration 023)
+        try:
+            present = session.execute(sqlalchemy.text("""SELECT to_regclass('"Recount"') IS NOT NULL""")).scalar()
+            session.commit()
+            if not present:
+                session.execute(sqlalchemy.text("SET LOCAL lock_timeout = '5s'"))
+                session.execute(sqlalchemy.text("""
+                    CREATE TABLE IF NOT EXISTS "Recount" (
+                        id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        attempt_id          UUID NOT NULL REFERENCES "Attempt"(id) ON DELETE CASCADE,
+                        claimant_user_id    UUID REFERENCES "User"(id) ON DELETE SET NULL,
+                        claimant_is_admin   BOOLEAN NOT NULL DEFAULT false,
+                        metric              TEXT NOT NULL CHECK (metric IN ('reps', 'hold_s')),
+                        machine_value       NUMERIC(7,2) NOT NULL,
+                        claimed_value       NUMERIC(7,2) NOT NULL,
+                        note                TEXT CHECK (note IS NULL OR length(note) <= 280),
+                        first_report        JSONB NOT NULL,
+                        reviewer_value      NUMERIC(7,2),
+                        reviewer_counted_at TIMESTAMPTZ,
+                        final_value         NUMERIC(7,2),
+                        status              TEXT NOT NULL DEFAULT 'open'
+                                            CHECK (status IN ('open', 'accepted', 'kept', 'unverifiable',
+                                                              'reverted', 'void')),
+                        decide_by           TIMESTAMPTZ NOT NULL,
+                        reopened_at         TIMESTAMPTZ,
+                        decided_at          TIMESTAMPTZ,
+                        decided_by          TEXT CHECK (decided_by IN ('admin', 'second_engine')),
+                        reverted_at         TIMESTAMPTZ,
+                        void_reason         TEXT,
+                        reader_status       TEXT CHECK (reader_status IN ('not_offered', 'queued', 'processing',
+                                                                          'completed', 'failed')),
+                        reader_reason       TEXT,
+                        reader_revision     TEXT,
+                        reader_request      JSONB,
+                        reader_value        NUMERIC(7,2),
+                        reader_report       JSONB,
+                        reader_annotated_video_url TEXT,
+                        reader_tries        SMALLINT NOT NULL DEFAULT 0,
+                        reader_error        TEXT,
+                        created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+                        updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+                    )
+                """))
+                session.execute(sqlalchemy.text("""
+                    CREATE UNIQUE INDEX IF NOT EXISTS uq_recount_live_attempt
+                        ON "Recount" (attempt_id) WHERE status <> 'void'
+                """))
+                session.execute(sqlalchemy.text("""
+                    CREATE INDEX IF NOT EXISTS idx_recount_status_created_at
+                        ON "Recount" (status, created_at DESC)
+                """))
+                session.execute(sqlalchemy.text("""
+                    CREATE INDEX IF NOT EXISTS idx_recount_claimant_status
+                        ON "Recount" (claimant_user_id, status)
+                """))
+                session.commit()
+            decided_by = session.execute(sqlalchemy.text("""
+                SELECT count(*) FROM information_schema.columns
+                WHERE table_schema = current_schema() AND table_name = 'Recount' AND column_name = 'decided_by'
+            """)).scalar()
+            session.commit()
+            if not decided_by:
+                session.execute(sqlalchemy.text("SET LOCAL lock_timeout = '5s'"))
+                session.execute(sqlalchemy.text("""
+                    ALTER TABLE "Recount" ADD COLUMN IF NOT EXISTS decided_by TEXT
+                        CHECK (decided_by IN ('admin', 'second_engine'))
+                """))
+                session.commit()
+            logging.info("Recount 023 migration complete")
+        except Exception as e:
+            session.rollback()
+            logging.error(f"Recount 023 migration FAILED: {e}")
 
         # Create BowlingResult table if not exists
         try:
@@ -424,6 +538,7 @@ app.register_blueprint(telemetry_bp)
 app.register_blueprint(short_link_bp)
 app.register_blueprint(jobs_bp)
 app.register_blueprint(ticket_bp)
+app.register_blueprint(recount_bp)
 app.register_blueprint(achievement_bp)
 
 # Start email processor if enabled

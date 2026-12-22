@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { uploadErrorMessage } from "../lib/uploadError";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, Upload, Dumbbell } from "lucide-react";
@@ -12,6 +13,8 @@ import { useUploadGuard } from "../lib/useUploadGuard";
 import { triggerLiftingAnalysis } from "../lib/api";
 import { getEmail, getUserId, remember } from "../lib/identity";
 import { AUTO_HELPER, AUTO_LIFT_TYPE, autoLiftTypeEnabled, offersAutomatic } from "../lib/autoLiftType";
+import { getDeleteAfterAnalysis, setDeleteAfterAnalysis } from "../lib/videoRetention";
+import { DeleteAfterAnalysisCheckbox } from "../components/VideoRetention";
 
 interface UserProfile {
   best_lifts: {
@@ -44,6 +47,7 @@ const UploadVideo: React.FC = () => {
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [email, setEmail] = useState<string>(() => getEmail() ?? "");
   const [autoOffered, setAutoOffered] = useState(false);
+  const [deleteAfter, setDeleteAfter] = useState<boolean>(getDeleteAfterAnalysis);
   const pickedRef = useRef(false);
 
   useEffect(() => {
@@ -168,6 +172,7 @@ const UploadVideo: React.FC = () => {
           lift_type: liftType,
           weight: weightValue.toString(),
           ...(userId ? { user_id: userId } : { email }),
+          delete_video_after_analysis: deleteAfter,
         },
         (pct) => setUploadProgress(pct)
       );
@@ -206,7 +211,7 @@ const UploadVideo: React.FC = () => {
           console.warn("No attempt_id received in the response");
           toast({
             title: "Upload Successful",
-            description: "Video was uploaded but may not be fully linked to your profile. Please contact support if you don't see it in your profile.",
+            description: "Video was uploaded but may not be fully linked to your profile. Please contact support if you don’t see it in your profile.",
             duration: 5000,
           });
 
@@ -233,21 +238,12 @@ const UploadVideo: React.FC = () => {
         console.error("Response error data:", axiosErr.response.data);
         console.error("Response status:", axiosErr.response.status);
         console.error("Response headers:", axiosErr.response.headers);
-
-        let errorMsg = "Upload failed";
-        if (axiosErr.response.data && axiosErr.response.data.error) {
-          errorMsg = `${errorMsg}: ${axiosErr.response.data.error}`;
-        } else if (axiosErr.response.status) {
-          errorMsg = `${errorMsg} with status ${axiosErr.response.status}`;
-        }
-        setError(errorMsg);
       } else if (axiosErr.request) {
         console.error("Request error - no response received:", axiosErr.request);
-        setError("No response received from server. Please check your connection.");
       } else {
         console.error("Error setting up request:", axiosErr.message);
-        setError(`Error: ${axiosErr.message}`);
       }
+      setError(uploadErrorMessage(axiosErr));
     } finally {
       setIsUploading(false);
     }
@@ -338,6 +334,16 @@ const UploadVideo: React.FC = () => {
                     />
                   </div>
                 )}
+
+                <DeleteAfterAnalysisCheckbox
+                  id="upload-delete-after-analysis"
+                  checked={deleteAfter}
+                  disabled={isUploading}
+                  onChange={(checked) => {
+                    setDeleteAfter(checked);
+                    setDeleteAfterAnalysis(checked);
+                  }}
+                />
 
                 <div>
                   <label className="block text-sm font-medium mb-2">Video</label>

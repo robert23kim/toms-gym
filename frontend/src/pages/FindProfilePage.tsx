@@ -134,7 +134,7 @@ const FindProfilePage: React.FC = () => {
 
         <p className="text-muted-foreground mb-6">
           Lost your session? Enter the email address you used when uploading a
-          lift, bowl, or round and we'll take you straight to your profile — no
+          lift, bowl, or round and we’ll take you straight to your profile — no
           password needed.
         </p>
 

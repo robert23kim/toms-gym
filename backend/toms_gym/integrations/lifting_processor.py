@@ -170,6 +170,62 @@ def _competition_lifttypes(session, attempt_id):
     return _parse_lifttypes(row[0]) if row else []
 
 
+def _retention_bucket():
+    from toms_gym.storage import bucket
+    return bucket
+
+
+def _retain(get_connection, bucket, attempt_id):
+    from toms_gym.services.video_retention import delete_attempt_video
+    from toms_gym.integrations import analysis_notify
+    outcome = delete_attempt_video(get_connection, bucket, str(attempt_id))
+    if outcome.get("deleted") or outcome.get("reason") == "already_deleted":
+        analysis_notify.notify_video_deleted(get_connection, str(attempt_id))
+    return outcome
+
+
+def _apply_video_retention(get_connection, attempt_id):
+    """Delete the footage if the uploader asked, email them, and retry earlier misses. Never raises."""
+    try:
+        bucket = _retention_bucket()
+        _retain(get_connection, bucket, attempt_id)
+        from toms_gym.services.video_retention import pending_attempt_ids
+        for pending in pending_attempt_ids(get_connection, exclude=str(attempt_id)):
+            _retain(get_connection, bucket, pending)
+    except Exception as e:
+        logger.warning(f"VIDEO_DELETE_FAILED attempt={attempt_id} hook_error={type(e).__name__}: {e}")
+
+
+def _stored_video_rotation(session, attempt_id):
+    """Attempt.video_rotation for the engine, or None (also when the 022 column is missing)."""
+    from toms_gym.services.video_rotation import engine_video_rotation
+    try:
+        row = session.execute(
+            sqlalchemy.text('SELECT video_rotation FROM "Attempt" WHERE id = :attempt_id'),
+            {"attempt_id": attempt_id},
+        ).fetchone()
+    except Exception as e:
+        session.rollback()
+        logger.warning(f"VIDEO_ROTATION_READ_FAILED attempt={attempt_id} {type(e).__name__}: {e}")
+        return None
+    return engine_video_rotation(row.video_rotation) if row is not None else None
+
+
+def _video_deleted_locked(session, attempt_id):
+    """Locks the Attempt row (the order every writer uses) and reports whether its video is gone."""
+    row = session.execute(
+        sqlalchemy.text('SELECT video_deleted_at FROM "Attempt" WHERE id = :attempt_id FOR UPDATE'),
+        {"attempt_id": attempt_id},
+    ).fetchone()
+    return row is not None and row.video_deleted_at is not None
+
+
+def _recount_locked(session, attempt_id):
+    """True when an open (not lapsed) or accepted recount holds this attempt's result."""
+    from toms_gym.services.recount import recount_lock_status
+    return recount_lock_status(session, attempt_id) is not None
+
+
 def _process_job(get_connection, result_id, attempt_id, video_url, lift_type=None):
     """Call the analysis service and store results."""
     from toms_gym.services.analysis_timing import (
@@ -204,6 +260,10 @@ def _process_job(get_connection, result_id, attempt_id, video_url, lift_type=Non
             payload["candidates"] = lift_type_auto.engine_candidates(declared)
         elif lift_type:
             payload["lift_type"] = _normalize_lift_type(lift_type)
+        video_rotation = _stored_video_rotation(session, attempt_id)
+        if video_rotation is not None:
+            payload["video_rotation"] = video_rotation
+            logger.info(f"VIDEO_ROTATION attempt={attempt_id} cw={video_rotation}")
         # Release the read locks before the engine call (up to 890 s) so a startup ALTER never waits on it.
         session.commit()
 
@@ -225,6 +285,18 @@ def _process_job(get_connection, result_id, attempt_id, video_url, lift_type=Non
         engine_stages = result.get("stages") or {}
 
         timer.stage("store")
+        if _video_deleted_locked(session, attempt_id):
+            # A duplicate run finished after the video was deleted: keep the stored result, sweep any re-upload.
+            session.commit()
+            status = 'skipped_video_deleted'
+            logger.warning(f"Lifting result not stored: result={result_id} attempt={attempt_id} video deleted")
+            _apply_video_retention(get_connection, attempt_id)
+            return
+        if _recount_locked(session, attempt_id):
+            session.commit()
+            status = 'skipped_recount_locked'
+            logger.warning(f"RECOUNT_LOCKED_SKIP result={result_id} attempt={attempt_id}")
+            return
         session.execute(sqlalchemy.text("""
             UPDATE "LiftingResult"
             SET processing_status = 'completed',
@@ -270,6 +342,9 @@ def _process_job(get_connection, result_id, attempt_id, video_url, lift_type=Non
         invalidate_champions_cache()
         logger.info(f"Lifting analysis completed: result={result_id}")
 
+        timer.stage("retention")
+        _apply_video_retention(get_connection, attempt_id)
+
         # Best-effort: email the uploader a short link. Never blocks/fails
         # completion — notify_analysis_complete swallows all errors (T9).
         timer.stage("notify")
@@ -283,6 +358,16 @@ def _process_job(get_connection, result_id, attempt_id, video_url, lift_type=Non
         error_msg = str(e)[:1000]
         logger.error(f"Lifting analysis failed: result={result_id}: {error_msg}")
         try:
+            session.rollback()
+            if _video_deleted_locked(session, attempt_id):
+                session.commit()
+                logger.warning(f"Lifting failure not stored: result={result_id} attempt={attempt_id} video deleted")
+                _apply_video_retention(get_connection, attempt_id)
+                return
+            if _recount_locked(session, attempt_id):
+                session.commit()
+                logger.warning(f"RECOUNT_LOCKED_SKIP result={result_id} attempt={attempt_id} failure not stored")
+                return
             session.execute(sqlalchemy.text("""
                 UPDATE "LiftingResult"
                 SET processing_status = 'failed',

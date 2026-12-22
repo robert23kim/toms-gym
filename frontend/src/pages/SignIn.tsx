@@ -49,14 +49,14 @@ const SignIn: React.FC = () => {
           <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded">
             <p className="font-medium mb-1">Check your inbox</p>
             <p className="text-sm">
-              If an account exists for that email, we've sent a one-time sign-in
+              If an account exists for that email, we’ve sent a one-time sign-in
               link. It works once and expires in 15 minutes.
             </p>
           </div>
         ) : (
           <>
             <p className="text-muted-foreground mb-4">
-              No password needed. Enter your email and we'll send you a one-time
+              No password needed. Enter your email and we’ll send you a one-time
               link to get back into your profile on this device.
             </p>
             <form onSubmit={handleSubmit} className="space-y-4">

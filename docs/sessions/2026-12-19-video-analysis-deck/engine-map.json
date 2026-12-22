@@ -1,0 +1,671 @@
+{
+ "area": "engine",
+ "status": "DONE",
+ "claims": [
+  {
+   "id": "ENGINE-1",
+   "kind": "how",
+   "statement": "A lift request hands the analysis service a link to the stored video, the lift type (or \"auto\" with a list of allowed types) and, for clips filmed with the phone on its side, a quarter-turn; the service downloads the file and fixes the turn by rewriting only the video's orientation tag, then checks that both video readers now see an upright picture.",
+   "detail": "Nothing is re-encoded for the turn; a camera view of front or side can also be forced, but the default is to work it out.",
+   "number": null,
+   "sources": [
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/service/app.py",
+     "lines": "341-355",
+     "quote": "video_rotation = data.get('video_rotation')"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/service/app.py",
+     "lines": "374-379",
+     "quote": "video_rotation_mod.apply_video_rotation(input_path, rotate)"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/video_rotation.py",
+     "lines": "1-6",
+     "quote": "No re-encode or remux: only the 36-byte matrix of the video track's tkhd changes."
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/video_rotation.py",
+     "lines": "136-152",
+     "quote": "Tag path so it reads upright, and prove the readers the engine uses honour the tag."
+    }
+   ],
+   "as_of": "2026-12-19",
+   "build": "engine commit 96827a9, the live build",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "ENGINE-2",
+   "kind": "how",
+   "statement": "Every frame of a rep lift goes through Google's MediaPipe pose model (its mid-size \"full\" version, up to five people per frame, on CPU only), while a plank uses the larger \"heavy\" version on about 15 frames a second.",
+   "detail": "Two other pose back-ends sit in the code (a MediaPipe-plus-CIGPose hybrid and a CIGPose ONNX one), but the service always calls the default MediaPipe path. Frames are split across 4 parallel workers for rep lifts and 8 for planks in production.",
+   "number": "33 body points per person per frame",
+   "sources": [
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pose/estimator.py",
+     "lines": "31",
+     "quote": "pose_landmarker_full/float16/1/pose_landmarker_full.task"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pose/estimator.py",
+     "lines": "129-140",
+     "quote": "num_poses=5,"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pose/estimator.py",
+     "lines": "22-27",
+     "quote": "if os.environ.get(\"POSE_DELEGATE\", \"cpu\").lower() == \"gpu\":"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/plank_analyzer.py",
+     "lines": "24-35",
+     "quote": "Heavy is required for plank"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/plank_analyzer.py",
+     "lines": "85-91",
+     "quote": "ANALYSIS_FPS = 15.0"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pipeline.py",
+     "lines": "198-201",
+     "quote": "pose_backend: str = \"mediapipe\", candidates=None"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/service/app.py",
+     "lines": "391-398",
+     "quote": "analysis = lifting_pipeline.analyze_lift("
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pose/hybrid_backend.py",
+     "lines": "1",
+     "quote": "Hybrid pose backend: MediaPipe detection + CIGPose pose estimation."
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/config.py",
+     "lines": "1-3",
+     "quote": "# MediaPipe Pose landmark indices (33 keypoints)"
+    }
+   ],
+   "as_of": "2026-12-19",
+   "build": "engine commit 96827a9, the live build; live env sets LIFT_POSE_WORKERS=4, PLANK_POSE_WORKERS=8, no GPU and no POSE_DELEGATE",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "ENGINE-3",
+   "kind": "how",
+   "statement": "For squats and pushups the engine keeps, frame by frame, the person who looks most upright, most complete and largest (with a bonus for staying near the last frame's hips) and smooths their joints as it goes; for situps it instead follows one body through the whole video and smooths forwards and backwards.",
+   "detail": "Squat, pushup and situp are always read as a side view on whichever side's joints are visible; only curls and deadlifts still try a front and a side reading and keep whichever finds more reps.",
+   "number": null,
+   "sources": [
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pose/estimator.py",
+     "lines": "112",
+     "quote": "score = 0.5 * uprightness + 0.3 * completeness + 0.2 * size_score"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pose/estimator.py",
+     "lines": "272-279",
+     "quote": "# Apply OneEuro smoothing to the winner"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/config.py",
+     "lines": "205-207",
+     "quote": "\"pose_tracking\": True,"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pose/tracking.py",
+     "lines": "37-44",
+     "quote": "The nearest candidate to the last accepted pose wins"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pose/tracking.py",
+     "lines": "67-71",
+     "quote": "Fill missing frames by interpolation and smooth keypoints without lag."
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/analyze.py",
+     "lines": "304-308",
+     "quote": "camera_view = \"side\""
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/analyze.py",
+     "lines": "317-333",
+     "quote": "# Try both views and pick the one with more reps."
+    }
+   ],
+   "as_of": "2026-12-19",
+   "build": "engine commit 96827a9, the live build",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "ENGINE-4",
+   "kind": "how",
+   "statement": "Each lift is counted from one joint angle over time (knee for squats, elbow for pushups and curls, ear-hip-knee for situps, hip for deadlifts): the angle is gap-filled and smoothed, every clear high point at least half a second apart marks the straight position, and each span between two high points is one rep.",
+   "detail": "A high point must stand out by 20 degrees (10 for situps), and a span longer than 5 s (8 s for pushups and situps, 15 s for deadlifts) is treated as rest. Extra hand-written rules trim set-up and get-up reps at the ends of a set, add weaker situp peaks inside overlong gaps, and drop a rep with under half its frames seen (squats skip that last check).",
+   "number": null,
+   "sources": [
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/config.py",
+     "lines": "126-127",
+     "quote": "\"signal_angle_fn\": \"compute_knee_angle\","
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/config.py",
+     "lines": "187-199",
+     "quote": "\"signal_angle_fn\": \"compute_trunk_lift_angle\","
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/rep_segmenter.py",
+     "lines": "17-20",
+     "quote": "MIN_PROMINENCE = 20"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/rep_segmenter.py",
+     "lines": "344-346",
+     "quote": "peaks, properties = find_peaks(smoothed, distance=min_distance, prominence=min_prominence)"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/rep_segmenter.py",
+     "lines": "415-426",
+     "quote": "# Skip reps that are too long (likely rest periods)"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/analyze.py",
+     "lines": "352-399",
+     "quote": "MIN_VALID_FRAME_RATIO = 0.5"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/config.py",
+     "lines": "134-136",
+     "quote": "\"skip_valid_frame_gate\": True,"
+    }
+   ],
+   "as_of": "2026-12-19",
+   "build": "engine commit 96827a9, the live build; the config also knows bicep_curl and deadlift besides squat, pushup, situp and plank",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "ENGINE-5",
+   "kind": "how",
+   "statement": "Each rep gets a 0-100 form score built mostly from range of motion (half the weight) plus steadiness and how still the body or hips stay, which the engine turns into a letter from A (90+) to F; the engine itself never says clean or sloppy.",
+   "detail": "That call is made later by the app's backend, only for situps: a rep scoring 70 or more counts in full and any other rep counts as half.",
+   "number": "70 out of 100 is the clean-rep bar",
+   "sources": [
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/config.py",
+     "lines": "217-222",
+     "quote": "\"body_sway\": 0.25,        # hips stay planted"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/config.py",
+     "lines": "101",
+     "quote": "GRADE_BOUNDARIES = [(90, \"A\"), (80, \"B\"), (70, \"C\"), (50, \"D\"), (0, \"F\")]"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/form_scorer.py",
+     "lines": "310-345",
+     "quote": "Filters out NaN scores and redistributes weights proportionally."
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/analyze.py",
+     "lines": "447-448",
+     "quote": "sway_score = score_hips_planted(rep, skeletons)"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/services/challenge_leaderboard.py",
+     "lines": "28-34",
+     "quote": "CLEAN_REP_MIN_FORM = 70.0"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym-second-opinion/backend/toms_gym/services/challenge_leaderboard.py",
+     "lines": "32",
+     "quote": "QUALITY_SCORED_LIFT_TYPES = frozenset({\"Situp\"})"
+    }
+   ],
+   "as_of": "2026-12-19",
+   "build": "engine commit 96827a9 (live); backend rule read at commit fe85812 of the worktree the live backend was deployed from",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "ENGINE-6",
+   "kind": "how",
+   "statement": "A plank is timed, not counted: each moment is marked as holding when, over the surrounding second, the hips stay level, the shoulder-hip-heel line stays steady and close to straight, and both shoulder and hip are inside the picture; the engine reports both the total time held and the longest single hold.",
+   "detail": "Breaks of half a second or less between holding stretches are bridged, and time on the knees (knee angle under 135 degrees) is reported beside the hold but never taken out of it.",
+   "number": "1-second window; hip spread up to 20 px, body-line spread up to 8 deg, line at least 150 deg",
+   "sources": [
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/plank_analyzer.py",
+     "lines": "62-68",
+     "quote": "HIP_Y_STDEV_MAX = 20.0"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/plank_analyzer.py",
+     "lines": "452-462",
+     "quote": "and body_median >= BODY_LINE_MEDIAN_MIN"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/plank_analyzer.py",
+     "lines": "452-454",
+     "quote": "if any(f.get(\"off_picture\") for f in window):"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/plank_analyzer.py",
+     "lines": "74-75",
+     "quote": "GAP_BRIDGE_MAX_S = 0.5"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/plank_analyzer.py",
+     "lines": "466-469",
+     "quote": "total_in_plank_s = total_in_plank_frames / fps"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/plank_analyzer.py",
+     "lines": "551",
+     "quote": "# Kneeling time, reported beside the hold and never taken out of it."
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/plank_analyzer.py",
+     "lines": "176-180",
+     "quote": "Read every frame from the body side picked on most frames."
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/plank_analyzer.py",
+     "lines": "604-606",
+     "quote": "\"longest_run_s\": float(longest_run_s),"
+    }
+   ],
+   "as_of": "2026-12-19",
+   "build": "engine commit 96827a9, the live build",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "ENGINE-7",
+   "kind": "how",
+   "statement": "When the lift type is \"auto\", hand-written rules look at one pose pass (which joints bend and straighten, how often, and how still the body stays) and score situp, pushup, squat and plank, returning the best guess with a confidence.",
+   "detail": "A plank can be called after 8 s of steady hold; if the rep counter then finds at least 5 more reps than the joint cycles seen and over 2.5 times as many, the guess is thrown away so the member is asked instead.",
+   "number": null,
+   "sources": [
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/lift_type_classifier.py",
+     "lines": "1-10",
+     "quote": "Rule-based lift type classifier on a tracked pose."
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/lift_type_classifier.py",
+     "lines": "205",
+     "quote": "confidence = raw[best] * raw[best] / total"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/lift_type_classifier.py",
+     "lines": "30-33",
+     "quote": "HOLD_DECIDE_S = 8.0"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/lift_type_classifier.py",
+     "lines": "46-49",
+     "quote": "REP_GUARD_RATIO = 2.5"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/lift_type_classifier.py",
+     "lines": "213-216",
+     "quote": "return reps - cycles >= REP_GUARD_MIN_EXTRA and reps > REP_GUARD_RATIO * max(cycles, 1)"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pipeline.py",
+     "lines": "180-184",
+     "quote": "logger.info(\"auto lift type rejected: %s\", rejected)"
+    }
+   ],
+   "as_of": "2026-12-19",
+   "build": "engine commit 96827a9, the live build; the backend has AUTO_LIFT_TYPE=1 live",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "ENGINE-8",
+   "kind": "how",
+   "statement": "The service sends back the rep count, an overall score and letter, per-rep scores and times (or the plank's hold numbers), and a link to an annotated video with the skeleton, joint-angle arcs and a score overlay drawn on every frame and encoded straight to web video.",
+   "detail": "Short per-rep clips are made for curl-style metrics but are switched off for pushups and situps in production; a summary-card picture exists in the code but the service never asks for one.",
+   "number": null,
+   "sources": [
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pipeline.py",
+     "lines": "326-357",
+     "quote": "annotated = render_skeleton(frame, skeleton)"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pipeline.py",
+     "lines": "350-353",
+     "quote": "annotated = render_overlay(annotated, fi, report, report.alerts)"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/video_writer.py",
+     "lines": "1-4",
+     "quote": "libx264 encode instead of writing mp4v through cv2 and re-encoding afterwards."
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pipeline.py",
+     "lines": "90-93",
+     "quote": "SKIP_METRIC_CLIPS_FOR is a comma list of lift types whose per-rep clips nothing displays."
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pipeline.py",
+     "lines": "288-290",
+     "quote": "# Pass 4: Generate summary card (if requested)"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/summary.py",
+     "lines": "24-30",
+     "quote": "\"total_reps\": len(report.reps),"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/service/app.py",
+     "lines": "432-438",
+     "quote": "\"annotated_video_url\": annotated_video_url,"
+    }
+   ],
+   "as_of": "2026-12-19",
+   "build": "engine commit 96827a9 (live) with live env LIFT_VIDEO_ENCODER=ffmpeg and SKIP_METRIC_CLIPS_FOR=pushup,situp",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "ENGINE-9",
+   "kind": "strength",
+   "statement": "Splitting the pose work across several workers gives exactly the same result as one worker, because a later chunk is only taken over once its output matches the earlier worker's frame for frame on five frames in a row.",
+   "detail": "Speed comes without changing a single count; a clip too short to split (under 60 frames per chunk) simply runs on one worker.",
+   "number": null,
+   "sources": [
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pose/parallel.py",
+     "lines": "1-8",
+     "quote": "The result is the sequential output."
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pose/parallel.py",
+     "lines": "26-29",
+     "quote": "SYNC_FRAMES = 5"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pose/parallel.py",
+     "lines": "258-262",
+     "quote": "n = min(workers, total_frames // MIN_CHUNK_FRAMES)"
+    }
+   ],
+   "as_of": "2026-12-19",
+   "build": "engine commit 96827a9, the live build (LIFT_POSE_WORKERS=4)",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "ENGINE-10",
+   "kind": "strength",
+   "statement": "The lifting code is well covered by tests, and several of the hardest cases (kneeling into a pushup, a situp set with a weak swing, a squatter out of the picture) are pinned with body points recorded from real sets.",
+   "detail": "Counted with git ls-files and grep, and the classifier, rep-counter, plank and parallel-pose test files all show up in the count. The tests were not run here.",
+   "number": "43 test files with 345 test functions in the lifting test folder, 8 of those test files loading real recorded body points (counted 2026-12-19)",
+   "sources": [
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/tests/test_lifting/test_pushup_real_footage.py",
+     "lines": "39",
+     "quote": "report, _ = _report(\"pushup_side_real_keypoints.npz\")"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/tests/test_lifting/test_lift_type_classifier.py",
+     "lines": "15",
+     "quote": "situp_crunch_real_candidates.npz"
+    }
+   ],
+   "as_of": "2026-12-19",
+   "build": "engine commit 96827a9, the live build",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "ENGINE-11",
+   "kind": "weakness",
+   "statement": "Only the pose model is learned; everything after it (how a rep is cut, what counts as good form, when a plank is held, which lift it is) is hand-written rules with numbers set by hand per lift, some of them sized on only a handful of sets.",
+   "detail": "The pushup range is still marked an initial guess, and the pushup set-edge trim was sized on four sets.",
+   "number": null,
+   "sources": [
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/config.py",
+     "lines": "170",
+     "quote": "initial guess"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/config.py",
+     "lines": "177-179",
+     "quote": "Sized on four DEV sets (2026-12-12)."
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/lift_type_classifier.py",
+     "lines": "1",
+     "quote": "Rule-based lift type classifier"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/plank_analyzer.py",
+     "lines": "67-68",
+     "quote": "KNEE_BENT_MAX = 135.0"
+    }
+   ],
+   "as_of": "2026-12-19",
+   "build": "engine commit 96827a9, the live build",
+   "still_open_check": "Read config.py at the live commit today: the pushup range comment still says initial guess and the trim comment still says four sets.",
+   "size": "L",
+   "confidence": "high"
+  },
+  {
+   "id": "ENGINE-12",
+   "kind": "weakness",
+   "statement": "The squat form grade measures the elbow, not the knee: its range-of-motion part is scored on the elbow angle against the curl's 160-to-60-degree band, and its metric rows are the curl ones (elbow stability, shoulder swing).",
+   "detail": "Squats are counted on the knee, so the count and the grade read different joints.",
+   "number": null,
+   "sources": [
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/analyze.py",
+     "lines": "509-522",
+     "quote": "bicep_curl/squat deliberately stay on score_rom's module defaults"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/form_scorer.py",
+     "lines": "284-289",
+     "quote": "angle_fn = compute_elbow_angle"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/config.py",
+     "lines": "87-88",
+     "quote": "ROM_FULL_EXTENSION_DEG = 160.0"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/analyze.py",
+     "lines": "563-570",
+     "quote": "drift=drift_score if not math.isnan(drift_score) else 0.0,"
+    }
+   ],
+   "as_of": "2026-12-19",
+   "build": "engine commit 96827a9, the live build",
+   "still_open_check": "Read analyze.py lines 509-522 at the live commit today: only pushup and situp pass their own angle and band to score_rom; squat falls to the default.",
+   "size": "S",
+   "confidence": "high"
+  },
+  {
+   "id": "ENGINE-13",
+   "kind": "weakness",
+   "statement": "Squat counting is still unreliable on the live build: the last round's squat changes fixed none of one member's five squat sets and let a walk-in rep count on one of them, and the follow-up squat fix was built but never put live.",
+   "detail": "The live build no longer drops a squat rep with under half its frames seen, which is what lets the walk-in rep through.",
+   "number": "13 counted for a true 10 on one squat set (service logs, 2026-12-13, on the build now live)",
+   "sources": [
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/refute.md",
+     "lines": "3",
+     "quote": "it fixes none and adds a walk-in phantom"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/config.py",
+     "lines": "134-136",
+     "quote": "\"skip_valid_frame_gate\": True,"
+    }
+   ],
+   "as_of": "2026-12-13",
+   "build": "measured from the service's logs on the revision built from engine commit 96827a9, which is the live build; the unshipped fix 6c35eab is not an ancestor of 96827a9",
+   "still_open_check": "Today: git merge-base --is-ancestor 6c35eab 96827a9 returned 1 (not contained); canary 8f854bb returned 0 (contained). Live traffic is 100% on the 96827a9 build and the squat-fix build has none.",
+   "size": "M",
+   "confidence": "medium"
+  },
+  {
+   "id": "ENGINE-14",
+   "kind": "weakness",
+   "statement": "Rep times and plank hold seconds are worked out as a frame count divided by the frame rate the video file states, so on a phone clip whose frame rate wanders the times drift.",
+   "detail": "The shared video opener only fixes orientation, and production sets a switch to normalise videos before analysis that no engine code reads.",
+   "number": null,
+   "sources": [
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/analysis/analyze.py",
+     "lines": "574-577",
+     "quote": "rm.start_s = round(rep.start_frame / fps, 2)"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pose/estimator.py",
+     "lines": "306-307",
+     "quote": "fps = cap.get(cv2.CAP_PROP_FPS)"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/bowling/video/io.py",
+     "lines": "21-25",
+     "quote": "cap.set(cv2.CAP_PROP_ORIENTATION_AUTO, 1)"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/plank_analyzer.py",
+     "lines": "466-469",
+     "quote": "total_in_plank_s = total_in_plank_frames / fps"
+    }
+   ],
+   "as_of": "2026-12-19",
+   "build": "engine commit 96827a9, the live build",
+   "still_open_check": "git grep NORMALIZE_BEFORE_ANALYZE at 96827a9 returned 0 hits; the same command for CLIP_UPLOAD_WORKERS returned 2 hits in service/app.py, so the search works. How much real clips drift was not measured.",
+   "size": "S",
+   "confidence": "medium"
+  },
+  {
+   "id": "ENGINE-B1",
+   "kind": "how",
+   "statement": "The bowling analyzer in the same service finds the pins and the lane edges, maps where things move by comparing frames, masks off the lane, then follows the ball and reports the board it crosses at the pins with an annotated video and a picture of the path.",
+   "detail": "It runs as a separate program with a 240-second limit and returns a detection rate alongside the board.",
+   "number": null,
+   "sources": [
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/scripts/debug_ball_motion.py",
+     "lines": "3-10",
+     "quote": "1. Uses frame differencing to find the moving ball"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/bowling/pipeline.py",
+     "lines": "1192",
+     "quote": "# Pass 0: Pin detection"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/bowling/pipeline.py",
+     "lines": "1014",
+     "quote": "# Pass 1: Anchor detection (skipped when manual lane edges provided)"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/bowling/pipeline.py",
+     "lines": "1231",
+     "quote": "# Pass 3: Lane mask"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/scripts/debug_ball_motion.py",
+     "lines": "408",
+     "quote": "# === PASS 4: BALL DETECTION ==="
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/service/app.py",
+     "lines": "271-281",
+     "quote": "\"board_at_pins\": board_at_pins,"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/service/app.py",
+     "lines": "197-202",
+     "quote": "timeout=240,"
+    }
+   ],
+   "as_of": "2026-12-19",
+   "build": "engine commit 96827a9, the live build",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "medium"
+  },
+  {
+   "id": "ENGINE-B2",
+   "kind": "how",
+   "statement": "In production the bowling path is classic image processing only: a learned ball detector, a newer lane-segmentation model and an AI lane helper all exist in the code, but each sits behind an off-by-default switch the service never sets.",
+   "detail": "The service passes only the simple-detect switch; a member can also send hand-drawn lane edges to override the detection.",
+   "number": null,
+   "sources": [
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/service/app.py",
+     "lines": "188-195",
+     "quote": "'--simple-detect',"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/scripts/debug_ball_motion.py",
+     "lines": "115-122",
+     "quote": "Use YOLO model for ball detection"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/scripts/debug_ball_motion.py",
+     "lines": "95",
+     "quote": "\"--llm-lane-assist\","
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/scripts/debug_ball_motion.py",
+     "lines": "330-331",
+     "quote": "if args.llm_lane_assist:"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/scripts/debug_ball_motion.py",
+     "lines": "119-121",
+     "quote": "action=\"store_true\","
+    }
+   ],
+   "as_of": "2026-12-19",
+   "build": "engine commit 96827a9, the live build",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  }
+ ],
+ "already_fixed": [
+  {
+   "item": "Perf findings note (2026-09) lists per-rep pushup clips that nothing displays as found but not implemented.",
+   "evidence": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/pipeline.py:90-93 and 282-286 skip clips for lift types in SKIP_METRIC_CLIPS_FOR, set to pushup,situp in the live env."
+  }
+ ],
+ "not_covered": [
+  "Did not read skeleton_renderer.py, metrics_overlay.py or summary_card.py in detail; the overlay claim rests on the call sites in pipeline.py.",
+  "Did not read form_scorer's momentum, body-sway, hips-planted and feet-planted maths beyond their signatures and weights.",
+  "Did not read tempo.py, arm_selector.py or the plank parallel chunk worker beyond its docstring.",
+  "Did not establish whether the bowling entry_board field is ever filled: the service parses entry_board= from stdout and no print of that exact form was found in the script it runs, but a printed dict elsewhere was not ruled out.",
+  "Bowling claims rest on pass headers and the script docstring; the detectors, lane_tracking and trajectory modules were not read.",
+  "No accuracy number for pushups, situps or planks on the live build was pulled; the squat numbers come from one dated evaluation doc.",
+  "Tests were counted, not run; the 2026-12-13 doc reports 420 passed / 4 skipped on that build, not re-checked.",
+  "Wrote three helper lists to the session scratchpad while counting tests, besides this file."
+ ]
+}

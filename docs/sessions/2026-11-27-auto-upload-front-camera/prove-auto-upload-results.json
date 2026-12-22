@@ -1,0 +1,252 @@
+{
+ "ranAt": "2026-11-27T21:16:57.949Z",
+ "frontend": "https://my-frontend-quyiiugyoq-ue.a.run.app",
+ "failed": 0,
+ "results": [
+  {
+   "label": "S1 viewport 390 and identity seeded",
+   "ok": true,
+   "detail": "innerWidth=390 ls=00000000-0000-4000-8000-00000000c0de,prove-canary@example.invalid"
+  },
+  {
+   "label": "S1 fetch canary: page is the 100 Club challenge with the upload form",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "label": "S1 both inputs present",
+   "ok": true,
+   "detail": "camera=1 library=1"
+  },
+  {
+   "label": "P2 #challenge-video-camera capture=\"user\"",
+   "ok": true,
+   "detail": "capture=user accept=video/*"
+  },
+  {
+   "label": "P2 #challenge-video-upload has no capture attribute",
+   "ok": true,
+   "detail": "capture=null"
+  },
+  {
+   "label": "S1 form values before any pick",
+   "info": true,
+   "detail": "email=prove-canary@example.invalid liftType=Auto"
+  },
+  {
+   "label": "P1 counter reads 0 before any input is set",
+   "ok": true,
+   "detail": "upload requests=0"
+  },
+  {
+   "label": "P1 negative control: library pick registered (file name shown)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "label": "P1 negative control: library pick started NO upload after 3 s",
+   "ok": true,
+   "detail": "upload requests=0"
+  },
+  {
+   "label": "P1 negative control: Submit button still offered",
+   "ok": true,
+   "detail": "Upload Video"
+  },
+  {
+   "label": "P1 camera pick started the upload with no Submit click: 4 requests in order",
+   "ok": true,
+   "detail": "[\"POST /upload/signed-url\",\"PUT fake-gcs content-length=n/a content-type=video/mp4\",\"POST /upload/finalize {\\\"object_name\\\":\\\"prove/fake.mp4\\\",\\\"publi\",\"POST /lifting/analyze/<fake attempt>\"]"
+  },
+  {
+   "label": "P1 the app sent the whole fixture (6826224 bytes): PUT content-length or its own upload-timing sentBytes",
+   "ok": true,
+   "detail": "PUT fake-gcs content-length=n/a content-type=video/mp4 | timing sentBytes \"sentBytes\":6826224"
+  },
+  {
+   "label": "P1 finalize payload",
+   "info": true,
+   "detail": "POST /upload/finalize {\"object_name\":\"prove/fake.mp4\",\"public_url\":\"https://gcs-prove.invalid/fake.mp4\",\"competition_id\":\"32ca7bad-a970-4a09-acec-02b768793063\",\"lift_type\":\"Auto\",\"weight\":\"0\",\"email\":\"prove-canary@example.invalid\"}"
+  },
+  {
+   "label": "P1 finalize carries the form values (challenge id, email, lift type shown in the form)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "label": "P1 success toast shown",
+   "ok": true,
+   "detail": "Upload Successful! | Analyzing your form automatically..."
+  },
+  {
+   "label": "[S1 challenge] every non-GET request got a fake response (zero real writes)",
+   "ok": true,
+   "detail": "seen=6 fulfilled=6 unfaked=[]"
+  },
+  {
+   "label": "[S1 challenge] non-GET requests seen",
+   "info": true,
+   "detail": "[\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error\",\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/upload/signed-url\",\"PUT https://gcs-prove.invalid/fake-signed-put\",\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/upload/finalize\",\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error\",\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/analyze/00000000-0000-4000-8000-0000000a77e1\"]"
+  },
+  {
+   "label": "[S1 challenge] other (non-upload) writes fulfilled",
+   "info": true,
+   "detail": "[\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error {\\\"page\\\":\\\"app\\\",\\\"action\\\":\\\"boot\\\",\\\"error\\\":\\\"-\\\",\\\"details\\\":{\\\"navigationType\\\":\\\"navigate\\\"},\\\"userAgent\\\":\\\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.7632.6 Safari/537.36\\\",\\\"url\\\":\\\"https://my-frontend-quyiiugyoq-ue.a.run.app/challenges/32ca7bad-a970\",\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error {\\\"page\\\":\\\"upload\\\",\\\"action\\\":\\\"upload-timing\\\",\\\"error\\\":\\\"-\\\",\\\"details\\\":{\\\"netType\\\":null,\\\"netEffective\\\":\\\"4g\\\",\\\"netDownMbps\\\":10,\\\"liftType\\\":\\\"Auto\\\",\\\"mode\\\":\\\"fast-only\\\",\\\"compress\\\":\\\"skipped:small\\\",\\\"path\\\":\\\"single-put\\\",\\\"srcBytes\\\":6826224,\\\"sentBytes\\\":6826224,\\\"srcType\\\":\\\"video/mp4\\\",\\\"sentType\\\":\\\"video/mp4\\\",\\\"compressMs\\\":0,\"]"
+  },
+  {
+   "label": "[S1 challenge] GETs passed through / page errors",
+   "info": true,
+   "detail": "294 / []"
+  },
+  {
+   "label": "S2 form open, email empty",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "label": "Rule 4: no upload when email is missing",
+   "ok": true,
+   "detail": "upload requests=0"
+  },
+  {
+   "label": "Rule 4: message names the missing field and the file is kept",
+   "ok": true,
+   "detail": "Enter your email address, then tap Upload Video. Your video is kept."
+  },
+  {
+   "label": "[S2 no email] every non-GET request got a fake response (zero real writes)",
+   "ok": true,
+   "detail": "seen=1 fulfilled=1 unfaked=[]"
+  },
+  {
+   "label": "[S2 no email] non-GET requests seen",
+   "info": true,
+   "detail": "[\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error\"]"
+  },
+  {
+   "label": "[S2 no email] other (non-upload) writes fulfilled",
+   "info": true,
+   "detail": "[\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error {\\\"page\\\":\\\"app\\\",\\\"action\\\":\\\"boot\\\",\\\"error\\\":\\\"-\\\",\\\"details\\\":{\\\"navigationType\\\":\\\"navigate\\\"},\\\"userAgent\\\":\\\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.7632.6 Safari/537.36\\\",\\\"url\\\":\\\"https://my-frontend-quyiiugyoq-ue.a.run.app/challenges/32ca7bad-a970\"]"
+  },
+  {
+   "label": "[S2 no email] GETs passed through / page errors",
+   "info": true,
+   "detail": "210 / []"
+  },
+  {
+   "label": "Rule 5: forced failure stopped at signed-url",
+   "ok": true,
+   "detail": "[\"POST /upload/signed-url\"]"
+  },
+  {
+   "label": "Rule 5: error shown and file still selected",
+   "ok": true,
+   "detail": "prove: forced signed-url failure"
+  },
+  {
+   "label": "Rule 5: Submit then uploads the kept file (4 requests, no re-pick)",
+   "ok": true,
+   "detail": "[\"POST /upload/signed-url\",\"PUT fake-gcs content-length=n/a content-type=video/mp4\",\"POST /upload/finalize {\\\"object_name\\\":\\\"prove/fake.mp4\\\",\\\"publi\",\"POST /lifting/analyze/<fake attempt>\"]"
+  },
+  {
+   "label": "[S3 failed auto-upload] every non-GET request got a fake response (zero real writes)",
+   "ok": true,
+   "detail": "seen=8 fulfilled=8 unfaked=[]"
+  },
+  {
+   "label": "[S3 failed auto-upload] non-GET requests seen",
+   "info": true,
+   "detail": "[\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error\",\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/upload/signed-url\",\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error\",\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/upload/signed-url\",\"PUT https://gcs-prove.invalid/fake-signed-put\",\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/upload/finalize\",\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error\",\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/lifting/analyze/00000000-0000-4000-8000-0000000a77e1\"]"
+  },
+  {
+   "label": "[S3 failed auto-upload] other (non-upload) writes fulfilled",
+   "info": true,
+   "detail": "[\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error {\\\"page\\\":\\\"app\\\",\\\"action\\\":\\\"boot\\\",\\\"error\\\":\\\"-\\\",\\\"details\\\":{\\\"navigationType\\\":\\\"navigate\\\"},\\\"userAgent\\\":\\\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.7632.6 Safari/537.36\\\",\\\"url\\\":\\\"https://my-frontend-quyiiugyoq-ue.a.run.app/challenges/32ca7bad-a970\",\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error {\\\"page\\\":\\\"ChallengeDetail\\\",\\\"action\\\":\\\"video-upload\\\",\\\"error\\\":\\\"Request failed with status code 500\\\",\\\"details\\\":{\\\"phase\\\":\\\"http-error\\\",\\\"uploadStage\\\":\\\"signed-url\\\",\\\"httpStatus\\\":500,\\\"serverError\\\":\\\"prove: forced signed-url failure\\\",\\\"errorCode\\\":\\\"ERR_BAD_RESPONSE\\\",\\\"fileSizeBytes\\\":6826224,\\\"fileSizeMB\\\":6.51,\\\"fileT\",\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error {\\\"page\\\":\\\"upload\\\",\\\"action\\\":\\\"upload-timing\\\",\\\"error\\\":\\\"-\\\",\\\"details\\\":{\\\"netType\\\":null,\\\"netEffective\\\":\\\"4g\\\",\\\"netDownMbps\\\":9,\\\"liftType\\\":\\\"Auto\\\",\\\"mode\\\":\\\"fast-only\\\",\\\"compress\\\":\\\"skipped:small\\\",\\\"path\\\":\\\"single-put\\\",\\\"srcBytes\\\":6826224,\\\"sentBytes\\\":6826224,\\\"srcType\\\":\\\"video/mp4\\\",\\\"sentType\\\":\\\"video/mp4\\\",\\\"compressMs\\\":0,\\\"\"]"
+  },
+  {
+   "label": "[S3 failed auto-upload] GETs passed through / page errors",
+   "info": true,
+   "detail": "294 / []"
+  },
+  {
+   "label": "P2 Home record input with LIVE data",
+   "info": true,
+   "detail": "count=0 (the only ongoing challenge is the 100 Club, a link row, so 0 is expected today)"
+  },
+  {
+   "label": "[S4a home, live data] every non-GET request got a fake response (zero real writes)",
+   "ok": true,
+   "detail": "seen=1 fulfilled=1 unfaked=[]"
+  },
+  {
+   "label": "[S4a home, live data] non-GET requests seen",
+   "info": true,
+   "detail": "[\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error\"]"
+  },
+  {
+   "label": "[S4a home, live data] other (non-upload) writes fulfilled",
+   "info": true,
+   "detail": "[\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error {\\\"page\\\":\\\"app\\\",\\\"action\\\":\\\"boot\\\",\\\"error\\\":\\\"-\\\",\\\"details\\\":{\\\"navigationType\\\":\\\"navigate\\\"},\\\"userAgent\\\":\\\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.7632.6 Safari/537.36\\\",\\\"url\\\":\\\"https://my-frontend-quyiiugyoq-ue.a.run.app/\\\",\\\"build\\\":1795813625,\\\"pl\"]"
+  },
+  {
+   "label": "[S4a home, live data] GETs passed through / page errors",
+   "info": true,
+   "detail": "56 / []"
+  },
+  {
+   "label": "P2 Home record input capture=\"user\" (deployed bundle, patched read)",
+   "ok": true,
+   "detail": "id=home-challenge-95b60b42-9220-4195-a659-b1d362093ea1-record label=\"Record your situps now\" capture=user"
+  },
+  {
+   "label": "P2 Home \"Upload a video\" input has no capture attribute",
+   "ok": true,
+   "detail": "capture=null"
+  },
+  {
+   "label": "[S4b home, GET /competitions patched so the Situp challenge is ongoing] every non-GET request got a fake response (zero real writes)",
+   "ok": true,
+   "detail": "seen=1 fulfilled=1 unfaked=[]"
+  },
+  {
+   "label": "[S4b home, GET /competitions patched so the Situp challenge is ongoing] non-GET requests seen",
+   "info": true,
+   "detail": "[\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error\"]"
+  },
+  {
+   "label": "[S4b home, GET /competitions patched so the Situp challenge is ongoing] other (non-upload) writes fulfilled",
+   "info": true,
+   "detail": "[\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error {\\\"page\\\":\\\"app\\\",\\\"action\\\":\\\"boot\\\",\\\"error\\\":\\\"-\\\",\\\"details\\\":{\\\"navigationType\\\":\\\"navigate\\\"},\\\"userAgent\\\":\\\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.7632.6 Safari/537.36\\\",\\\"url\\\":\\\"https://my-frontend-quyiiugyoq-ue.a.run.app/\\\",\\\"build\\\":1795813625,\\\"pl\"]"
+  },
+  {
+   "label": "[S4b home, GET /competitions patched so the Situp challenge is ongoing] GETs passed through / page errors",
+   "info": true,
+   "detail": "56 / []"
+  },
+  {
+   "label": "P2 photo input #golf-scorecard-camera stays capture=\"environment\"",
+   "ok": true,
+   "detail": "capture=environment accept=image/*"
+  },
+  {
+   "label": "[S4c golf upload] every non-GET request got a fake response (zero real writes)",
+   "ok": true,
+   "detail": "seen=1 fulfilled=1 unfaked=[]"
+  },
+  {
+   "label": "[S4c golf upload] non-GET requests seen",
+   "info": true,
+   "detail": "[\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error\"]"
+  },
+  {
+   "label": "[S4c golf upload] other (non-upload) writes fulfilled",
+   "info": true,
+   "detail": "[\"POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error {\\\"page\\\":\\\"app\\\",\\\"action\\\":\\\"boot\\\",\\\"error\\\":\\\"-\\\",\\\"details\\\":{\\\"navigationType\\\":\\\"navigate\\\"},\\\"userAgent\\\":\\\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.7632.6 Safari/537.36\\\",\\\"url\\\":\\\"https://my-frontend-quyiiugyoq-ue.a.run.app/golf/upload\\\",\\\"build\\\":179\"]"
+  },
+  {
+   "label": "[S4c golf upload] GETs passed through / page errors",
+   "info": true,
+   "detail": "18 / []"
+  }
+ ]
+}

@@ -58,7 +58,8 @@ interface UploadedVideo {
   attempt_id: string;
   lift_type: string;
   weight: number;
-  video_url: string;
+  video_url: string | null;
+  video_deleted?: boolean;
   created_at: string;
   status: string;
   competition_id: string;
@@ -378,7 +379,7 @@ const Profile = () => {
                 <p className="text-muted-foreground mb-4">No lifts yet</p>
                 <Link
                   to="/lift/upload"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg hover:bg-accent/90"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-accent text-accent-foreground rounded-lg hover:bg-accent/90"
                 >
                   <Upload size={18} />
                   Upload your first lift
@@ -448,7 +449,7 @@ const Profile = () => {
                 <p className="text-muted-foreground mb-4">No games banked yet</p>
                 <Link
                   to="/bowling/snap"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg hover:bg-accent/90"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-accent text-accent-foreground rounded-lg hover:bg-accent/90"
                 >
                   <Camera size={18} />
                   Snap a sheet
@@ -508,7 +509,7 @@ const Profile = () => {
                 <p className="text-muted-foreground mb-4">No bowling attempts yet</p>
                 <Link
                   to="/bowling/upload"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg hover:bg-accent/90"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-accent text-accent-foreground rounded-lg hover:bg-accent/90"
                 >
                   <Upload size={18} />
                   Upload a Bowling Video
@@ -584,7 +585,7 @@ const Profile = () => {
                   <p className="text-muted-foreground mb-4">No golf rounds yet</p>
                   <Link
                     to="/golf/upload"
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg hover:bg-accent/90"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-accent text-accent-foreground rounded-lg hover:bg-accent/90"
                   >
                     <Upload size={18} />
                     Upload a Scorecard

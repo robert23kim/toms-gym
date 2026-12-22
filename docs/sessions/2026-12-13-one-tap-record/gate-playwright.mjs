@@ -1,0 +1,11 @@
+import { createRequire } from 'node:module';
+const require = createRequire('/Users/toka/code/toms_gym/frontend/package.json');
+const { chromium } = require('playwright');
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+await page.goto('https://my-frontend-quyiiugyoq-ue.a.run.app/', { waitUntil: 'load' });
+await page.waitForTimeout(1000);
+const title = await page.title();
+console.log(JSON.stringify({ title }));
+await browser.close();
+process.exit(title ? 0 : 1);

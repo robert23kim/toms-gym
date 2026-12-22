@@ -14,6 +14,17 @@ jest.mock("../../lib/api", () => ({
   getCompetitions: jest.fn(),
 }));
 
+const mockInApp = jest.fn(() => false);
+jest.mock("../../lib/inAppRecorder", () => ({
+  ...jest.requireActual("../../lib/inAppRecorder"),
+  canRecordInApp: () => mockInApp(),
+}));
+
+beforeEach(() => {
+  mockInApp.mockReturnValue(false);
+  (localStorage.getItem as jest.Mock).mockImplementation(() => null);
+});
+
 const plankChallenge = {
   id: "plank-1",
   title: "Summer plank challenge",
@@ -46,7 +57,7 @@ describe("LiftHub plank quick link", () => {
       { id: "club-1", title: "The 100 Club", status: "ongoing", categories: ["Situp", "Pushup", "Squat", "Plank"], mode: "consistency" },
     ]);
     render(<MemoryRouter><LiftHub /></MemoryRouter>);
-    const tile = await screen.findByText("The 100 Club · Log this week's lifts");
+    const tile = await screen.findByText("The 100 Club · Record a set");
     expect(tile.closest("a")).toHaveAttribute("href", "/challenges/club-1");
     expect(screen.queryByText(/plank challenge/i)).toBeNull();
     const upload = screen.getByText("Upload a lift");
@@ -59,7 +70,44 @@ describe("LiftHub plank quick link", () => {
       plankChallenge,
     ]);
     render(<MemoryRouter><LiftHub /></MemoryRouter>);
-    await screen.findByText("The 100 Club · Log this week's lifts");
+    await screen.findByText("The 100 Club · Record a set");
     expect(screen.getByText(/plank challenge/i).closest("a")).toHaveAttribute("href", "/challenges/plank-1");
+  });
+});
+
+describe("LiftHub 100 Club one-tap record link", () => {
+  const club = { id: "club-1", title: "The 100 Club", status: "ongoing", categories: ["Situp", "Pushup", "Squat", "Plank"], mode: "consistency" };
+  const withEmail = (email: string | null) =>
+    (localStorage.getItem as jest.Mock).mockImplementation((k: string) => (k === "userEmail" ? email : null));
+
+  it("in the app with a stored email, leads to the recorder with ?record=1 and says Record", async () => {
+    mockInApp.mockReturnValue(true);
+    withEmail("sam@example.com");
+    (api.getCompetitions as jest.Mock).mockResolvedValue([club]);
+    render(<MemoryRouter><LiftHub /></MemoryRouter>);
+    const link = await screen.findByTestId("lift-club-record");
+    expect(link).toHaveAttribute("href", "/challenges/club-1?record=1");
+    expect(link).toHaveTextContent("The 100 ClubRecord");
+    expect(screen.queryByText("The 100 Club · Record a set")).toBeNull();
+  });
+
+  it("in the app without a stored email, stays today's link to the board", async () => {
+    mockInApp.mockReturnValue(true);
+    withEmail(null);
+    (api.getCompetitions as jest.Mock).mockResolvedValue([club]);
+    render(<MemoryRouter><LiftHub /></MemoryRouter>);
+    const tile = await screen.findByText("The 100 Club · Record a set");
+    expect(tile.closest("a")).toHaveAttribute("href", "/challenges/club-1");
+    expect(tile.closest("a")).toHaveTextContent("Open");
+    expect(screen.queryByTestId("lift-club-record")).toBeNull();
+  });
+
+  it("in a browser, stays today's link even with a stored email", async () => {
+    withEmail("sam@example.com");
+    (api.getCompetitions as jest.Mock).mockResolvedValue([club]);
+    render(<MemoryRouter><LiftHub /></MemoryRouter>);
+    const tile = await screen.findByText("The 100 Club · Record a set");
+    expect(tile.closest("a")).toHaveAttribute("href", "/challenges/club-1");
+    expect(screen.queryByTestId("lift-club-record")).toBeNull();
   });
 });

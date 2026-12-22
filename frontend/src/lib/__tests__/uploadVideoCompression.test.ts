@@ -34,7 +34,7 @@ function makeLargeFile(): File {
   return file;
 }
 
-const fields = { competition_id: "c1", lift_type: "Situp", weight: "0", user_id: "u1" };
+const fields = { competition_id: "c1", lift_type: "Situp", weight: "0", user_id: "u1", delete_video_after_analysis: false };
 
 beforeEach(() => {
   timingDetails = [];

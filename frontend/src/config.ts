@@ -6,6 +6,8 @@ const PRODUCTION_API_URL = "https://my-python-backend-quyiiugyoq-ue.a.run.app";
 
 export const API_URL = import.meta.env.VITE_API_URL || PRODUCTION_API_URL;
 export const PROD_API_URL = PRODUCTION_API_URL;
+/** The production app, for links that must open outside the Capacitor shell (the sheet share). */
+export const PUBLIC_FRONTEND_URL = "https://my-frontend-quyiiugyoq-ue.a.run.app";
 export const COMPETITIONS_API_URL = API_URL;
 
 // App build/version stamp — set at deploy time by deploy.py via

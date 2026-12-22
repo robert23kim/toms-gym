@@ -21,6 +21,7 @@ exec "$PYTHON" -m pytest \
   tests/test_golf_parser.py \
   tests/test_competition_routes.py \
   tests/test_analysis_notify.py \
+  tests/test_analysis_notify_subject.py \
   tests/test_lift_history.py \
   tests/test_lifting_processor_mapping.py \
   tests/test_lifting_routes.py \
@@ -31,14 +32,24 @@ exec "$PYTHON" -m pytest \
   tests/test_achievements.py \
   tests/test_champions.py \
   tests/test_magic_link.py \
+  tests/test_public_user_fields.py \
+  tests/test_auth_user_self_only.py \
   tests/test_register_route.py \
   tests/test_og_card.py \
+  tests/test_week_sheet.py \
+  tests/test_week_sheet_routes.py \
   tests/test_bowling_sheet_parser.py \
   tests/test_bowling_score.py \
   tests/test_bowling_insights.py \
   tests/test_lift_type_auto.py \
   tests/test_lift_type_auto_pg.py \
   tests/test_bowling_sheet_parser.py \
+  tests/test_video_retention.py \
+  tests/test_video_retention_pg.py \
+  tests/test_attempt_get_route.py \
+  tests/test_video_rotation.py \
+  tests/test_recount.py \
+  tests/test_recount_pg.py \
   --noconftest -q \
   --deselect tests/test_golf_parser.py::test_rate_limit_bypass_is_wired \
   --deselect tests/test_golf_parser.py::test_upload_resolves_existing_course_by_name \

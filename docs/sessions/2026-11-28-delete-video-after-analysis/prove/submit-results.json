@@ -1,0 +1,48 @@
+[
+ {
+  "tick": true,
+  "ticked": true,
+  "sequence": [
+   "POST /log-error",
+   "POST /upload/signed-url",
+   "PUT https://storage.googleapis.com/fake-upload/object",
+   "POST /upload/finalize",
+   "POST /log-error",
+   "POST /lifting/analyze/00000000-0000-4000-8000-0000000000aa"
+  ],
+  "finalize_body": {
+   "object_name": "videos/prove-submit.mp4",
+   "public_url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/prove-submit.mp4",
+   "competition_id": "32ca7bad-a970-4a09-acec-02b768793063",
+   "lift_type": "Auto",
+   "weight": "0",
+   "email": "prove-submit@example.com",
+   "delete_video_after_analysis": true
+  },
+  "landed_on": "/lift/status/00000000-0000-4000-8000-0000000000aa?challenge=32ca7bad-a970-4a09-acec-02b768793063",
+  "error_text": null
+ },
+ {
+  "tick": false,
+  "ticked": false,
+  "sequence": [
+   "POST /log-error",
+   "POST /upload/signed-url",
+   "PUT https://storage.googleapis.com/fake-upload/object",
+   "POST /upload/finalize",
+   "POST /log-error",
+   "POST /lifting/analyze/00000000-0000-4000-8000-0000000000aa"
+  ],
+  "finalize_body": {
+   "object_name": "videos/prove-submit.mp4",
+   "public_url": "https://storage.googleapis.com/jtr-lift-u-4ever-cool-bucket/videos/prove-submit.mp4",
+   "competition_id": "32ca7bad-a970-4a09-acec-02b768793063",
+   "lift_type": "Auto",
+   "weight": "0",
+   "email": "prove-submit@example.com",
+   "delete_video_after_analysis": false
+  },
+  "landed_on": "/lift/status/00000000-0000-4000-8000-0000000000aa?challenge=32ca7bad-a970-4a09-acec-02b768793063",
+  "error_text": null
+ }
+]

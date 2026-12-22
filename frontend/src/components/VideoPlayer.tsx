@@ -42,7 +42,7 @@ const mockComments: Comment[] = [
     id: 3,
     user: "Mike Wilson",
     avatar: getGhibliAvatar(3),
-    content: "Impressive weight! What's your training program like?",
+    content: "Impressive weight! What’s your training program like?",
     timestamp: "30 minutes ago",
     likes: 15,
     dislikes: 0
@@ -469,7 +469,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoUrl, title, onNextVideo 
                   <div className="flex items-center space-x-4">
                     <button
                       onClick={togglePlay}
-                      className="text-white hover:text-accent transition-colors"
+                      className="text-white hover:text-highlighter transition-colors"
                     >
                       {isPlaying ? <Pause size={20} /> : <Play size={20} />}
                     </button>
@@ -477,13 +477,13 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoUrl, title, onNextVideo 
                     <div className="flex items-center space-x-2">
                       <button
                         onClick={skipBackward}
-                        className="text-white hover:text-accent transition-colors"
+                        className="text-white hover:text-highlighter transition-colors"
                       >
                         <SkipBack size={20} />
                       </button>
                       <button
                         onClick={skipForward}
-                        className="text-white hover:text-accent transition-colors"
+                        className="text-white hover:text-highlighter transition-colors"
                       >
                         <SkipForward size={20} />
                       </button>
@@ -498,7 +498,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoUrl, title, onNextVideo 
                     <div className="flex items-center space-x-1">
                       <button
                         onClick={toggleMute}
-                        className="text-white hover:text-accent transition-colors"
+                        className="text-white hover:text-highlighter transition-colors"
                       >
                         {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
                       </button>
@@ -516,7 +516,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoUrl, title, onNextVideo 
                     
                     <button
                       onClick={toggleFullscreen}
-                      className="text-white hover:text-accent transition-colors"
+                      className="text-white hover:text-highlighter transition-colors"
                     >
                       {isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
                     </button>

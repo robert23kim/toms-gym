@@ -1,0 +1,20 @@
+<section id="path" class="paper has-foot" data-transition="fade">
+<div class="head">
+<p class="eyebrow">How it works · the path</p>
+<h2>From the phone to the result</h2>
+</div>
+<div class="chain">
+<div class="step"><p class="num">1</p><h3>Record</h3><p class="body">The Android app’s recorder, or the phone’s camera or file picker. Some mid-size clips are shrunk to 720p first.</p></div>
+<x-connector class="link" style="width:40px"></x-connector>
+<div class="step"><p class="num">2</p><h3>Upload</h3><p class="body">The bytes go straight to cloud storage through a short-lived signed link, not through the app’s server.</p></div>
+<x-connector class="link" style="width:40px"></x-connector>
+<div class="step"><p class="num">3</p><h3>Queue</h3><p class="body">A second call from the phone puts a job on a cloud queue, and the queue calls the app’s server back.</p></div>
+<x-connector class="link" style="width:40px"></x-connector>
+<div class="step"><p class="num">4</p><h3>Analyse</h3><p class="body">The server makes one long call to the analysis service and waits. One video per machine, three machines at most.</p></div>
+<x-connector class="link" style="width:40px"></x-connector>
+<div class="step"><p class="num">5</p><h3>Result</h3><p class="body">The report is stored, the waiting page checks every 4 seconds, and an e-mail goes out with a short link.</p></div>
+</div>
+<div class="strip"><p class="text">Rep, plank and consistency boards read the count straight from the stored report, so there is no separate score table to keep in step. Weight boards rank by the weight entered at upload.</p></div>
+<p class="foot">Read from the live code on 19 December 2026. The long call’s time limits are nested at 870, 880, 890 and 900 seconds.</p>
+<aside>Five steps. The upload never passes through the app’s server: under 32 MiB it is one piece, above that it goes in parallel parts. Clips of 24 to 200 MiB are shrunk to 720p first, except on iPhones and iPads and for recorder takes. Step 3 is worth a pause: recording the attempt does not start the analysis, the phone has to make a second call. Step 4 holds one request on the app’s server and one analysis machine for the whole analysis.</aside>
+</section>

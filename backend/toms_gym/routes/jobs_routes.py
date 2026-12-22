@@ -116,3 +116,20 @@ def run_bowling_job(result_id):
     if status == 'completed':
         return jsonify({"status": "completed"}), 200
     return jsonify({"status": status}), 500
+
+
+@jobs_bp.route('/recount/<string:recount_id>', methods=['POST'])
+def run_recount_reader_job(recount_id):
+    """Second engine read for a recount request. 500 only for a transient engine error (Cloud Tasks retries)."""
+    if not _verify_oidc(request):
+        return jsonify({"error": "unauthorized"}), 403
+    from toms_gym.db import get_db_connection
+    from toms_gym.integrations import recount_reader
+    try:
+        retries = int(request.headers.get('X-CloudTasks-TaskRetryCount', '0') or 0)
+    except ValueError:
+        retries = 0
+    outcome = recount_reader.run_reader(get_db_connection, recount_id, retry_count=retries)
+    if outcome == "retry":
+        return jsonify({"status": outcome}), 500
+    return jsonify({"status": outcome}), 200

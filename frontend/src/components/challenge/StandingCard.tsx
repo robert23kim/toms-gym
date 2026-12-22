@@ -110,7 +110,7 @@ const StandingCard: React.FC<StandingCardProps> = ({ standing, metric }) => {
       {/* Gap-to-next */}
       {isLeader ? (
         <div data-testid="standing-lead" className="mt-3.5 text-[13px] font-medium text-white/70">
-          You're <span className="font-semibold text-[#7fb0ff]">#1</span> — defend your lead.
+          You’re <span className="font-semibold text-[#7fb0ff]">#1</span> — defend your lead.
         </div>
       ) : (
         <div className="mt-3.5">

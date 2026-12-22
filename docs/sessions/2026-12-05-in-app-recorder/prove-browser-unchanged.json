@@ -1,0 +1,37 @@
+[
+ {
+  "label": "this browser could run the recorder (MP4 + camera), so only the app gate keeps it off",
+  "ok": true,
+  "detail": "{\"build\":\"v2026-12-05 05:18 UTC\",\"native\":false,\"mp4\":true,\"camera\":true}"
+ },
+ {
+  "label": "challenge form: Record now is a label for the capture input",
+  "ok": true,
+  "detail": "{\"labelText\":\"Record now\",\"capture\":\"user\",\"accept\":\"video/*\",\"type\":\"file\",\"recorderButtons\":0}"
+ },
+ {
+  "label": "challenge form: no in-app recorder button",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "tapping Record now opens the browser file chooser",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "no recorder overlay and the camera was never requested",
+  "ok": true,
+  "detail": "getUserMedia calls=0"
+ },
+ {
+  "label": "home: record rows are labels for capture inputs, no in-app buttons",
+  "ok": false,
+  "detail": "{\"captureInputs\":[],\"labels\":[],\"inAppButtons\":0}"
+ },
+ {
+  "label": "only the boot beacon was attempted as a write",
+  "ok": true,
+  "detail": "POST https://my-python-backend-quyiiugyoq-ue.a.run.app/log-error"
+ }
+]

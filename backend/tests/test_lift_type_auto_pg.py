@@ -244,3 +244,35 @@ def test_profile_never_counts_an_undetected_auto_attempt(db, client):
     comps = body.get("competitions") or body.get("competition_history") or []
     assert comps and all(c["successful_lifts"] == 0 for c in comps), body
     assert [b for b in body.get("best_lifts", []) if b.get("type") == "Auto"] == []
+
+
+def test_get_attempt_by_id_returns_the_row(db, client):
+    _migrate()
+    ids = _seed(db)
+    resp = client.get(f"/attempts/{ids.attempt}")
+    assert resp.status_code == 200, resp.get_json()
+    assert resp.get_json()["attempt"]["lift_type"] == "Pushup"
+
+
+def _age_result(factory, result_id, minutes):
+    s = factory()
+    s.execute(sqlalchemy.text(
+        'UPDATE "LiftingResult" SET updated_at = now() - make_interval(mins => :m) WHERE id = :r'),
+        {"m": minutes, "r": result_id})
+    s.commit()
+    s.close()
+
+
+def test_reanalyse_requeues_only_a_stuck_job(db, client, enqueued):
+    _migrate()
+    ids = _seed(db, status="pending", result_status="processing")
+    _age_result(db, ids.result, 5)
+    fresh = client.post(f"/lifting/analyze/{ids.attempt}")
+    assert fresh.get_json()["message"] == "Analysis already in progress"
+    assert enqueued == []
+    _age_result(db, ids.result, 31)
+    stuck = client.post(f"/lifting/analyze/{ids.attempt}")
+    assert stuck.status_code == 200, stuck.get_json()
+    assert stuck.get_json()["status"] == "queued"
+    assert enqueued == [("lifting", ids.result)]
+    assert _attempt(db, ids.attempt).processing_status == "queued"

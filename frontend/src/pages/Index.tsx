@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Dumbbell, Target, Flag } from "lucide-react";
 import Layout from "../components/Layout";
@@ -6,12 +7,16 @@ import IconTile from "../components/IconTile";
 import DemoLoop from "../components/DemoLoop";
 import StreakCard from "../components/StreakCard";
 import PromptList from "../components/home/PromptList";
-import { buildPrompts, consistencyPill, isConsistencyChallenge } from "../lib/prompts";
+import { buildPrompts, consistencyHeadline, consistencyPill, isConsistencyChallenge, type ClubHeadline } from "../lib/prompts";
+import { Marked } from "../components/brand/Wordmark";
 import { getChallengeLeaderboard, getCompetitions } from "../lib/api";
-import { Competition } from "../lib/types";
+import { ChallengeLeaderboard, Competition } from "../lib/types";
 import { useIsOwner } from "../hooks/useIsOwner";
 import { visibleChallenges } from "../lib/owner";
 import { getUserId } from "../lib/identity";
+import WeekSheet from "../components/challenge/WeekSheet";
+import { useToast } from "../components/ui/use-toast";
+import { buildWeekSheet, clubEndedRecently, decideAutoSheet, readSheetSeen, writeSheetSeen } from "../lib/weekSheet";
 
 const LIFT_VERTICAL = {
     to: "/lift",
@@ -42,9 +47,20 @@ const readUserId = (): string | null => {
   }
 };
 
+interface HomeSheet {
+  club: Competition;
+  board: ChallengeLeaderboard;
+  week: number;
+  turn: number;
+}
+
 const Index = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [sheet, setSheet] = useState<HomeSheet | null>(null);
   const [open, setOpen] = useState<Competition[]>([]);
   const [pills, setPills] = useState<Record<string, string>>({});
+  const [headlines, setHeadlines] = useState<Record<string, ClubHeadline>>({});
   const userId = readUserId();
   const returning = Boolean(userId);
   const isOwner = useIsOwner();
@@ -58,11 +74,31 @@ const Index = () => {
         const ongoing = comps.filter((c) => c.status === "ongoing");
         setOpen(ongoing);
         if (!userId) return;
+        const now = Date.now();
+        const justEnded = comps.filter(
+          (c) => isConsistencyChallenge(c) && c.status === "completed" && clubEndedRecently(c.registrationDeadline, now),
+        );
+        const offerSheet = (c: Competition, board: ChallengeLeaderboard) => {
+          const d = decideAutoSheet({ board, userId, seen: readSheetSeen(window.localStorage, c.id, userId), now: Date.now() });
+          if (d.kind === "show") setSheet((prev) => prev ?? { club: c, board, week: d.week, turn: d.turn });
+          else if (d.kind === "silent") writeSheetSeen(window.localStorage, c.id, userId, d.turn);
+        };
+        justEnded.forEach((c) => {
+          getChallengeLeaderboard(c.id)
+            .then((board) => {
+              if (!cancelled) offerSheet(c, board);
+            })
+            .catch(() => {});
+        });
         ongoing.filter(isConsistencyChallenge).forEach((c) => {
           getChallengeLeaderboard(c.id)
             .then((board) => {
+              if (cancelled) return;
+              offerSheet(c, board);
               const pill = consistencyPill(board, userId);
-              if (!cancelled && pill) setPills((prev) => ({ ...prev, [c.id]: pill }));
+              if (pill) setPills((prev) => ({ ...prev, [c.id]: pill }));
+              const headline = consistencyHeadline(board, userId);
+              if (headline) setHeadlines((prev) => ({ ...prev, [c.id]: headline }));
             })
             .catch(() => {}); // non-fatal: the row keeps its plain pill
         });
@@ -84,10 +120,29 @@ const Index = () => {
     </section>
   );
 
+  const clubHeadline = open.filter(isConsistencyChallenge).map((c) => headlines[c.id]).find(Boolean);
+
   const todo = <PromptList prompts={buildPrompts(visibleChallenges(open, isOwner), pills, { sports: isOwner })} userId={userId} />;
+
+  const sheetView = sheet
+    ? buildWeekSheet({ board: sheet.board, week: sheet.week, userId, competitionName: sheet.club.title })
+    : null;
 
   return (
     <Layout>
+      {sheet && sheetView && userId && (
+        <WeekSheet
+          view={sheetView}
+          competitionId={sheet.club.id}
+          onClose={() => setSheet(null)}
+          onPrimary={() => {
+            setSheet(null);
+            if (sheetView.variant === "ended") navigate(`/challenges/${sheet.club.id}`);
+          }}
+          onShown={() => writeSheetSeen(window.localStorage, sheet.club.id, userId, sheet.turn)}
+          onToast={(title) => toast({ title })}
+        />
+      )}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -105,7 +160,22 @@ const Index = () => {
           </section>
         )}
 
-        {returning && todo}
+        {returning &&
+          (clubHeadline ? (
+            <div className="flex flex-col gap-6">
+              <div>
+                <h1 data-testid="club-headline" className="font-display font-black text-[40px] leading-[1.05] text-balance">
+                  <Marked text={clubHeadline.title} />
+                </h1>
+                <p data-testid="club-headline-detail" className="text-sm text-muted-foreground mt-2">
+                  {clubHeadline.detail}
+                </p>
+              </div>
+              {todo}
+            </div>
+          ) : (
+            todo
+          ))}
 
         <section aria-label="Your streak">
           <StreakCard />

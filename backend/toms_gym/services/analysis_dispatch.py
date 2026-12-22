@@ -23,17 +23,17 @@ def _tasks_client():
     return tasks_v2.CloudTasksClient()
 
 
-def enqueue_analysis_job(kind: str, result_id: str) -> None:
-    """kind: 'lifting' | 'bowling'. No-op unless ANALYSIS_DISPATCH_MODE=tasks.
+def enqueue_analysis_job(kind: str, result_id: str) -> bool:
+    """kind: 'lifting' | 'bowling' | 'recount'. No-op unless ANALYSIS_DISPATCH_MODE=tasks. True once enqueued.
 
     Never raises: an enqueue failure must not fail the user-facing request
     that created the job row; the row stays 'queued' for manual re-trigger.
     """
     if not dispatch_enabled():
-        return
-    if kind not in ('lifting', 'bowling'):
+        return False
+    if kind not in ('lifting', 'bowling', 'recount'):
         logger.error(f"enqueue_analysis_job: unknown kind {kind!r}")
-        return
+        return False
     try:
         from google.cloud import tasks_v2
         queue = os.environ['ANALYSIS_TASKS_QUEUE']
@@ -53,5 +53,7 @@ def enqueue_analysis_job(kind: str, result_id: str) -> None:
         }
         _tasks_client().create_task(parent=queue, task=task)
         logger.info(f"Enqueued {kind} analysis job {result_id}")
+        return True
     except Exception as e:
         logger.error(f"Failed to enqueue {kind} job {result_id}: {e}")
+        return False

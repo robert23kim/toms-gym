@@ -77,3 +77,11 @@ def test_shape_lift_row_includes_steadiness():
 def test_shape_lift_row_steadiness_null_safe():
     out = shape_lift_row(_base_row(steadiness=None))
     assert out["steadiness"] is None
+
+
+def test_lift_row_carries_the_recount_mark():
+    from toms_gym.services.lift_history import shape_lift_row
+    mark = {"recount_id": "r1", "first_value": 26, "final_value": 33}
+    row = {"attempt_id": "a1", "lift_type": "Situp", "total_reps": "33", "recount": mark}
+    assert shape_lift_row(row)["recount"] == mark
+    assert shape_lift_row({"attempt_id": "a2", "lift_type": "Situp"})["recount"] is None

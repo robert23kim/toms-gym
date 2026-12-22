@@ -1,0 +1,480 @@
+{
+ "area": "evidence",
+ "status": "DONE",
+ "claims": [
+  {
+   "id": "EVIDENCE-1",
+   "kind": "strength",
+   "statement": "The right answer for each video came from two people who counted reps blind from the video frames, without seeing what the engine said.",
+   "detail": "A separate checker later searched the counters' working files and found no trace of the engine's answers, and recounted the hardest clips itself to the same totals.",
+   "number": null,
+   "sources": [
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-12-scorer-eval/scorecard-before.md",
+     "lines": "5",
+     "quote": "the 16 new clips were counted blind by two counters (A and B)"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/refute.md",
+     "lines": "71-72",
+     "quote": "Counters were blind."
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-squat-accuracy/holdout.md",
+     "lines": "21",
+     "quote": "The two blind counters agree on count and floor edge on all five clips"
+    }
+   ],
+   "as_of": "2026-12-13",
+   "build": "method, independent of build",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "EVIDENCE-2",
+   "kind": "how",
+   "statement": "A rep count was judged right if it was within one rep of the hand count, and a plank was judged on its 10-second leaderboard step, with the seconds also compared against a tolerance of about half a second.",
+   "detail": "Form grades (clean or sloppy reps) cannot be checked from frames, so only counts and hold times were judged.",
+   "number": null,
+   "sources": [
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-12-scorer-eval/scorecard-before.md",
+     "lines": "7-11",
+     "quote": "must fall within truth +/- tol"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-12-scorer-eval/scorecard-before.md",
+     "lines": "9",
+     "quote": "judged on board lifts"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-12-scorer-eval/scorecard-before.md",
+     "lines": "10",
+     "quote": "Form credit cannot be truthed from frames."
+    }
+   ],
+   "as_of": "2026-12-12",
+   "build": "method, independent of build",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "EVIDENCE-3",
+   "kind": "strength",
+   "statement": "Every candidate engine was run on the production host with production settings but no user traffic, and a laptop replay of saved production body poses reproduced those runs exactly, so fixes could be sized offline.",
+   "detail": "An independent refuter re-ran the replay, broke each fix on purpose to confirm its test fails, and rescored every row with its own script.",
+   "number": null,
+   "sources": [
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/prove-r1.md",
+     "lines": "13-15",
+     "quote": "Only the image differs."
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/refute.md",
+     "lines": "5",
+     "quote": "replay faithful, 7 of 7 commits go red when reverted"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/refute.md",
+     "lines": "15-17",
+     "quote": "Peaks identical on all three"
+    }
+   ],
+   "as_of": "2026-12-13",
+   "build": "measured on engine 96827a9, which is the live build today",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "EVIDENCE-4",
+   "kind": "number",
+   "statement": "Pushups are the most accurate lift: the live engine is within one rep on 12 of 13 hand-counted sets from at least three members.",
+   "detail": "Recomputed from the per-clip rows of the production test of the live engine, not copied from prose. One clip stored as a situp was counted here as a pushup, its true exercise; the one miss is a set read as 26 for a true 20 because of mid-set double counts.",
+   "number": "12 of 13 sets within 1 rep (n=13, at least 3 members)",
+   "sources": [
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/workflow-result.json",
+     "lines": "682-1400",
+     "quote": "\"rows\": ["
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/prove-r1.md",
+     "lines": "86",
+     "quote": "20/6/0 (mid-set doubles)"
+    }
+   ],
+   "as_of": "2026-12-13",
+   "build": "engine 96827a9, the live build today (it had no traffic when measured)",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "EVIDENCE-5",
+   "kind": "number",
+   "statement": "Situps are right on 7 of 12 hand-counted sets from at least two members, and the misses go both ways: two sets miss 7 and 11 reps, three count 2 too many.",
+   "detail": "Recomputed from the same rows; three more situp sets had no hand count and are left out. The large misses are reps lost mid-set; the small over-counts come from getting into position and doubles.",
+   "number": "7 of 12 sets within 1 rep (n=12, at least 2 members)",
+   "sources": [
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/workflow-result.json",
+     "lines": "682-1400",
+     "quote": "\"rows\": ["
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/prove-r1.md",
+     "lines": "56",
+     "quote": "25/1/8"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/prove-r1.md",
+     "lines": "75",
+     "quote": "24/0/11"
+    }
+   ],
+   "as_of": "2026-12-13",
+   "build": "engine 96827a9, the live build today",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "EVIDENCE-6",
+   "kind": "number",
+   "statement": "Squats are the weakest lift: the live engine is within one rep on only 5 of 12 hand-counted sets, from just two members.",
+   "detail": "Combined from the 7 squats in the December 13 production test and 5 more held-back squat sets scored on the live engine the same evening; ten of the twelve come from one member.",
+   "number": "5 of 12 sets within 1 rep (n=12, 2 members)",
+   "sources": [
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/workflow-result.json",
+     "lines": "682-1400",
+     "quote": "\"rows\": ["
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-squat-accuracy/workflow-result.json",
+     "lines": "1138-1240",
+     "quote": "\"liveOk\": true"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-squat-accuracy/holdout.md",
+     "lines": "3",
+     "quote": "the engine real uploads use"
+    }
+   ],
+   "as_of": "2026-12-13",
+   "build": "engine 96827a9, the live build today",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "EVIDENCE-7",
+   "kind": "number",
+   "statement": "Planks land on the right 10-second leaderboard step 9 times in 10, but the exact seconds are within tolerance only 3 times in 10, usually about one second short.",
+   "detail": "The one wrong step is a plank done partly on the knees, which reads 39 seconds against 16 seconds on the toes; whether kneeling counts is an open owner decision.",
+   "number": "9 of 10 on the right step, 3 of 10 within the seconds tolerance (n=10, 3 members)",
+   "sources": [
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/workflow-result.json",
+     "lines": "682-1400",
+     "quote": "\"rows\": ["
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/prove-r1.md",
+     "lines": "55",
+     "quote": "38.99 s / 3, kneeling_s 22.32"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/prove-r1.md",
+     "lines": "135",
+     "quote": "does a kneeling plank count?"
+    }
+   ],
+   "as_of": "2026-12-13",
+   "build": "engine 96827a9, the live build today",
+   "still_open_check": "Read today: the kneeling question is still listed as open in prove-r1.md line 135 and no later session records a decision; not checked in production data.",
+   "size": "S",
+   "confidence": "high"
+  },
+  {
+   "id": "EVIDENCE-8",
+   "kind": "strength",
+   "statement": "The December rounds fixed most pushup errors: on the same 13 sets, results as first stored were right 4 times, and the live engine is right 12 times.",
+   "detail": "The fixes stopped counting setup and walk-off movement as reps and filled whole sets that read near zero, such as a side-on set first stored as 5 for a true 19. Situps also improved, from 4 to 7 of 12; the stored results come from whatever older build ran at upload time.",
+   "number": "pushup 4 of 13 as stored, 12 of 13 on the live build (n=13)",
+   "sources": [
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/prove-r1.md",
+     "lines": "6",
+     "quote": "removed the pushup setup and walk-off phantoms"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/prove-r1.md",
+     "lines": "68",
+     "quote": "| 10727c6e | pushup | 5 | 19 | 19 | 19 |"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/workflow-result.json",
+     "lines": "682-1400",
+     "quote": "\"rows\": ["
+    }
+   ],
+   "as_of": "2026-12-13",
+   "build": "before = stored results from various older builds; after = engine 96827a9, live today",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "EVIDENCE-9",
+   "kind": "weakness",
+   "statement": "On some squat sets the knee-angle reading counts each deep squat about twice, so a set of 35 reads 60 and a set of 30 reads 50, and the live engine has not changed that.",
+   "detail": "Since December 13 squats use only the knee angle; in the same production requests the other reading counted 35 and 31. A fix brought both sets within one rep but made one held-back set worse (2 under to 4 over), so it was not shipped.",
+   "number": "60 for 35 and 50 for 30 (n=2 sets, one member)",
+   "sources": [
+    {
+     "path": "/Users/toka/code/toms_gym/docs/plans/2026-12-13-squat-accuracy-handoff.md",
+     "lines": "17-18",
+     "quote": "35 real, 25 extra"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/plans/2026-12-13-squat-accuracy-handoff.md",
+     "lines": "30-32",
+     "quote": "the knee-angle path counts about 1.7 times the true reps"
+    },
+    {
+     "path": "/Users/toka/code/bowling-app/scorer-eval-engine/src/lifting/config.py",
+     "lines": "131-132",
+     "quote": "\"side_view_only\": True,"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-squat-accuracy/workflow-result.json",
+     "lines": "1251-1252",
+     "quote": "\"blockers\": ["
+    }
+   ],
+   "as_of": "2026-12-13",
+   "build": "live engine 96827a9 still has it; the unshipped fix 6c35eab is on a local branch only",
+   "still_open_check": "2026-12-19: git branch -a --contains 6c35eab lists only the local branch fix/squat-accuracy-2026-12-13; the same command for 96827a9 lists origin/fix/scorer-last5-2026-12-13, so remote branches do show when they contain a commit. Ground truth: the squat-fix revision has no traffic.",
+   "size": "M",
+   "confidence": "high"
+  },
+  {
+   "id": "EVIDENCE-10",
+   "kind": "weakness",
+   "statement": "Walking into the frame, setting up and walking off are still counted as reps on squat sets, typically 2 to 5 extra per gym set, and the live engine added one more on two sets.",
+   "detail": "The extra count came from a December 13 squat change that stopped discarding a partly seen first rep; the refuter flagged it and it shipped anyway on the owner's call.",
+   "number": "+1 on 2 of 5 out-of-sample squat sets (12 to 13 for a true 10; 45 to 46 for a true 40)",
+   "sources": [
+    {
+     "path": "/Users/toka/code/toms_gym/docs/plans/2026-12-13-squat-accuracy-handoff.md",
+     "lines": "39-40",
+     "quote": "2 to 5 extra per clip on Caleb's gym sets."
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/refute.md",
+     "lines": "3",
+     "quote": "adds a walk-in phantom on f47a8848 (12 -> 13 for a true 10)"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/plans/2026-12-13-squat-accuracy-handoff.md",
+     "lines": "52",
+     "quote": "they were shipped anyway on the owner's call"
+    }
+   ],
+   "as_of": "2026-12-13",
+   "build": "engine 96827a9, the live build today",
+   "still_open_check": "2026-12-19: ground truth puts 100% of traffic on the 96827a9 build, and the edge-trim fix that removes these counts (6c35eab) exists only on a local branch (same --contains check and canary as EVIDENCE-9).",
+   "size": "M",
+   "confidence": "high"
+  },
+  {
+   "id": "EVIDENCE-11",
+   "kind": "weakness",
+   "statement": "Most misses are over-counts on squats and pushups, but the refuter showed that this is partly how the clips were picked, so the direction is not settled.",
+   "detail": "One member's sample was chosen toward suspiciously high stored counts, and situps miss in both directions. A right total can also hide cancelling errors: one squat set reads 29 for a true 30 with 7 extra and 8 missed reps.",
+   "number": "7 over-counts and 1 under-count among squat and pushup misses (n=25 sets); 3 over and 2 under among situp misses (n=12)",
+   "sources": [
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/refute.md",
+     "lines": "77",
+     "quote": "follows from picking toward high stored values"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/refute.md",
+     "lines": "76-78",
+     "quote": "Squat +39 % is two clips"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-squat-accuracy/workflow-result.json",
+     "lines": "1204-1213",
+     "quote": "\"livePhantom\": 7,"
+    }
+   ],
+   "as_of": "2026-12-13",
+   "build": "engine 96827a9, the live build today",
+   "still_open_check": "2026-12-19: no later hand-counted sample exists in docs/sessions after 2026-12-13 for these lifts (folder listing); the sample-bound caveat stands.",
+   "size": "S",
+   "confidence": "medium"
+  },
+  {
+   "id": "EVIDENCE-12",
+   "kind": "number",
+   "statement": "The November speed work made the engine about three times faster on eight real clips, but planks did not get faster.",
+   "detail": "Pushups went from 90-146 to 25-32 seconds, situps from 153-227 to 45-63, and squats from 44 to 17-23; planks were 0.95 times the old speed in the A/B test.",
+   "number": "953 s to 311 s summed over 8 clips (3.07x)",
+   "sources": [
+    {
+     "path": "/Users/toka/code/toms_gym/docs/perf/2026-11-14-engine-perf-deploy.md",
+     "lines": "24-25",
+     "quote": "953 s -> 311 s summed (3.07x)"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/perf/2026-11-14-engine-perf-deploy.md",
+     "lines": "25",
+     "quote": "Pushup 90-146 s -> 25-32 s, situp 153-227 s -> 45-63 s, squat 44 s -> 17-23 s, plank unchanged."
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-11-13-perf-loop/verify-engine.md",
+     "lines": "91-92",
+     "quote": "0.95x in the A/B."
+    }
+   ],
+   "as_of": "2026-11-14",
+   "build": "older build f198bac; the live build 96827a9 is built on top of it and keeps its three speed settings",
+   "still_open_check": "2026-12-19: ground truth env still has the three speed settings (4 pose workers, no metric clips for pushup and situp, ffmpeg encoder).",
+   "size": null,
+   "confidence": "high"
+  },
+  {
+   "id": "EVIDENCE-13",
+   "kind": "number",
+   "statement": "On the live engine the analysis itself takes a median of about 28 seconds for a pushup set, 52 for a plank, 66 for a situp set and 74 for a squat set.",
+   "detail": "These are engine times from 45 production-host test requests on December 13, on longer member clips than the November ones, so they are not a slowdown; the one clip timed both times took 26.6 seconds against 21-23 in November.",
+   "number": "medians 27.5 s pushup (n=13), 51.6 s plank (n=10), 66.3 s situp (n=15), 74.0 s squat (n=7, range 27-149)",
+   "sources": [
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/prove-r1/runs/f47a8848-new.json",
+     "lines": "3",
+     "quote": "\"processing_time_s\": 26.6,"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-11-13-perf-loop/candidate.md",
+     "lines": "48-50",
+     "quote": "| squat_f47a8848 | - | 23.2, 20.9 |"
+    }
+   ],
+   "as_of": "2026-12-13",
+   "build": "engine 96827a9, the live build today",
+   "still_open_check": null,
+   "size": null,
+   "confidence": "medium"
+  },
+  {
+   "id": "EVIDENCE-14",
+   "kind": "weakness",
+   "statement": "The same video can get a slightly different result depending on which production machine runs it, by one rep or under a second of plank time.",
+   "detail": "On one machine results repeat exactly; across machines 5 of 8 clips differed in November, including one rep flipping between clean and sloppy, and 5 of 24 differed in December.",
+   "number": "5 of 8 clips differ across machines (older build, November); 5 of 24 (previous build, December); 8 of 8 reruns identical (live build)",
+   "sources": [
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-11-13-perf-loop/baseline.md",
+     "lines": "5",
+     "quote": "5 of 8 fixtures gave different results"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/workflow-result.json",
+     "lines": "64",
+     "quote": "19/24 were bit-identical to the 2026-12-12 prod FIX run"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-squat-accuracy/workflow-result.json",
+     "lines": "312",
+     "quote": "All 8 equal base_body exactly."
+    }
+   ],
+   "as_of": "2026-12-13",
+   "build": "older build f198bac-era base (November), previous build 5cc80bc (December capture), live build 96827a9 (reruns)",
+   "still_open_check": "2026-12-19: the November deploy note still lists it under Open and no later engine commit or doc records a fix; the machine type behind each instance was never identified.",
+   "size": "M",
+   "confidence": "high"
+  },
+  {
+   "id": "EVIDENCE-15",
+   "kind": "weakness",
+   "statement": "The evidence is small: 47 hand-counted sets from at least three members, most of them sets the fixes were tuned on.",
+   "detail": "The only untouched tests are 16 sets plus 5 held-back squat sets from one member, filmed in two or three rooms, and 5 held-back sets from another member with no squat; each engine ran once per clip.",
+   "number": "47 sets (squat 12, pushup 13, situp 12, plank 10); 26 out-of-sample",
+   "sources": [
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/refute.md",
+     "lines": "65-66",
+     "quote": "Holdout (5 clips, all Tom's, no squat)"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-squat-accuracy/holdout.md",
+     "lines": "12-13",
+     "quote": "one person (Caleb), in two rooms"
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/prove-r1.md",
+     "lines": "30",
+     "quote": "One NEW sample per clip"
+    }
+   ],
+   "as_of": "2026-12-13",
+   "build": "engine 96827a9, the live build today",
+   "still_open_check": "2026-12-19: no session folder after 2026-12-13 holds a new hand count (listing of docs/sessions shows only this deck folder after it).",
+   "size": "L",
+   "confidence": "high"
+  },
+  {
+   "id": "EVIDENCE-16",
+   "kind": "weakness",
+   "statement": "The engine now serving every upload is the one the independent checker marked not ready, and no member upload went through it before it took traffic.",
+   "detail": "The checker blocked three squat changes in it; they shipped on the owner's call. All accuracy numbers above come from test requests, not from real uploads scored after it went live.",
+   "number": null,
+   "sources": [
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/refute.md",
+     "lines": "3",
+     "quote": "Verdict: ready = false."
+    },
+    {
+     "path": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/refute.md",
+     "lines": "87",
+     "quote": "Traffic 100 % on bowling-service-00066-duz by revision name."
+    }
+   ],
+   "as_of": "2026-12-19",
+   "build": "engine 96827a9, the live build today",
+   "still_open_check": "2026-12-19: ground truth shows 100% of traffic on the 96827a9 revision, which the refute and prove notes still record as no-traffic; no prod result rows or logs were read for real uploads since (no SQL or gcloud allowed).",
+   "size": "S",
+   "confidence": "high"
+  }
+ ],
+ "already_fixed": [
+  {
+   "item": "refute.md and prove-r1.md (2026-12-13) record production traffic on the older build, with the measured engine 96827a9 at no traffic; it now takes 100% of traffic",
+   "evidence": "live production state read 2026-12-19; /Users/toka/code/toms_gym/docs/sessions/2026-12-13-scorer-last5/refute.md:87"
+  },
+  {
+   "item": "The squat handoff lists getting production poses for the member's squat sets as the first need; a squat pose capture was done the same evening",
+   "evidence": "/Users/toka/code/toms_gym/docs/sessions/2026-12-13-squat-accuracy/workflow-result.json:96 (21 new captures); git branch -a --contains 96827a9 lists debug/pose-dump-squat-2026-12-13"
+  }
+ ],
+ "not_covered": [
+  "Memory leads (project_squat_accuracy_round.md, reference_prod_pose_replay.md, perf_loop_2026_11.md, plank_analysis_perf.md, feedback_workflow_slide_summary.md) and the September perf findings doc were not read; claims rest on session files only.",
+  "End-to-end time a member waits (upload, queue, emails) on the live build: only engine time was measured.",
+  "Speed per second of video: response bodies carry no clip length, so medians mix clip lengths.",
+  "Uploader of four reference clips is not recorded, so member counts are lower bounds.",
+  "Form grades (clean vs sloppy reps) were never checked against hand truth.",
+  "Real uploads scored by the live engine since it took traffic: no SQL, logs or HTTP were allowed.",
+  "No 1080p, portrait or multi-person clip was timed on the production host.",
+  "Bowling analysis accuracy and speed are out of scope here."
+ ]
+}

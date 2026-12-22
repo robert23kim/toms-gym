@@ -1,0 +1,47 @@
+[
+ {
+  "label": "this browser could run the recorder (MP4 + camera), so only the app gate keeps it off",
+  "ok": true,
+  "detail": "{\"build\":\"v2026-12-07 00:23 UTC\",\"native\":false,\"mp4\":true,\"camera\":true}"
+ },
+ {
+  "label": "challenge form: Record now is a label for the capture input",
+  "ok": true,
+  "detail": "{\"labelText\":\"Record now\",\"capture\":\"user\",\"accept\":\"video/*\",\"type\":\"file\",\"recorderButtons\":0}"
+ },
+ {
+  "label": "challenge form: no in-app recorder button",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "tapping Record now opens the browser file chooser",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "label": "a browser capture upload reaches finalize",
+  "ok": true,
+  "detail": "finalize calls=1"
+ },
+ {
+  "label": "the browser finalize body carries no video_rotation key",
+  "ok": true,
+  "detail": "[[\"competition_id\",\"delete_video_after_analysis\",\"email\",\"lift_type\",\"object_name\",\"public_url\",\"weight\"]]"
+ },
+ {
+  "label": "no recorder overlay and the camera was never requested",
+  "ok": true,
+  "detail": "getUserMedia calls=0"
+ },
+ {
+  "label": "home: record rows are labels for capture inputs, no in-app buttons",
+  "ok": false,
+  "detail": "{\"captureInputs\":[],\"labels\":[],\"inAppButtons\":0}"
+ },
+ {
+  "label": "writes attempted (all fulfilled here, none sent)",
+  "ok": true,
+  "detail": "POST /log-error | POST /upload/signed-url | PUT https://storage.googleapis.com/fake-upload/object | POST /upload/finalize | POST /lifting/analyze/00000000-0000-4000-8000-0000000000aa | POST /log-error"
+ }
+]

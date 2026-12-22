@@ -1,0 +1,28 @@
+<section id="improve" class="has-foot" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Next steps</p>
+<h2>What to improve, in order</h2>
+</div>
+<div class="grid3">
+<div class="col">
+<p class="when">Now · small</p>
+<div class="item"><p class="title">Back up what production runs</p><p class="text">105 backend commits and every frame count sit on one laptop.</p></div>
+<div class="item"><p class="title">Decide on the squat fix</p><p class="text">Built, not live: 11 of 12 squat sets against 5 of 12.</p></div>
+<div class="item"><p class="title">Stamp reps with real frame times</p><p class="text">Rep times can be off: up to 0.72 s on one squat set.</p></div>
+</div>
+<div class="col">
+<p class="when">Next · medium</p>
+<div class="item"><p class="title">Make the accuracy check a gate</p><p class="text">47 counted sets exist; today a person starts the check by hand.</p></div>
+<div class="item"><p class="title">Widen the test set</p><p class="text">More squat videos from more people, counted before any tuning.</p></div>
+<div class="item"><p class="title">Make starting and failing safe</p><p class="text">Start on the server; show a plain message, not the raw error.</p></div>
+</div>
+<div class="col">
+<p class="when">Later · large</p>
+<div class="item"><p class="title">A second counter that differs</p><p class="text">Recounts ask an older build of the same counter.</p></div>
+<div class="item"><p class="title">Finish or drop the July job work</p><p class="text">Each analysis as its own job; over-long videos turned away.</p></div>
+<div class="item"><p class="title">Same count on every machine</p><p class="text">A clip can read one rep apart on two machines.</p></div>
+</div>
+</div>
+<p class="foot">Sizes are estimates. Small tidy-ups not shown: the queue-wait timer, a production setting no code reads, the old polling code.</p>
+<aside>Ordered by value for effort. Now: production’s backend is 148 commits ahead of the shared main and 105 of them are on no remote branch, as the local clone last recorded on 17 December. The frame counts, saved answers and pose recordings are on no branch at all. Pushing them protects everything else on this slide. Next: the accuracy check has been run by hand in three sessions; making it a gate means every engine change has to pass it. The newest members upload with delete-my-video on, so their sets cannot be frame-counted. Later: these three are large, and the first two wait on a decision.</aside>
+</section>

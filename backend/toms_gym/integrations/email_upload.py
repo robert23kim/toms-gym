@@ -1014,7 +1014,10 @@ def health():
 def trigger_check():
     """Manually trigger an inbox check."""
     results = check_inbox()
-    return jsonify(results)
+    # Needs no sign-in: return counts only, never message or exception text (it can carry a sender's address).
+    if 'error' in results:
+        return jsonify({'error': 'Inbox check failed'})
+    return jsonify({k: results.get(k, 0) for k in ('processed', 'succeeded', 'failed')})
 
 
 @email_upload_bp.route('/email/test', methods=['POST'])

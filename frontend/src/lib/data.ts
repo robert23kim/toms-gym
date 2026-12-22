@@ -212,7 +212,7 @@ export const storeItems: StoreItem[] = [
   },
   {
     id: 'si3',
-    name: "Tom's Gym Premium T-Shirt",
+    name: "Tom’s Gym Premium T-Shirt",
     description: 'High-quality cotton blend t-shirt with the official Tom\'s Gym logo.',
     price: 500,
     image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?q=80&w=1480&auto=format&fit=crop',

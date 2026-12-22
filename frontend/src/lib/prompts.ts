@@ -13,7 +13,7 @@ export type Prompt =
       liftType: string;
       fallbackTo: string;
     }
-  | { id: string; kind: "link"; title: string; to: string; pill?: string };
+  | { id: string; kind: "link"; title: string; to: string; pill?: string; recordTo?: string };
 
 type OpenChallenge = Pick<Competition, "id" | "title" | "categories"> & Partial<Pick<Competition, "mode">>;
 
@@ -39,6 +39,35 @@ export const consistencyPill = (
   if (status === "ended") return null;
   const lifts = formatScoreValue(row.this_week.lifts, "consistency");
   return `${lifts} / ${row.this_week.quota} · ${days_left} ${days_left === 1 ? "day" : "days"} left`;
+};
+
+export type ClubHeadline = { title: string; detail: string };
+
+/** Home headline for a live club: "You’re 61 short." or "Week 6’s yours."; null when there is nothing to say. */
+export const consistencyHeadline = (
+  board: Pick<ChallengeLeaderboard, "rows" | "consistency"> | null | undefined,
+  userId: string | null | undefined,
+): ClubHeadline | null => {
+  if (!board?.consistency || !userId) return null;
+  const row = board.rows.find((r) => String(r.user_id) === String(userId));
+  const week = row?.this_week;
+  if (!week) return null;
+  const { status, days_left, week_index, weeks_total, rules } = board.consistency;
+  if (status !== "live") return null;
+  const lifts = formatScoreValue(week.lifts, "consistency");
+  if (!week.met && week.lifts < week.quota) {
+    return {
+      title: `You’re ${formatScoreValue(week.quota - week.lifts, "consistency")} short.`,
+      detail: `${lifts} of ${week.quota} · ${days_left} ${days_left === 1 ? "day" : "days"} left`,
+    };
+  }
+  return {
+    title: `Week ${week_index}’s yours.`,
+    detail:
+      week_index < weeks_total
+        ? `${lifts} of ${week.quota} · bar’s at ${week.quota + rules.ramp} on Monday`
+        : `${lifts} of ${week.quota}`,
+  };
 };
 
 export const isConsistencyChallenge = (c: Pick<Competition, "mode">): boolean => c.mode === "consistency";
@@ -75,8 +104,11 @@ export const buildPrompts = (
         fallbackTo: `/challenges/${c.id}`,
       };
     }
+    if (isConsistencyChallenge(c)) {
+      return { id: `challenge:${c.id}`, kind: "link", title: c.title, to: `/challenges/${c.id}`, pill, recordTo: `/challenges/${c.id}?record=1` };
+    }
     return { id: `challenge:${c.id}`, kind: "link", title: c.title, to: `/challenges/${c.id}`, pill };
   }),
   ...(sports ? GOLF_PROMPTS : []),
-  { id: "lift-upload", kind: "link", title: "Log a lift", to: "/lift/upload" },
+  { id: "lift-upload", kind: "link", title: "Upload a lift", to: "/lift/upload" },
 ];

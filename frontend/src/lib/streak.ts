@@ -80,7 +80,7 @@ export function milestoneReached(weeks: number, celebratedUpTo: number): number 
 
 export function milestoneCopy(milestone: number): string {
   switch (milestone) {
-    case 2: return "Two weeks straight — it's a habit now.";
+    case 2: return "Two weeks straight — it’s a habit now.";
     case 4: return "Four weeks. A month of showing up.";
     case 8: return "Eight weeks straight.";
     case 12: return "Twelve weeks — a whole season.";

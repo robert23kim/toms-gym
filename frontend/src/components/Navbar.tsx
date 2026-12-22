@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { X, Dumbbell, ShoppingBag, LogOut, User, Search, Trophy, CircleDot, Flag } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
+import { Wordmark } from "./brand/Wordmark";
 import { useIsOwner } from "../hooks/useIsOwner";
 import { forget, getUserId } from "../lib/identity";
 
@@ -129,8 +130,7 @@ const Navbar: React.FC = () => {
                 transition={{ duration: 0.3 }}
                 className="flex items-center gap-2"
               >
-                <Dumbbell size={28} className="text-accent" />
-                <span className="font-bold text-xl tracking-tight">Tom's Gym</span>
+                <Wordmark className="text-[26px]" />
               </motion.div>
             </Link>
 

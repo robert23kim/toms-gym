@@ -16,7 +16,7 @@ const TitleUpdater = () => {
   useEffect(() => {
     const getTitle = () => {
       const path = location.pathname;
-      const baseTitle = "Tom's Gym";
+      const baseTitle = "Tom’s Gym";
       
       if (path === "/") return baseTitle;
       const pageName = path.split("/")[1];
